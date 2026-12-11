@@ -240,6 +240,7 @@ function drawLongyi(g, ctx) {
   const shp = PD(d); group(g, [P(shp, lo.col, { vy: 0.15 })]);
   clipTo(g, shp, () => {
     (lo.bands || []).forEach((t) => ln(g, D`M0 ${wy + (hemY - wy) * t} L100 ${wy + (hemY - wy) * t}`, lo.bandCol, 1.7 * f, 0.9, "butt"));
+    if (lo.checks) for (let x = 50 - 16 * f; x < 50 + 18 * f; x += lo.checks * f) ln(g, D`M${x} ${wy} L${x} ${hemY + 4 * f}`, lo.bandCol, 1.5 * f, 0.8, "butt");
     if (lo.wave) for (const off of [13, 8]) { let s = `M20 ${hemY - off * f}`; for (let x = 20; x < 80; x += 5 * f) s += D` Q${x + 1.25 * f} ${hemY - off * f - 2 * f} ${x + 2.5 * f} ${hemY - off * f} Q${x + 3.75 * f} ${hemY - off * f + 2 * f} ${x + 5 * f} ${hemY - off * f}`; ln(g, s, lo.wave, 1.2 * f); }
     if (lo.folds) ln(g, view === "side" ? D`M${50 + 4 * f} ${wy + 6 * f} L${50 + 6 * f} ${hemY - 4 * f}` : D`M${50 - 6 * f} ${wy + 6 * f} L${50 - 8 * f} ${hemY - 4 * f} M${50 + 6 * f} ${wy + 6 * f} L${50 + 8 * f} ${hemY - 4 * f}`, tone(lo.col, -0.18), 1 * f);
   });
@@ -287,7 +288,8 @@ function drawFace(g, ctx) {
     let gr = g.createRadialGradient(46, 21, 2, 50, 27, 17); gr.addColorStop(0, "rgba(255,236,210,0.22)"); gr.addColorStop(0.6, "rgba(255,236,210,0)"); gr.addColorStop(1, "rgba(60,30,20,0.28)"); g.fillStyle = gr; g.fillRect(30, 8, 40, 40);
     fillFlat(g, EL(43.2, 32.4, 3.4, 2.2), "#c8604a", 0.12); fillFlat(g, EL(56.8, 32.4, 3.4, 2.2), "#c8604a", 0.12); g.restore();
     for (const x of [45.6, 54.4]) { fillFlat(g, EL(x, ey, 2.3 * ek, 1.35 * ek), "#efe8dc"); fillFlat(g, EL(x + 0.1, ey + 0.05, 1.25 * ek, 1.3 * ek), "#2a1a12"); fillFlat(g, EL(x + 0.1, ey + 0.1, 0.6 * ek, 0.65 * ek), "#0e0806"); fillFlat(g, EL(x + 0.55, ey - 0.45, 0.38 * ek, 0.38 * ek), "#ffffff", 0.9);
-      ln(g, D`M${x - 2.5 * ek} ${ey + 0.2} Q${x} ${ey - 1.9 * ek} ${x + 2.5 * ek} ${ey}`, dark, 0.55); ln(g, D`M${x - 1.8 * ek} ${ey + 1.4 * ek} Q${x} ${ey + 1.9 * ek} ${x + 1.8 * ek} ${ey + 1.3 * ek}`, tone(skin, -0.25), 0.3); }
+      if (F.lowered) { fillFlat(g, PD(D`M${x - 2.7 * ek} ${ey + 0.5} Q${x} ${ey - 2.4 * ek} ${x + 2.7 * ek} ${ey + 0.3} L${x + 2.7 * ek} ${ey + 0.35 * ek} Q${x} ${ey + 0.9 * ek} ${x - 2.7 * ek} ${ey + 0.55 * ek} Z`), tone(skin, -0.06)); ln(g, D`M${x - 2.5 * ek} ${ey + 0.5 * ek} Q${x} ${ey + 1.0 * ek} ${x + 2.5 * ek} ${ey + 0.4 * ek}`, dark, 0.6); }
+      else ln(g, D`M${x - 2.5 * ek} ${ey + 0.2} Q${x} ${ey - 1.9 * ek} ${x + 2.5 * ek} ${ey}`, dark, 0.55); ln(g, D`M${x - 1.8 * ek} ${ey + 1.4 * ek} Q${x} ${ey + 1.9 * ek} ${x + 1.8 * ek} ${ey + 1.3 * ek}`, tone(skin, -0.25), 0.3); }
     fillFlat(g, PD("M49.4 29.5 Q48.6 32.4 48.4 33.2 Q50 34 51.6 33.2 Q51.4 32.4 50.6 29.5 Z"), tone(skin, -0.12), 0.5); fillFlat(g, EL(48.9, 33.2, 0.55, 0.3), tone(skin, -0.45), 0.7); fillFlat(g, EL(51.1, 33.2, 0.55, 0.3), tone(skin, -0.45), 0.7);
     if (F.mouth !== "grin") fillFlat(g, PD("M47.8 35.6 Q50 37.4 52.2 35.6 Q50 36.4 47.8 35.6 Z"), "#9a4f3c", 0.35);
   }

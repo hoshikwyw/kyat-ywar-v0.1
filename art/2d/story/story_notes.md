@@ -109,17 +109,17 @@ Spoiler check: each image shows only what its own storyboard shot describes, at 
 
 ## Sequence 4: THE LAST FESTIVAL NIGHT (`art/2d/story/festival/`), reveal content for a later release
 
-All are faded, water-damaged old prints except FEST_09, which is the present with the replay as a faded double exposure. Spoiler check: each image shows only its own storyboard shot, and the reveal stays at the section 9 level listed. No grandfather identity is shown beyond what the shot says (see FEST_07). Nothing about what ကျတ် are is drawn beyond FEST_09's "the village stands again" double exposure.
+All are faded, water-damaged old prints except FEST_09, which is the present with the replay as a faded double exposure. Spoiler check: each image shows only its own storyboard shot, and the reveal stays at the section 9 level listed. The young grandfather has Htet's face in FEST_02 and FEST_07, as the owner decided (storyboard FEST_02 note, DECIDED 2026-12-11); nothing else about him is added. Nothing about what ကျတ် are is drawn beyond FEST_09's "the village stands again" double exposure.
 
 | File | ID | What it shows | Spoiler (sec. 9) | Simplified / notes |
 |---|---|---|---|---|
 | festival/fest_01.png | FEST_01 | Day, from across the river. Stilt houses along a curving bank, streamers, the old building (roof whole) above the roofs, boats, small people washing and carrying baskets and water pots. | 2 | Villagers are tiny and faceless. |
-| festival/fest_02.png | FEST_02 | Misty festival morning at the jetty. A long boat pulls away. A young man stands (he has given up his seat). Under a cloth shade sits a girl wrapped in cloth (young Khin Mya, mostly hidden by the cloth). A young woman with a basket waves back, with other passengers. On the jetty, Mi Mi from behind (ribbon, braid) waves goodbye. | 3 | The young man is a soft faceless profile. The storyboard's proposal to give him Htet's face is [OPEN] and was not applied. Young Daw Aye Kyi is a soft faceless profile. |
+| festival/fest_02.png | FEST_02 | Misty festival morning at the jetty. A long boat pulls away. The young grandfather stands facing us by the shade, clearly visible (he has given up his seat). Under a cloth shade sits a girl wrapped in cloth (young Khin Mya, mostly hidden by the cloth). A young woman with a basket waves back, with other passengers. On the jetty, Mi Mi from behind (ribbon, braid) waves goodbye. | 3 | The young grandfather is `htet_young`: Htet's own head and face code (oval face, falling fringe, same skin, eyes and brows), slightly slimmer, in a plain white shirt, checked longyi and slippers, with no camera, bag or jacket. The kit has no gesture for offering the seat, so it is shown by him standing beside the shade. Young Daw Aye Kyi is a soft faceless profile. |
 | festival/fest_03.png | FEST_03 | The gathering photograph, evening. The village in rows outside the old building: back and second rows standing, front row on stools, children cross-legged on a mat, with a clear aisle to the arched doorway. One place in the back row is empty. Faces are softened to blurs. Heavy stains. | 2 | No "unusual background detail" (OPEN in the storyboard). |
 | festival/fest_04.png | FEST_04 | Festival night (old print with lantern bloom). A plain bamboo stage with red cloth curtains and a string of lanterns, families on mats from behind, children running, two food stalls, and the village office window with a blurred announcer silhouette at a microphone holding a paper. Loudspeakers on the pole. First rain streaks. | 2 | The stage is generic, with no religious decoration. |
 | festival/fest_05.png | FEST_05 | **Non-graphic flood, no people.** Night and heavy rain. The empty stage with soaked, sagging curtains, scattered mats, a dropped unlit lantern on its side, puddles. The loudspeaker pole is leaning. The river has risen dark and fast across the near edge of the square. In the office window, the microphone and a half-written list on the table. Heavy tide marks and a torn top-right corner. | 2 | Shown only through water, objects, empty places, light and weather. No bodies, no one in the water, no injury, no debris of homes. |
 | festival/fest_06.png | FEST_06 | A darkroom under a red safelight, toned to sepia. Prints hang drying on a line, trays on the bench. The photographer, from behind with rolled sleeves, holds up the wet gathering print. | 2 | The photographer is seen only from behind. Grief is carried by the pose and light, not a face. |
-| festival/fest_07.png | FEST_07 | A town tea shop by day. The photographer (from behind, foreground) slides the print in a paper sleeve across the table. The young man sits across, a soft faceless profile, not reaching for it. The 35 mm camera (same drawing as Htet's) lies between them. | 3 | The young man is unrecognisable (see FEST_02). The camera matches Htet's. |
+| festival/fest_07.png | FEST_07 | A town tea shop by day. The photographer (from behind, foreground) slides the print in a paper sleeve across the table. The young grandfather (Htet's face, white shirt) sits across very still, eyes lowered and brows drawn up in grief, not looking at the print. The vintage 35 mm camera (same drawing as Htet's) lies on the table between them. | 3 | `htet_young_down`: the same design with lowered eyelids, sad brows and a flat mouth, and the head tilted slightly. His hands in his lap are hidden by the table. No stain or blur crosses his face. |
 | festival/fest_08.png | FEST_08 | A temporary office. A swollen ledger with run ink and torn-out page stubs, loose sheets drying on a string, and a clerk's hand with a pen hesitating. Through the window, a small line of survivors with bundles, backs turned. | 2 | The clerk is a hand only. All writing is unreadable. |
 | festival/fest_09.png | FEST_09 | Present day, night. The overgrown valley with ruined foundations and the lone arched doorway among trees. Over it, as a faded sepia double exposure, the village stands again: the old building, streamers, lit lanterns, and the villagers in rows as in FEST_03, blurred. Mist. | 3 | Sorrowful rather than frightening. There is no ghost figure. |
 
@@ -149,7 +149,6 @@ Undesigned people added in sections 7 and 8:
 
 | Person | Image | How |
 |---|---|---|
-| Young grandfather | FEST_02, FEST_07 | Soft faceless profile, blurred. |
 | Young Daw Aye Kyi | FEST_02 | Soft faceless profile, waving, small. |
 | Mi Mi | FEST_02, EPI_01 | From behind (ribbon, braid). |
 | Ma Yin | EPI_01 | From behind. |
@@ -166,6 +165,8 @@ Undesigned people added in sections 7 and 8:
 | Htet's grandmother | EPI_06 | A hand only. |
 
 Young Khin Mya in FEST_02 is a designed character (the `khin_young` derivation), mostly covered by the cloth she is wrapped in.
+
+The young grandfather is no longer undesigned in this sequence. The owner decided (2026-12-11) that he has Htet's oval face and falling fringe in his own era's clothes, so FEST_02 and FEST_07 draw him with Htet's character code (`htet_young` and `htet_young_down` in story-fest.js). In HTET_05 he stays a tiny blurred figure in a photo, as before. Two guarded options were added to kyat-common.js for this: `lower.checks` (a checked longyi) and `face.lowered` (downcast eyelids in portraits). Existing characters do not use them.
 
 ## Known limits
 

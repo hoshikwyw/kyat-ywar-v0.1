@@ -897,7 +897,7 @@ Avoid: pagodas, temples, monks, religious symbols, modern objects, photorealism,
   - MY: ပွဲတော်နေ့ မနက်၊ မြို့သွားလှေ။ / အဲဒီလှေပေါ်က ဘယ်သူမှ ရွာကို ပြန်မလာနိုင်ခဲ့ကြဘူး။
   - EN: Festival morning. The boat to town. / No one on that boat ever came back to the village.
 - **Audio:** `intro_story`. Ambience: an oar, birds, a girl calling goodbye.
-- **Note:** the young grandfather's look is not designed. Proposal: give him Htet's oval face and falling fringe so players can recognize the family resemblance. [OPEN]
+- **Note:** DECIDED (owner, 2026-12-11): the young grandfather has Htet's oval face and falling fringe, so players can recognize the family resemblance. He wears his own era's clothes (plain white shirt, checked longyi) and none of Htet's modern items.
 - **Prompt:**
 ```text
 Hand-painted digital illustration made to look like a faded, water-damaged photographic print from about fifty years ago: washed-out sepia and cream tones, low contrast, soft focus, brown water stains and tide marks, faint vertical scratches, slightly stained edges, the same stylized painted look as a 2D game's character portraits, 16:9 widescreen. Early morning mist on a river in rural Myanmar. A long wooden passenger boat pulls away from a small wooden jetty. On board, a kind slim young man of about twenty with an oval face and black hair with the fringe falling forward, in a plain white shirt and checked longyi, has stood up to give his seat in the shade of the boat's awning to a feverish 14-year-old girl wrapped in a cloth, who looks up at him gratefully. Near them, a young woman in her twenties with a basket on her lap waves back towards the village. On the jetty, a 14-year-old village girl with a ribbon in her braid waves goodbye. Gentle, ordinary, quietly heartbreaking. Keep the bottom fifth of the image simple and darker. No text, no letters, no numbers, no logos, no readable signs, no watermark.
@@ -1198,7 +1198,7 @@ Plus, from other docs and **not counted here**: the 6 vote screen portraits (`sp
 6. **The unusual background detail** of the missing photograph (dossier §11.8).
 7. **Last frame of Htet's roll** (ensemble §4.5, story draft Q4). EPI_05 keeps the print turned away.
 8. **Whether the gathering photograph physically exists** or only its description (story draft §2 [OPEN]). EPI_06 and HTET_05 assume it exists.
-9. **Unnamed and undesigned faces:** Thazin, Ko Thura, the young grandfather, the festival photographer, young Daw Aye Kyi, Ma Yin, Mi Mi, Kaung's sister (name too), Zaw's daughter, Daw Khin Mya's son, Htet's grandmother, the village elder (gender open, story draft Q3), the record keeper.
+9. **Unnamed and undesigned faces:** Thazin, Ko Thura, the festival photographer, young Daw Aye Kyi, Ma Yin, Mi Mi, Kaung's sister (name too), Zaw's daughter, Daw Khin Mya's son, Htet's grandmother, the village elder (gender open, story draft Q3), the record keeper.
 10. **Ma Yin's age** in the village: young (as drafted) or her age now (May Thu Q4).
 11. **Mi Mi's age** in the village: 14 (as drafted) or old (Daw Khin Mya Q2).
 12. **Who reads the names** on the last night: Su Lae, the whole group, Daw Khin Mya for her own names, or Htet asking each villager (Su Lae Q4). EPI_01 and EPI_02 avoid choosing.
