@@ -83,11 +83,15 @@ S.add("HTET_04", dir("htet"), (g) => {
 S.add("HTET_05", dir("htet"), (g) => {
   lanternRoom(g, 1120, 100);
   bust(g, "htet", 470, 70, 560, { variant: "night" });
-  bust(g, "daw_khin_mya", 860, 110, 520, { dir: "left", variant: "night" });
-  S.hand(g, 790, 356, -0.9, 170, 4.0, SK.khin, "#A0525B"); // her hand at her mouth (shawl sleeve)
-  // the phone held towards us: Thazin's photo of the gathering, one young man caught in the glare
+  // Daw Khin Mya: lower than Htet, profile turned to him with her chin lifted, looking up at his face; hand at her mouth
+  g.save(); g.translate(880, 580); g.rotate(0.19); g.translate(-880, -580);
+  bust(g, "daw_khin_mya", 880, 168, 500, { dir: "left", variant: "night" });
+  S.hand(g, 806, 406, -0.9, 170, 3.9, SK.khin, "#A0525B");
+  g.restore();
+  // the phone held towards us: Thazin's photo, the same gathering as FEST_03; the glare falls on the empty back-row place
   S.hand(g, 500, 560, -1.1, 200, 4.4, SK.htet, CL.jacket); S.hand(g, 740, 560, -2.0, 200, 4.4, SK.htet, CL.jacket);
-  S.phone(g, 620, 470, 300, 180, -0.03, (x, w, h) => { S.festPhoto(x, w, h, { n: 11, seed: 2 }); x.save(); x.globalCompositeOperation = "screen"; const gr = x.createRadialGradient(w * 0.62, h * 0.6, 2, w * 0.62, h * 0.6, w * 0.16); gr.addColorStop(0, "rgba(255,250,235,0.55)"); gr.addColorStop(1, "rgba(255,250,235,0)"); x.fillStyle = gr; x.fillRect(0, 0, w, h); x.restore(); }, { glowCol: "#fff2d0" });
+  const photo = S.off(g, (x) => { S.gathering(x, { gap: 12, blur: 1.8 }); light(x, 900, 80, 700, "#ffd890", 0.18); S.fin.old(x, { amt: 0.9, haze: 0.28, stains: 2, seed: 403 }); });
+  S.phone(g, 620, 470, 300, 180, -0.03, (x, w, h) => { x.drawImage(photo, 0, 0, w, h); x.save(); x.globalCompositeOperation = "screen"; const gx = w * (898 / 1280), gy = h * (400 / 720), gr = x.createRadialGradient(gx, gy, 1, gx, gy, w * 0.11); gr.addColorStop(0, "rgba(255,250,235,0.6)"); gr.addColorStop(1, "rgba(255,250,235,0)"); x.fillStyle = gr; x.fillRect(0, 0, w, h); x.restore(); }, { glowCol: "#fff2d0" });
   S.fin.modern(g, { warm: 0.16, vig: 0.5, calm: 0.5, seed: 305 });
 });
 

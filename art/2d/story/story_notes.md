@@ -27,7 +27,6 @@ Source: `docs/story/cutscene_storyboard_v0.1.md`, sections 4, 5 and 6 (49 images
 | Person | Image | How |
 |---|---|---|
 | Thazin | HTET_01, HTET_05 | Never shown: only an unreadable glowing phone screen, or the photo she sent. |
-| Grandfather (young man in the gathering photo) | HTET_05 | Tiny blurred faceless figure in a faded photo on a phone, marked only by screen glare. |
 | Photographer | none | Not shown. |
 | Villagers / festival-era figures | INTRO_10, INTRO_11, LOST_VIEW, TRAVELERS_WIN_A, GHOST_WINS_B, ZAW_04, KHIN_05, KAUNG_02, KAUNG_04 | Small, or seen from behind, in faceless profile, as dark silhouettes, or blurred faded figures. |
 | Bus-stand passengers | INTRO_05 | Small, faceless, side or back views under the awning. |
@@ -83,7 +82,7 @@ Spoiler check: each image shows only what its own storyboard shot describes, at 
 | htet/htet_02.png | HTET_02 | Lantern-lit borrowed room. Htet in profile looks at his phone photo of a record page: unreadable lines with one blank corner. Notebook open on the floor, ledger stack. | 1 | Shown seated behind the notebook, from the side. |
 | htet/htet_03.png | HTET_03 | Top-down on the open notebook. Two prints of the old building: by day with arched doorways, by night with squared doorways. Htet's fingers hold the edges. | 1 | Shown as film prints, as the storyboard says (the "develops film" detail is OPEN there). |
 | htet/htet_04.png | HTET_04 | Viewfinder, night square, low mist. Su Lae from behind beside the well, headlamp on her head but off, meter screen dead. Her shadow falls towards the lantern (the wrong way); the well's shadow falls the right way. | 1 | "No breath" cannot be drawn. |
-| htet/htet_05.png | HTET_05 | Lantern room. Htet holds his phone showing the faded gathering photo, with one tiny young man caught in the glare. Daw Khin Mya beside him in profile, hand at her mouth. | 3; gate FEST_02 + FEST_03 | Her glasses hang on their cord (off her face). |
+| htet/htet_05.png | HTET_05 | Lantern room. Htet, facing us, holds out his phone. The screen shows the same faded gathering photograph as FEST_03 (rows, old building, doorway), and its glare falls on the empty place in the back row. Daw Khin Mya, lower beside him, has looked up from the phone to his face: her profile is turned to him with her chin lifted, and her hand is at her mouth. | 3; gate FEST_02 + FEST_03 | Redrawn 2026-12-11 after the storyboard fix: the grandfather is no longer in the photo. Her look up is done by tilting her profile bust, since portraits have no separate head turn. Her glasses are off her face. |
 | may_thu/may_01.png | MAY_01 | Night ward, bedside lamp, rain on the window. Daw Aye Kyi's hands (from the bed) press the bundle into May Thu's hands; her watch is visible. | 2 | Daw Aye Kyi: hands only. |
 | may_thu/may_02.png | MAY_02 | Late-afternoon veranda. May Thu with the bundle open on her knees: a tortoiseshell comb and a folded letter (unreadable lines). Ma Yin, blurred, in the doorway with a basket of flowers. | 2 | May Thu faces us rather than looking up at Ma Yin. Ma Yin's age is not readable (blurred). |
 | may_thu/may_03.png | MAY_03 | Night tea shop, one lantern. Zaw (work jacket) with his big hands clasped tight. May Thu (cardigan) beside him, turned to him, her hand resting by his. | 2 | Busts cannot show hunching or a breaking face; Zaw's expression is his portrait one. |
@@ -166,7 +165,7 @@ Undesigned people added in sections 7 and 8:
 
 Young Khin Mya in FEST_02 is a designed character (the `khin_young` derivation), mostly covered by the cloth she is wrapped in.
 
-The young grandfather is no longer undesigned in this sequence. The owner decided (2026-12-11) that he has Htet's oval face and falling fringe in his own era's clothes, so FEST_02 and FEST_07 draw him with Htet's character code (`htet_young` and `htet_young_down` in story-fest.js). In HTET_05 he stays a tiny blurred figure in a photo, as before. Two guarded options were added to kyat-common.js for this: `lower.checks` (a checked longyi) and `face.lowered` (downcast eyelids in portraits). Existing characters do not use them.
+The young grandfather is no longer undesigned in this sequence. The owner decided (2026-12-11) that he has Htet's oval face and falling fringe in his own era's clothes, so FEST_02 and FEST_07 draw him with Htet's character code (`htet_young` and `htet_young_down` in story-fest.js). He does not appear in HTET_05: the photo there shows his empty place, as in FEST_03. Two guarded options were added to kyat-common.js for this: `lower.checks` (a checked longyi) and `face.lowered` (downcast eyelids in portraits). Existing characters do not use them.
 
 ## Known limits
 
