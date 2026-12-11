@@ -107,6 +107,66 @@ Spoiler check: each image shows only what its own storyboard shot describes, at 
 | kaung/kaung_04.png | KAUNG_04 | Night replay: faded sepia festival lane with still figures. Kaung in full colour, hood up, in the middle. A headlamp beam and two lanterns (in colour) pass by in the distance. | 2 | Sprite pose only: he cannot cup his hands to shout. |
 | kaung/kaung_05.png | KAUNG_05 | Night phone footage of the square: Htet, May Thu, Daw Khin Mya, Zaw (torch) and Su Lae (headlamp) in their lights, the well and the pole. The foreground is only ground and one faint wet footprint. | 2 | |
 
+## Sequence 4: THE LAST FESTIVAL NIGHT (`art/2d/story/festival/`), reveal content for a later release
+
+All are faded, water-damaged old prints except FEST_09, which is the present with the replay as a faded double exposure. Spoiler check: each image shows only its own storyboard shot, and the reveal stays at the section 9 level listed. No grandfather identity is shown beyond what the shot says (see FEST_07). Nothing about what ကျတ် are is drawn beyond FEST_09's "the village stands again" double exposure.
+
+| File | ID | What it shows | Spoiler (sec. 9) | Simplified / notes |
+|---|---|---|---|---|
+| festival/fest_01.png | FEST_01 | Day, from across the river. Stilt houses along a curving bank, streamers, the old building (roof whole) above the roofs, boats, small people washing and carrying baskets and water pots. | 2 | Villagers are tiny and faceless. |
+| festival/fest_02.png | FEST_02 | Misty festival morning at the jetty. A long boat pulls away. A young man stands (he has given up his seat). Under a cloth shade sits a girl wrapped in cloth (young Khin Mya, mostly hidden by the cloth). A young woman with a basket waves back, with other passengers. On the jetty, Mi Mi from behind (ribbon, braid) waves goodbye. | 3 | The young man is a soft faceless profile. The storyboard's proposal to give him Htet's face is [OPEN] and was not applied. Young Daw Aye Kyi is a soft faceless profile. |
+| festival/fest_03.png | FEST_03 | The gathering photograph, evening. The village in rows outside the old building: back and second rows standing, front row on stools, children cross-legged on a mat, with a clear aisle to the arched doorway. One place in the back row is empty. Faces are softened to blurs. Heavy stains. | 2 | No "unusual background detail" (OPEN in the storyboard). |
+| festival/fest_04.png | FEST_04 | Festival night (old print with lantern bloom). A plain bamboo stage with red cloth curtains and a string of lanterns, families on mats from behind, children running, two food stalls, and the village office window with a blurred announcer silhouette at a microphone holding a paper. Loudspeakers on the pole. First rain streaks. | 2 | The stage is generic, with no religious decoration. |
+| festival/fest_05.png | FEST_05 | **Non-graphic flood, no people.** Night and heavy rain. The empty stage with soaked, sagging curtains, scattered mats, a dropped unlit lantern on its side, puddles. The loudspeaker pole is leaning. The river has risen dark and fast across the near edge of the square. In the office window, the microphone and a half-written list on the table. Heavy tide marks and a torn top-right corner. | 2 | Shown only through water, objects, empty places, light and weather. No bodies, no one in the water, no injury, no debris of homes. |
+| festival/fest_06.png | FEST_06 | A darkroom under a red safelight, toned to sepia. Prints hang drying on a line, trays on the bench. The photographer, from behind with rolled sleeves, holds up the wet gathering print. | 2 | The photographer is seen only from behind. Grief is carried by the pose and light, not a face. |
+| festival/fest_07.png | FEST_07 | A town tea shop by day. The photographer (from behind, foreground) slides the print in a paper sleeve across the table. The young man sits across, a soft faceless profile, not reaching for it. The 35 mm camera (same drawing as Htet's) lies between them. | 3 | The young man is unrecognisable (see FEST_02). The camera matches Htet's. |
+| festival/fest_08.png | FEST_08 | A temporary office. A swollen ledger with run ink and torn-out page stubs, loose sheets drying on a string, and a clerk's hand with a pen hesitating. Through the window, a small line of survivors with bundles, backs turned. | 2 | The clerk is a hand only. All writing is unreadable. |
+| festival/fest_09.png | FEST_09 | Present day, night. The overgrown valley with ruined foundations and the lone arched doorway among trees. Over it, as a faded sepia double exposure, the village stands again: the old building, streamers, lit lanterns, and the villagers in rows as in FEST_03, blurred. Mist. | 3 | Sorrowful rather than frightening. There is no ghost figure. |
+
+## Sequence 5: EPILOGUE (`art/2d/story/epilogue/`), reveal content for a later release
+
+The last frame of Htet's roll is never shown. In EPI_05 frame 6 the hanging print shows only its blank back.
+
+| File | ID | What it shows | Spoiler | Simplified / notes |
+|---|---|---|---|---|
+| epilogue/epi_01.png | EPI_01 | Viewfinder, festival night, rain stopped. The villagers in rows outside the old building, lanterns lit, faces soft (blurred). In front: Daw Khin Mya ties a faded ribbon into Mi Mi's braid (Mi Mi from behind), May Thu stands beside Ma Yin (from behind, comb in hand), and Kaung stands at the edge with his phone down. | 3 (needs all of §2.2) | Sprites cannot really tie or listen: shown by position and a ribbon line. |
+| epilogue/epi_02.png | EPI_02 | Night, looking up the pole. Su Lae is clipped near the top with her headlamp on, and the horns send soft rings of sound through the rain. The van at the square's edge, its cable running to the pole. Kaung on guard at the base. On the lit office windowsill: the old microphone and May Thu's unfolded letter (unreadable). | 3 | Su Lae's hands holding the cable together are too small to show at this size. Nobody is speaking in close-up. |
+| epilogue/epi_03.png | EPI_03 | Golden dawn in the forest valley. Ferns and trees, and only the overgrown arched doorway still standing. Htet stands with his camera on his chest. Behind a low foundation wall: May Thu, Daw Khin Mya holding a faded ribbon, Su Lae, and Kaung leaning on her. Mist burning off. | 3 | Sitting is implied: the wall hides their legs. Zaw is absent, as in the storyboard. |
+| epilogue/epi_04.png | EPI_04 | Morning, the van from the front through the cracked windscreen. Zaw at the wheel with tear streaks. Thura in the passenger seat reaches over to tap the wheel; his face is lost in a band of windscreen sun glare. The others in the seats behind, dimmed, smiling. Headlights and a sunlit road reflected in the glass. | 3 | Thura stays unrecognisable, against the storyboard's "now in colour" look, as the brief requires. Zaw's laugh cannot be drawn (portrait expression), so only the tears are added. |
+| epilogue/epi_05.png | EPI_05 | A contact sheet: two film strips with sprocket holes and six small frames, all drawn for this image (no real preview files pasted), with no numbers or letters. The six frames are listed below. | proposal epilogues | Frame 3: no phone to her ear (sprite pose). |
+| epilogue/epi_06.png | EPI_06 | Daylight close-up of the grandfather's album on the HTET_01 page. The faded gathering photograph now sits in the formerly empty slot (the label is still blank). An old woman's hand (Htet's grandmother) and Htet's hand rest on either side. | proposal epilogue | The grandmother is a hand only. |
+
+EPI_05 frames:
+
+1. May Thu at a plain, blank, rounded stone in a flowered garden, her hand on it. There is no religious symbol.
+2. Zaw and his daughter from behind in the van, a generic city skyline ahead.
+3. Su Lae at the top of a lattice tower at sunset, headlamp off.
+4. Daw Khin Mya at her kitchen table with her open diary (unreadable), her son's hand on her shoulder.
+5. Kaung on his bed showing his sister his phone, with his sister from behind.
+6. Htet in red darkroom light, Thazin as a silhouette from behind, and a print hanging with its blank back to us.
+
+Undesigned people added in sections 7 and 8:
+
+| Person | Image | How |
+|---|---|---|
+| Young grandfather | FEST_02, FEST_07 | Soft faceless profile, blurred. |
+| Young Daw Aye Kyi | FEST_02 | Soft faceless profile, waving, small. |
+| Mi Mi | FEST_02, EPI_01 | From behind (ribbon, braid). |
+| Ma Yin | EPI_01 | From behind. |
+| Festival-era villagers | FEST_01, FEST_03, FEST_04, FEST_09, EPI_01 | Tiny, from behind, or front-facing with faces blurred to nothing. |
+| Announcer | FEST_04 | Blurred silhouette in a window. |
+| Photographer | FEST_06, FEST_07 | From behind only. |
+| Clerk | FEST_08 | A hand only. |
+| Survivors in line | FEST_08 | Small, backs turned, blurred. |
+| Thura | EPI_04 | Face hidden in windscreen glare. |
+| Zaw's daughter | EPI_05 frame 2 | From behind. |
+| Daw Khin Mya's son | EPI_05 frame 4 | A hand and sleeve only. |
+| Kaung's sister | EPI_05 frame 5 | From behind. |
+| Thazin | EPI_05 frame 6 | A silhouette from behind. |
+| Htet's grandmother | EPI_06 | A hand only. |
+
+Young Khin Mya in FEST_02 is a designed character (the `khin_young` derivation), mostly covered by the cloth she is wrapped in.
+
 ## Known limits
 
 - The figures come from the game's standing sprites (4 directions, standing or walking) and front or side busts. Sitting, kneeling, gripping and pointing are shown with busts behind tables, cropping, and drawn hands and forearms. Those hands are flatter than the faces.
@@ -118,8 +178,12 @@ Spoiler check: each image shows only what its own storyboard shot describes, at 
 From `art/2d/test_htet/src`, run:
 
 ```
-node pieces.mjs <out> kyat-common.js chars/htet.js chars/may_thu.js chars/zaw.js chars/su_lae.js chars/daw_khin_mya.js chars/kaung.js chars/ghost.js portraits.js ui-lib.js ui-vote.js tiles.js ui-hud.js ui-scenes.js ui-extra.js ui-menu.js story-lib.js story-intro.js story-match.js story-chars.js story.js
+node pieces.mjs <out> kyat-common.js chars/htet.js chars/may_thu.js chars/zaw.js chars/su_lae.js chars/daw_khin_mya.js chars/kaung.js chars/ghost.js portraits.js ui-lib.js ui-vote.js tiles.js ui-hud.js ui-scenes.js ui-extra.js ui-menu.js story-lib.js story-intro.js story-match.js story-chars.js story-fest.js story-epi.js story.js
 ```
+
+- `bash art/2d/story/src/render_story.sh` renders every missing image in batches, skipping files that already exist, then rebuilds all four contact sheets. It stops if C: drops below 2 GB free.
+- `node art/2d/story/src/make_subtitles_csv.js` rebuilds `story_subtitles.csv` from the storyboard: 128 lines for 64 images.
+- `patch_fest*.js` in that folder are one-off edit helpers from building the scenes; they are not needed to render.
 
 - Set `ONLY="^(intro_01|khin_03)$"` (a regex) to render only some images.
 - The contact sheets are the pieces `story_preview` and `characters_preview`.
