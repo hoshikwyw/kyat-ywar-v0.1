@@ -11,8 +11,13 @@ const DIR = "festival";
 // the young grandfather: Htet's design, jacket recoloured into a plain white shirt, camera layer removed, checked longyi
 const SAD_BROW = "M42.6 25.4 L47.6 24 M52.4 24 L57.4 25.4";
 const YG = { cm: 170, shW: 0.94, layers: [], props: [], lower: { type: "longyi", col: "#4c5368", bands: [0.12, 0.3, 0.48, 0.66, 0.84], bandCol: "#737b96", checks: 6, knot: true }, feet: { type: "slipper", col: "#3B3A35", strap: "#2a2926" } };
+YG.torso = function (g, ctx) { const { tone, RR, PD, P, group, ln } = KY.h, SH = "#EEE9DC", v = ctx.view; // plain white shirt with a small band collar
+  if (v === "front") { group(g, [P(RR(34, 46, 32, 63, 7), SH)]); ln(g, "M44.6 46.4 Q50 50.6 55.4 46.4", tone(SH, -0.25), 0.9); ln(g, "M50 50 L50 108", tone(SH, -0.12), 0.6); }
+  else if (v === "back") { group(g, [P(RR(33, 46, 34, 64.5, 7), SH, { vy: 0.2 })]); ln(g, "M41 48 Q50 45 59 48", tone(SH, -0.25), 0.8); }
+  else { group(g, [P(RR(39, 46, 21, 63, 8), SH, { vy: 0.2 })]); ln(g, "M54 46.5 Q57.5 48.5 59.5 46.8", tone(SH, -0.25), 0.8); } };
 const YGREP = [['J = "#5E6B3A", JD = "#4F5B30"', 'J = "#EEE9DC", JD = "#D6CEBB"'], ['NOTE = "#2F4A35"', 'NOTE = "#D6CEBB"']];
 S.derive("htet", "htet_young", YGREP, Object.assign({}, YG, { face: { shape: "oval", mouth: "warm" } }));
+S.derive("htet", "htet_young_offer", YGREP, Object.assign({}, YG, { face: { shape: "oval", mouth: "calm", brow: 0.75 }, armHook: (sd, an, q, al, be) => (sd === 1 ? [0.42, 0.42] : [al, be]) }));
 S.derive("htet", "htet_young_down", YGREP, Object.assign({}, YG, { face: { shape: "oval", mouth: "gruff", lowered: true, browShape: SAD_BROW } }));
 const FEST = ["#e8dcc4", "#d9cdb3", "#efe3cf", "#cfc3aa", "#e2d2c0", "#d8c8a8"], LON = ["#8a6a5a", "#7a7a62", "#6a5a6a", "#8a7a5a", "#5a6a7a", "#7a5a4a"];
 const scribble = (g, x, y, w, h, rows, col = "rgba(50,40,30,0.5)", seed = 1, upto = 1) => { for (let r = 0; r < rows * upto; r++) { const yy = y + (r + 0.6) * (h / rows); let xx = x + 4; g.save(); g.strokeStyle = col; g.lineWidth = Math.max(1, h / rows / 7); g.beginPath(); g.moveTo(xx, yy); while (xx < x + w - 4) { const st = 3 + h2(r, xx, seed) * 5; g.quadraticCurveTo(xx + st / 2, yy - (h / rows) * 0.25 * (h2(xx, r, seed + 1) - 0.3), xx + st, yy); xx += st; if (h2(xx, r, seed + 2) < 0.08) { xx += 8; g.moveTo(xx, yy); } } g.stroke(); g.restore(); } };
@@ -61,13 +66,14 @@ S.add("FEST_02", DIR, (g) => {
   UI.fog(g, W, H, 4, 0.4, 0.4, 0.6);
   // the long boat, closer now, pulling away to the right, with a cloth shade
   for (const x of [700, 920]) sh(g, R(x, 300, 7, 190, 2), "#5a4030", 1.4); sh(g, "M684 298 L936 298 L948 316 L672 316 Z", "#d8ccb0", 1.6);
-  // under the shade: the feverish girl wrapped in a cloth (young Khin Mya), as before
+  // the seat in the shade (a plank bench), and the feverish girl wrapped in a cloth on it (young Khin Mya), as before
+  sh(g, R(706, 444, 212, 9, 2), "#6a4c34", 1.4); for (const x of [716, 904]) sh(g, R(x, 452, 6, 22, 1), "#5a4030", 1.2);
   g.save(); g.translate(-124, -33.6); g.scale(1.2, 1.2); g.save(); g.filter = "blur(0.8px)"; bust(g, "khin_young", 770, 328, 110); g.restore(); sh(g, "M736 394 Q770 352 806 394 L812 430 L730 430 Z", "#cfc0a0", 1.6); line(g, "M748 400 Q770 386 794 404", "rgba(100,80,60,0.4)", 1.4); g.restore();
   // a young woman with a basket (young Daw Aye Kyi) waving back, and other passengers: faceless profiles, soft
   person(g, 1010, 500, 150, { side: -1, pose: "wave", shirt: "#d8c8b8", longyi: "#7a5a6a", bun: true, basket: "#a07a4a", filter: "blur(1.2px)" });
   for (let i = 0; i < 3; i++) person(g, 1090 + i * 44, 498, 130, { side: -1, shirt: FEST[i + 2], longyi: LON[i], bun: i === 1, filter: "blur(1.6px)" });
   // the young grandfather (Htet's face), standing: he has given up his seat in the shade
-  fig(g, "htet_young", 590, 494, 2.1, { dir: "down" });
+  fig(g, "htet_young_offer", 625, 494, 2.35, { dir: "right" });
   longBoat(g, 380, 470, 880, 1.15);
   g.fillStyle = lin(g, 1000, 0, 1280, 0, ["rgba(240,236,228,0)", "rgba(240,236,228,0.45)"]); g.fillRect(1000, 0, 280, 560);
   // the jetty, and Mi Mi (from behind, ribbon in her braid) waving goodbye
