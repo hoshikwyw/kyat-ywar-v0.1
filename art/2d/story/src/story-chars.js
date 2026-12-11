@@ -7,6 +7,8 @@ const S = ST, { W, H, sh, R, E, line, glow, light, fig, bust, person, vfill, lin
 // young Daw Khin Mya at 14 (same face, bun, comb and colours; black hair, smaller, no shawl/bag/glasses, no age lines)
 S.derive("daw_khin_mya", "khin_young", [['HAIR = "#9A958E"', 'HAIR = "#231d19"']], { cm: 140, layers: [], overlay: null,
   face: { shape: "round", mouth: "warm", thanaka: true, lines: false, dark: "#2A2420", browCol: "#2a2420", brow: 0.9 } });
+// Htet with a quiet sad face (HTET_05 only)
+S.derive("htet", "htet_sad", [], { face: { shape: "oval", mouth: "gruff", heavy: true, wet: true, browShape: "M42.6 25.5 L47.6 24.1 M52.4 24.1 L57.4 25.5" } });
 const SK = { htet: "#B27B55", may: "#C48C66", zaw: "#8E5A3C", su: "#B98060", khin: "#C29070", kaung: "#A87050", old: "#b98d6e" };
 const CL = { jacket: "#5E6B3A", teal: "#3F7F7A", card: "#EFE6D2", shirt: "#8A4A35", wj: "#4F4A3E", navy: "#243556", orange: "#F07F1E", blouse: "#F2EBDD", yellow: "#F2C230" };
 const dir = (c) => "characters/" + c;
@@ -82,7 +84,7 @@ S.add("HTET_04", dir("htet"), (g) => {
 });
 S.add("HTET_05", dir("htet"), (g) => {
   lanternRoom(g, 1120, 100);
-  bust(g, "htet", 470, 70, 560, { variant: "night" });
+  bust(g, "htet_sad", 470, 70, 560, { variant: "night" });
   // Daw Khin Mya: lower than Htet, profile turned to him with her chin lifted, looking up at his face; hand at her mouth
   g.save(); g.translate(880, 580); g.rotate(0.19); g.translate(-880, -580);
   bust(g, "daw_khin_mya", 880, 168, 500, { dir: "left", variant: "night" });

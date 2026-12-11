@@ -289,7 +289,9 @@ function drawFace(g, ctx) {
     fillFlat(g, EL(43.2, 32.4, 3.4, 2.2), "#c8604a", 0.12); fillFlat(g, EL(56.8, 32.4, 3.4, 2.2), "#c8604a", 0.12); g.restore();
     for (const x of [45.6, 54.4]) { fillFlat(g, EL(x, ey, 2.3 * ek, 1.35 * ek), "#efe8dc"); fillFlat(g, EL(x + 0.1, ey + 0.05, 1.25 * ek, 1.3 * ek), "#2a1a12"); fillFlat(g, EL(x + 0.1, ey + 0.1, 0.6 * ek, 0.65 * ek), "#0e0806"); fillFlat(g, EL(x + 0.55, ey - 0.45, 0.38 * ek, 0.38 * ek), "#ffffff", 0.9);
       if (F.lowered) { fillFlat(g, PD(D`M${x - 2.7 * ek} ${ey + 0.5} Q${x} ${ey - 2.4 * ek} ${x + 2.7 * ek} ${ey + 0.3} L${x + 2.7 * ek} ${ey + 0.35 * ek} Q${x} ${ey + 0.9 * ek} ${x - 2.7 * ek} ${ey + 0.55 * ek} Z`), tone(skin, -0.06)); ln(g, D`M${x - 2.5 * ek} ${ey + 0.5 * ek} Q${x} ${ey + 1.0 * ek} ${x + 2.5 * ek} ${ey + 0.4 * ek}`, dark, 0.6); }
-      else ln(g, D`M${x - 2.5 * ek} ${ey + 0.2} Q${x} ${ey - 1.9 * ek} ${x + 2.5 * ek} ${ey}`, dark, 0.55); ln(g, D`M${x - 1.8 * ek} ${ey + 1.4 * ek} Q${x} ${ey + 1.9 * ek} ${x + 1.8 * ek} ${ey + 1.3 * ek}`, tone(skin, -0.25), 0.3); }
+      else if (F.heavy) { fillFlat(g, PD(D`M${x - 2.7 * ek} ${ey + 0.1} Q${x} ${ey - 2.4 * ek} ${x + 2.7 * ek} ${ey} L${x + 2.5 * ek} ${ey - 0.2 * ek} Q${x} ${ey - 0.75 * ek} ${x - 2.5 * ek} ${ey - 0.05 * ek} Z`), tone(skin, -0.06)); ln(g, D`M${x - 2.5 * ek} ${ey - 0.05 * ek} Q${x} ${ey - 0.75 * ek} ${x + 2.5 * ek} ${ey - 0.2 * ek}`, dark, 0.6); }
+      else ln(g, D`M${x - 2.5 * ek} ${ey + 0.2} Q${x} ${ey - 1.9 * ek} ${x + 2.5 * ek} ${ey}`, dark, 0.55);
+      if (F.wet) fillFlat(g, EL(x - 0.5 * ek, ey + 0.8 * ek, 1.1 * ek, 0.26 * ek), "#ffffff", 0.5); ln(g, D`M${x - 1.8 * ek} ${ey + 1.4 * ek} Q${x} ${ey + 1.9 * ek} ${x + 1.8 * ek} ${ey + 1.3 * ek}`, tone(skin, -0.25), 0.3); }
     fillFlat(g, PD("M49.4 29.5 Q48.6 32.4 48.4 33.2 Q50 34 51.6 33.2 Q51.4 32.4 50.6 29.5 Z"), tone(skin, -0.12), 0.5); fillFlat(g, EL(48.9, 33.2, 0.55, 0.3), tone(skin, -0.45), 0.7); fillFlat(g, EL(51.1, 33.2, 0.55, 0.3), tone(skin, -0.45), 0.7);
     if (F.mouth !== "grin") fillFlat(g, PD("M47.8 35.6 Q50 37.4 52.2 35.6 Q50 36.4 47.8 35.6 Z"), "#9a4f3c", 0.35);
   }
