@@ -12,7 +12,7 @@ S.derive("htet", "htet_sad", [], { face: { shape: "oval", mouth: "gruff", heavy:
 // Zaw frightened and close to tears (MAY_03 only): his own face settings, wide eyes, inner brows drawn up hard, tense down-turned mouth, wet line, softer stubble
 S.derive("zaw", "zaw_afraid", [], { face: { shape: "square", mouth: "gruff", mouthPath: "M46.2 36.2 Q50 34.6 53.8 36.2", brow: 1.8, stubble: 0.12, dark: "#1F1B18", wide: true, wet: 0.9, browShape: "M42 25.4 L47.8 22.6 M52.2 22.6 L58 25.4" } });
 // Daw Khin Mya moved to tears (HTET_05 only): her own face settings plus inner brow drawn up, softened lid, wet eye, one small tear
-S.derive("daw_khin_mya", "khin_teary", [], { face: { shape: "round", mouth: "warm", thanaka: true, lines: true, dark: "#2A2420", browCol: "#6E6862", brow: 0.9, sideTeary: true, sideBrow: "M56.2 25.3 L60.8 23.7" } });
+S.derive("daw_khin_mya", "khin_teary", [], { face: { shape: "round", mouth: "warm", thanaka: true, lines: true, dark: "#2A2420", browCol: "#6E6862", brow: 0.9, sideTeary: true, tearK: 2.6, glintK: 1.35, sideBrow: "M56.2 25.3 L60.8 23.7" } });
 const SK = { htet: "#B27B55", may: "#C48C66", zaw: "#8E5A3C", su: "#B98060", khin: "#C29070", kaung: "#A87050", old: "#b98d6e" };
 const CL = { jacket: "#5E6B3A", teal: "#3F7F7A", card: "#EFE6D2", shirt: "#8A4A35", wj: "#4F4A3E", navy: "#243556", orange: "#F07F1E", blouse: "#F2EBDD", yellow: "#F2C230" };
 const dir = (c) => "characters/" + c;
