@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<title>ကျတ်ရွာ — စက္ကူစမ်းသပ်ကစား ကိရိယာအစုံ v0.1 (မြန်မာ)</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Myanmar Text", "Noto Sans Myanmar", Padauk, "Segoe UI", sans-serif;
+    color: #1d1d1d; margin: 0; font-size: 9.6pt; line-height: 1.6;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .en { font-family: "Segoe UI", Arial, sans-serif; }
+  .page { width: 186mm; min-height: 270mm; margin: 0 auto; padding: 0; page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  @media screen {
+    body { background: #e9e6e0; }
+    .page { background: #fff; padding: 12mm; width: 210mm; min-height: 297mm; margin: 10mm auto; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  }
+  h1 { font-size: 22pt; margin: 0 0 1mm; line-height: 1.5; }
+  h2 { font-size: 13.5pt; margin: 0 0 2.5mm; border-bottom: 1.5px solid #1d1d1d; padding-bottom: .5mm; line-height: 1.6; }
+  h3 { font-size: 10.5pt; margin: 2mm 0 .5mm; line-height: 1.6; }
+  p { margin: 0 0 1.5mm; }
+  ul, ol { margin: 0 0 1.5mm; padding-left: 5mm; }
+  li { margin-bottom: .3mm; }
+  .sub { color: #555; font-size: 9.5pt; font-weight: 400; }
+  .box { border: 1px solid #1d1d1d; border-radius: 2mm; padding: 2mm 3mm; margin-bottom: 2.5mm; }
+  .note { background: #f1eee8; border-radius: 2mm; padding: 2mm 3mm; margin-bottom: 2.5mm; font-size: 9.2pt; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; }
+  th, td { border: 1px solid #1d1d1d; padding: 1mm 1.5mm; text-align: left; vertical-align: top; }
+  th { background: #ebe7df; }
+  .small { font-size: 8.8pt; }
+  .tiny { font-size: 7.8pt; color: #444; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 60mm); grid-auto-rows: 84mm; gap: 3mm; justify-content: center; }
+  .card { border: 1px dashed #777; border-radius: 3mm; padding: 3mm; display: flex; flex-direction: column; overflow: hidden; }
+  .card .ctitle { font-weight: 700; font-size: 13pt; line-height: 1.6; }
+  .card .cen { font-size: 8.5pt; color: #444; line-height: 1.2; }
+  .card .cmeta { font-size: 8.3pt; color: #444; margin: 1mm 0 1.5mm; line-height: 1.5; }
+  .card .quote { font-size: 8.6pt; margin-bottom: 1.5mm; line-height: 1.55; }
+  .card .ability { border-top: 1px solid #1d1d1d; padding-top: 1mm; font-size: 8.4pt; margin-top: auto; line-height: 1.55; }
+  .card .ability b { display: block; font-size: 9.4pt; }
+  .card .tag { font-size: 7.8pt; color: #666; }
+  .role { justify-content: center; align-items: center; text-align: center; }
+  .role .big { font-size: 24pt; font-weight: 700; line-height: 1.7; }
+  .role .bigen { font-size: 10pt; letter-spacing: 1px; margin-bottom: 2mm; }
+  .role.ghost { background: #2a2a2a; color: #fff; border-color: #2a2a2a; }
+  .fold { font-size: 7.5pt; color: #888; margin-top: 3mm; }
+  .role.ghost .fold { color: #bbb; }
+
+  .tokens { display: grid; grid-template-columns: repeat(5, 30mm); gap: 4mm; justify-content: center; margin-top: 3mm; }
+  .token { width: 30mm; height: 30mm; border: 1px dashed #777; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 9.5pt; font-weight: 700; }
+  .token .ico { font-size: 16pt; }
+
+  .trace .ctitle { font-size: 9pt !important; line-height: 1.5 !important; }
+  .trace .tline { border-bottom: 1px solid #999; height: 6mm; margin-bottom: 1mm; font-size: 8pt; color: #555; }
+  .objective { background: #f6f3ec; }
+  .objective .ctitle { font-size: 11pt; }
+
+  .slips { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .slip { border: 1px dashed #777; padding: 3mm; border-radius: 2mm; }
+  .slip table td, .slip table th { height: 9mm; font-size: 8pt; line-height: 1.4; }
+  .votes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+  .vote { border: 1px dashed #777; height: 38mm; border-radius: 2mm; padding: 3mm; font-size: 9pt; }
+  .vote .line { border-bottom: 1px solid #999; height: 8mm; margin-top: 3mm; }
+
+  .track td { height: 9mm; }
+  .track th { font-size: 8.3pt; }
+  .lines div { border-bottom: 1px solid #aaa; height: 7mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ စာမျက်နှာ ၁ — မျက်နှာဖုံး ============ -->
+<section class="page">
+  <h1>ကျတ်ရွာ <span class="en sub" style="font-size:14pt">Kyat Ywar</span></h1>
+  <p class="sub">စက္ကူဖြင့် စမ်းသပ်ကစားရန် ကိရိယာအစုံ · v0.1 · ကုဒ်မရေးမီ ပွဲစည်းမျဉ်းများကို စမ်းသပ်ရန်</p>
+
+  <div class="box">
+    <h3 style="margin-top:0">ဒီစမ်းသပ်ကစားပွဲက ဘာအတွက်လဲ</h3>
+    <ol>
+      <li><b>မှားပြီး မဲပေးမိရင်</b> တကယ် ဆုံးရှုံးတယ်လို့ ခံစားရသလား။</li>
+      <li><b>ညဘက်</b>က ဖိအားပေးသလား — အချင်းချင်း ကာကွယ်မလား၊ တာဝန်တွေအတွက် ခွဲသွားမလား။</li>
+      <li>ဘယ်သူ ဘယ်မှာ ရှိခဲ့လဲ ဆိုတာနဲ့ သဲလွန်စတွေကနေ <b>ကျတ်ကို ရှာတွေ့နိုင်သလား</b> — လွယ်လွန်းနေသလား။</li>
+      <li><b>ခရီးသွား ၅ ယောက် + ကျတ် ၁</b>၊ <b>တစ်ညကို အများဆုံး တစ်ယောက်သာ ဖမ်းနိုင်</b>တာ မျှတသလား။</li>
+      <li>ပျော်စရာ ကောင်းသလား။ နောက်တစ်ပွဲ ထပ်ကစားချင်ကြသလား။</li>
+    </ol>
+    <p class="small">ဒါက နောက်ဆုံးဂိမ်း မဟုတ်ပါ။ စက္ကူပေါ်မှာ ကစားလို့ရအောင် စည်းမျဉ်းတွေကို ရိုးရှင်းအောင် လုပ်ထားပါတယ်။ ရှုပ်ထွေးတာ၊ နှေးတာ၊ မမျှတတာ မှန်သမျှ ချရေးထားပါ။</p>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <h3 style="margin-top:0">လူ</h3>
+      <ul>
+        <li><b>ကစားသူ ၆ ယောက်</b> (ခရီးသွား ၅ + ကျတ် ၁)</li>
+        <li><b>ဂိမ်းထိန်း ၁ ယောက်</b> — ညဘက် လျှို့ဝှက်ကစားကွက်တွေကို စီမံသူ။ ဒီဇိုင်နာ ကိုယ်တိုင် လုပ်တာ အကောင်းဆုံးပါ (ကြည့်ပြီး မှတ်စု ရေးနိုင်အောင်)။</li>
+        <li>ကစားသူ ၅ ယောက်ပဲ ရှိရင် — ခရီးသွား ၄ + ကျတ် ၁။</li>
+      </ul>
+      <h3>အချိန်</h3>
+      <p>တစ်ပွဲ မိနစ် ၄၅–၆၀ ခန့်။ ၂–၃ ပွဲ ကစားဖို့ စီစဉ်ပါ။</p>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">လိုအပ်တာများ</h3>
+      <ul>
+        <li>အန်စာတုံး (၆ မျက်နှာ) ၁ လုံး</li>
+        <li>လူတိုင်းအတွက် ခဲတံ</li>
+        <li>ဖုန်း timer</li>
+        <li>ကိုယ်ပိုင်မှတ်စုအတွက် စာရွက်အပိုများ</li>
+        <li>အခန်းကဏ္ဍကတ်များအတွက် စာရွက်ထူ သို့မဟုတ် စာအိတ် (နောက်ကျောကနေ ဖတ်လို့ မရအောင်)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3 style="margin-top:0">ပုံနှိပ်ခြင်း <span class="en small">(A4, 100% scale, "background graphics" ON)</span></h3>
+    <table>
+      <tr><th>စာမျက်နှာ</th><th>ပါဝင်သည်</th><th>အရေအတွက်</th></tr>
+      <tr><td>၂–၃</td><td>စည်းမျဉ်းစာရွက်</td><td>၁–၂ (တစ်စောင်ကို အတူကြည့်လည်း ရ)</td></tr>
+      <tr><td>၄</td><td>ဂိမ်းထိန်း လမ်းညွှန်</td><td>၁</td></tr>
+      <tr><td>၅</td><td>ရွာမြေပုံ</td><td>၁</td></tr>
+      <tr><td>၆</td><td>ဇာတ်ကောင်ကတ်များ</td><td>၁</td></tr>
+      <tr><td>၇</td><td>အခန်းကဏ္ဍကတ်များ နှင့် မီးအိမ်တိုကင်များ</td><td>၁</td></tr>
+      <tr><td>၈</td><td>တာဝန်ကတ်များ နှင့် သဲလွန်စကတ်များ</td><td>၁</td></tr>
+      <tr><td>၉</td><td>ညစာရွက်များ (တစ်မျက်နှာ ၄ ခု)</td><td><b>၅</b> (ကစားသူ ၆ × ည ၃ = ၁၈ ရွက်)</td></tr>
+      <tr><td>၁၀</td><td>မဲစာရွက်များ</td><td>၂</td></tr>
+      <tr><td>၁၁</td><td>ဂိမ်းထိန်း မှတ်တမ်းစာရွက်</td><td>တစ်ပွဲလျှင် <b>၃</b> (တစ်ညလျှင် ၁)</td></tr>
+      <tr><td>၁၂</td><td>စမ်းသပ်မှတ်စု</td><td>တစ်ပွဲလျှင် ၁</td></tr>
+    </table>
+  </div>
+
+  <p class="tiny">ကျတ်ရွာ သည် မြန်မာ့ပုံပြင်များကို အခြေခံ၍ ဖန်တီးထားသော စိတ်ကူးယဉ်ဇာတ်လမ်း ဖြစ်သည်။ စည်းမျဉ်းများသည် docs/GAMEPLAY_RULES.md v0.1 (၂၀၂၆-၁၂-၁၁ အတည်ပြု) ကို စက္ကူအတွက် ရိုးရှင်းအောင် ပြုလုပ်ထားခြင်း ဖြစ်သည်။</p>
+</section>
+
+<!-- ============ စာမျက်နှာ ၂ — စည်းမျဉ်း ၁ ============ -->
+<section class="page">
+  <h2>စည်းမျဉ်း (၁/၂) — ပြင်ဆင်ခြင်း နှင့် ညဘက်</h2>
+
+  <div class="box">
+    <h3 style="margin-top:0">ပြင်ဆင်ခြင်း</h3>
+    <ol>
+      <li>ကစားသူတိုင်း <b>ဇာတ်ကောင်ကတ်</b> တစ်ကတ်စီ ယူပါ (ရွေးလည်းရ၊ ဝေလည်းရ — တူတာ မယူရ)။ ဇာတ်ကောင်ကို အားလုံး သိနိုင်ပါတယ်။</li>
+      <li><b>အခန်းကဏ္ဍကတ်</b>တွေ (ခရီးသွား ၅၊ ကျတ် ၁) ကို ရောမွှေပြီး တစ်ယောက်တစ်ကတ်စီ မှောက်ပြီး ဝေပါ။ ကိုယ့်ကတ်ကို တိတ်တဆိတ် ကြည့်ပါ — ဘယ်သူ့ကိုမှ မပြရ။</li>
+      <li>မြေပုံကို အလယ်မှာ ချထားပါ။ အားလုံး <b>၃ · ရွာလယ်ကွင်း</b> မှာ စတင်ပါ။</li>
+      <li>ဂိမ်းထိန်းက <b>တာဝန်ကတ် ၃ ကတ်</b> နှိုက်ပြီး သက်ဆိုင်ရာ နေရာတွေမှာ ချထားပါ။</li>
+    </ol>
+  </div>
+
+  <div class="box">
+    <h3 style="margin-top:0">တစ်ပွဲ</h3>
+    <p>အများဆုံး <b>၃ ကြိမ်</b>: <b>ည → အရုဏ်ဦး → နေ့ → မဲပေး</b></p>
+    <p><b>ခရီးသွားများ နိုင်</b> — ကျတ်ကို မဲဖြင့် နှင်ထုတ်လိုက်တာနဲ့ ချက်ချင်း။<br>
+    <b>ကျတ် နိုင်</b> — ကျတ် အရေအတွက် ≥ ခရီးသွား အရေအတွက် ဖြစ်သွားရင် (ဆိုလိုတာ ခရီးသွား ၁ ယောက်ပဲ ကျန်ရင်)၊ ဒါမှမဟုတ် တတိယမဲ မအောင်မြင်ရင်။</p>
+  </div>
+
+  <div class="box">
+    <h3 style="margin-top:0">ည — အလှည့် ၄ ခု (ည ၁၀ နာရီ · သန်းခေါင် · မနက် ၂ နာရီ · မနက် ၄ နာရီ)</h3>
+    <p>အလှည့်တိုင်း —</p>
+    <ol>
+      <li>လူတိုင်း ကိုယ့် <b>ညစာရွက်</b>ရဲ့ အတန်းတစ်ကြောင်းကို လျှို့ဝှက်စွာ ဖြည့်ပါ —
+        <ul>
+          <li><b>သွားမည့်နေရာ</b> — လက်ရှိနေရာ နံပါတ်၊ ဒါမှမဟုတ် ဆက်စပ်နေတဲ့ နေရာ နံပါတ်။</li>
+          <li><b>လုပ်ဆောင်ချက်</b> — ရှာဖွေ၊ တာဝန်၊ စွမ်းရည်၊ ဒါမှမဟုတ် ဘာမှမလုပ်။</li>
+          <li><b>အသွင်</b> — ခရီးသွားတွေက <i>အမြဲ</i> "—" ရေးပါ။ (လူတိုင်း တစ်ခုခု ရေးရတာကြောင့် ဘယ်လောက်ကြာကြာ ရေးလဲ ကြည့်ပြီး ဘယ်သူ ကျတ်လဲ မသိနိုင်အောင်ပါ။)</li>
+        </ul>
+      </li>
+      <li>လူတိုင်း စာရွက်ကို <b>တစ်ပြိုင်နက်တည်း</b> မှောက်ပြီး ဂိမ်းထိန်းကို ပေးပါ။</li>
+      <li>ဂိမ်းထိန်းက အလှည့်ကို ဖြေရှင်းပြီး သင့်ရဲ့ လျှို့ဝှက်ရလဒ်ကို သင့်စာရွက်ပေါ်မှာ ရေးပြီး ပြန်ပေးပါမယ်။</li>
+    </ol>
+
+    <h3>သင် သိရမည့်အရာ</h3>
+    <ul>
+      <li>သင့်နေရာမှာ ဘယ်သူတွေ ရှိလဲ (နာမည်များ)။</li>
+      <li><b>မှောင်တဲ့နေရာများ</b> (၇ မြစ်ကမ်းလမ်း၊ ၈ တောစပ်) — <i>ဘယ်နှစ်ယောက်</i> ရှိလဲ ဆိုတာပဲ သိရမယ်။ မီးအိမ် ကိုင်ထားရင်တော့ နာမည်ပါ သိရမယ်။</li>
+      <li>ကျတ်အသွင် ပြောင်းထားတဲ့ ကျတ်ကို ဘယ်တော့မှ နာမည်နဲ့ မပြောပါ — <b>"အရိပ်တစ်ခု"</b> လို့ပဲ မြင်ရမယ်။</li>
+      <li>အသံများ — ဆက်စပ်နေတဲ့ နေရာတစ်ခုမှာ ဖမ်းဖို့ ကြိုးစားမှု ဖြစ်ရင် အဲဒီမှာ လုံးထွေးသံ ကြားရမယ်။</li>
+    </ul>
+
+    <h3>လုပ်ဆောင်ချက်များ</h3>
+    <ul>
+      <li><b>ရှာဖွေ</b> — သင့်နေရာမှာ ရှိတဲ့ သဲလွန်စကတ်ကို တွေ့မယ်။ သဲလွန်စက အဲဒီမှာ <i>ဘယ်အချိန်လောက်</i>က <i>ဘာ</i>ဖြစ်ခဲ့လဲ (အသွင်ပြောင်းခြင်း သို့မဟုတ် ဖမ်းရန်ကြိုးစားခြင်း) ကို ပြောပြတယ်။</li>
+      <li><b>တာဝန်</b> — သင့်နေရာက တာဝန်ကတ်ကို လုပ်ပါ။ အများစုက ၁ အလှည့်ပဲ ကြာတယ်။ "၂ အလှည့်" တာဝန်တွေက ၂ အလှည့်၊ ဒါမှမဟုတ် တစ်အလှည့်ထဲမှာ ၂ ယောက် လိုတယ်။ ပြီးအောင်လုပ်သူ တိုင်း <b>မီးအိမ်</b> ၁ ခုစီ ရမယ်။</li>
+      <li><b>စွမ်းရည်</b> — ကိုယ့်ဇာတ်ကောင်ရဲ့ စွမ်းရည်ကို သုံးပါ (ကတ်ကို ကြည့်ပါ)။</li>
+    </ul>
+
+    <h3>မီးအိမ်များ</h3>
+    <p>ကိုင်ထားသရွေ့ မှောင်တဲ့နေရာတွေမှာ နာမည်တွေ မြင်ရမယ်။ အရိပ်က သင့်ကို ဖမ်းဆုပ်ရင် မီးအိမ်က <b>အလိုအလျောက် ရုန်းထွက်စေပြီး</b> ကုန်သွားမယ်။</p>
+
+    <h3>မှောင်မိုက်ခြင်း ဖိအား</h3>
+    <p>ခရီးသွားတွေက ညတစ်ညရဲ့ တာဝန် ၃ ခုထဲက <b>၂ ခုထက် နည်းပြီး</b> ပြီးမြောက်ရင် နောက်ညမှာ <b>နေရာတိုင်း မှောင်နေမယ်</b>။</p>
+  </div>
+</section>
+
+<!-- ============ စာမျက်နှာ ၃ — စည်းမျဉ်း ၂ ============ -->
+<section class="page">
+  <h2>စည်းမျဉ်း (၂/၂) — ကျတ်၊ အရုဏ်ဦး၊ နေ့ နှင့် မဲပေးခြင်း</h2>
+
+  <div class="box">
+    <h3 style="margin-top:0">ကျတ်</h3>
+    <ul>
+      <li><b>လူအသွင်</b>မှာ အခြားသူတွေလိုပဲ လှုပ်ရှားပြီး မြင်ရပါတယ်။ တာဝန်လုပ်ယောင် ဆောင်နိုင်ပေမယ့် တာဝန် <b>မတိုးတက်ပါ</b> (ဂိမ်းထိန်း သိပါတယ်)။</li>
+      <li><b>အသွင်ပြောင်းရန်</b> — အသွင်ကွက်မှာ "ကျတ်" လို့ ရေးပါ။ သင့်ခန္ဓာကိုယ် ပျောက်သွားပြီး တခြားသူတွေက အရိပ်တစ်ခုလို့ပဲ မြင်မယ်။ အသွင်ပြောင်းတိုင်း အဲဒီနေရာမှာ <b>သဲလွန်စ ကျန်ခဲ့</b>ပြီး ဂိမ်းထိန်းက ကြေညာမယ် — <i>"ရွာထဲ တစ်နေရာမှာ ခွေးဟောင်သံ ကြားရတယ်။"</i></li>
+      <li><b>မနက် ၄ နာရီ</b> အလှည့်မှာ <b>"လူ"</b> လို့ ရေးရမယ်။</li>
+      <li>ကိုယ့်ဇာတ်ကောင် စွမ်းရည်ကိုလည်း သုံးနိုင်ပြီး ရလဒ်အကြောင်း လိမ်ပြောနိုင်ပါတယ်။</li>
+    </ul>
+
+    <h3>ဖမ်းခြင်း (ကျတ်အသွင်မှာသာ)</h3>
+    <p>လုပ်ဆောင်ချက်မှာ <b>"ဖမ်း: [နာမည်]"</b> လို့ ရေးပါ။ ရွှေ့ပြီးနောက် ပစ်မှတ်က သင့်နေရာမှာ ရှိနေရမယ်။</p>
+    <ol>
+      <li>ပစ်မှတ်နဲ့အတူ <b>တခြားခရီးသွား</b> တစ်ယောက်ယောက် ရှိနေရင် — ဖမ်းဆုပ်မှု ပျက်သွားတယ်။ အဲဒီမှာ ရှိသူအားလုံး အရိပ်တစ်ခု တိုက်ခိုက်တာ မြင်ရတယ်။ မအောင်မြင်။</li>
+      <li>ပစ်မှတ်မှာ <b>မီးအိမ်</b> ရှိရင် — မီးအိမ်က ရုန်းထွက်စေပြီး ကုန်သွားတယ်။ မအောင်မြင်။</li>
+      <li>မဟုတ်ရင် ပစ်မှတ်က <b>အန်စာတုံး လှိမ့်</b>ပါ — <b>၁–၃ ဖမ်းမိ</b> (ပျောက်ဆုံးသူ ဖြစ်သွား)။ <b>၄–၆ ရုန်းထွက်နိုင်</b> — နောက်အလှည့်မှာ ဆက်စပ်နေရာ တစ်ခုကို ရွှေ့ရမယ်။</li>
+    </ol>
+    <ul>
+      <li>မအောင်မြင်တဲ့ ကြိုးစားမှု ပြီးရင် ကျတ်က <b>နောက်အလှည့်မှာ ထပ်မကြိုးစားနိုင်</b>ပါ။</li>
+      <li><b>တစ်ညကို အများဆုံး တစ်ယောက်သာ ဖမ်းမိနိုင်တယ်။</b> မအောင်မြင်တဲ့ ကြိုးစားမှုတွေ မရေတွက်ပါ။</li>
+      <li>ကြိုးစားမှုတိုင်း (အောင်အောင် မအောင်အောင်) အဲဒီနေရာမှာ <b>သဲလွန်စ ကျန်ခဲ့</b>တယ်။</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <h3 style="margin-top:0">အရုဏ်ဦး</h3>
+    <ul>
+      <li>ဂိမ်းထိန်းက ဘယ်သူ <b>ပျောက်ဆုံး</b>သွားလဲ၊ ဘယ်မှာ တွေ့ရလဲ ကြေညာပါ။</li>
+      <li>ပြီးသွားတဲ့ တာဝန်တွေကို ဖယ်ပါ၊ မပြီးသေးတာတွေကို ကြေညာပါ။ <i>(တစ်ယောက်ယောက်က ပြီးပြီလို့ ပြောထားတဲ့ တာဝန် ကျန်နေသေးရင် — အဲဒါ သက်သေပဲ။)</i></li>
+      <li>ဂိမ်းထိန်းက ညစာရွက်အားလုံး ပြန်သိမ်းပါ။ <b>စာရွက်တွေကို တခြားကစားသူတွေကို ဘယ်တော့မှ မပြရ။</b></li>
+      <li><b>စစ်ဆေးရန်</b> — ကျတ် ≥ ခရီးသွား ဖြစ်ရင် ကျတ် နိုင်။</li>
+      <li>နောက်ညအတွက် တာဝန်ကတ် ၃ ကတ် အသစ် နှိုက်ပါ။</li>
+    </ul>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <h3 style="margin-top:0">နေ့ — ၅ မိနစ်</h3>
+      <p>ဘာမဆို ဆွေးနွေးပါ — ဘယ်မှာ ရှိခဲ့လဲ၊ ဘယ်သူ့ကို မြင်ခဲ့လဲ၊ ဘာတွေ့ခဲ့လဲ။ လိမ်ပြောလို့ ရပါတယ်။ ကိုယ့်မှတ်စုကိုပဲ သုံးပါ — စာရွက်ကို မပြရ။</p>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">မဲပေးခြင်း</h3>
+      <ul>
+        <li>လူတိုင်း နာမည်တစ်ခု ဒါမှမဟုတ် <b>ကျော်</b> လို့ ရေးပြီး တစ်ပြိုင်နက် ဖွင့်ပြပါ။ ကိုယ့်ကိုယ်ကို မဲမပေးရ။</li>
+        <li>မဲအများဆုံး ရသူ <b>နှင်ထုတ်ခံရ</b>ပြီး အခန်းကဏ္ဍကတ်ကို ပြရမယ်။</li>
+        <li>ကျတ် → <b>ခရီးသွားများ နိုင်</b>။</li>
+        <li>အပြစ်မဲ့သူ → ပျောက်ဆုံးသူ ဖြစ်သွား။</li>
+        <li><b>မဲတူ</b> ဒါမှမဟုတ် ကျော် အများဆုံး → ဘယ်သူမှ မနှင်ထုတ်ရ၊ <b>မဲ မအောင်မြင်</b> အဖြစ် ရေတွက်။</li>
+        <li><b>စစ်ဆေးရန်</b> — ကျတ် ≥ ခရီးသွား၊ ဒါမှမဟုတ် တတိယမဲ မအောင်မြင် → ကျတ် နိုင်။</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3 style="margin-top:0">ပျောက်ဆုံးသူများ (ဖမ်းခံရ သို့မဟုတ် နှင်ထုတ်ခံရသူ)</h3>
+    <p>အသက်ရှင်နေတဲ့ ကစားသူတွေနဲ့ စကား မပြောရ။ <b>ဂိမ်းထိန်းကို ကူညီ</b>နိုင်တယ် — အရာအားလုံး မြင်ရပေမယ့် တုံ့ပြန်တာ၊ အရိပ်အမြွက်ပြတာ၊ မျက်နှာအမူအရာ ပြတာ မလုပ်ရ။</p>
+  </div>
+</section>
+
+<!-- ============ စာမျက်နှာ ၄ — ဂိမ်းထိန်း လမ်းညွှန် ============ -->
+<section class="page">
+  <h2>ဂိမ်းထိန်း လမ်းညွှန်</h2>
+  <div class="note">သင်က ညဘက် လျှို့ဝှက်ကစားကွက်တွေကို စီမံပြီး အမှန်တရားကို မှတ်တမ်းစာရွက်ပေါ်မှာ ထိန်းထားရပါမယ်။ ဘက်မလိုက်ပါနဲ့ — လူတိုင်းအတွက် အမြန်နှုန်း၊ အသံ၊ ရေးတဲ့ ပမာဏ တူတူထားပါ။ နောက်ထပ်တာဝန်က <b>ကြည့်ရှု</b>ပြီး စမ်းသပ်မှတ်စု ရေးဖို့ပါ။</div>
+
+  <div class="box">
+    <h3 style="margin-top:0">ညအလှည့်ကို ဖြေရှင်းနည်း (ဒီအစဉ်အတိုင်း)</h3>
+    <ol>
+      <li><b>စုဆောင်း</b> — စာရွက်အားလုံး ယူပါ။ ကစားသူတိုင်းရဲ့ နေရာ၊ အသွင်၊ လုပ်ဆောင်ချက်ကို မှတ်တမ်းစာရွက်မှာ ရေးပါ။</li>
+      <li><b>ရွှေ့</b> — လူတိုင်းကို ရွှေ့ပါ။ ဆက်စပ်မနေတဲ့ နေရာ ရေးထားရင် နေရာမပြောင်းဘဲ ကျန်ခဲ့မယ်။</li>
+      <li><b>အသွင်ပြောင်းခြင်း</b> — အဲဒီနေရာမှာ သဲလွန်စတစ်ခု ချပါ (အချိန်နဲ့ "အသွင်ပြောင်း" ရေးပြီး မှောက်ထားပါ)။ ကျယ်ကျယ် ကြေညာပါ — <i>"ရွာထဲ တစ်နေရာမှာ ခွေးဟောင်သံ ကြားရတယ်။"</i></li>
+      <li><b>ဖမ်းရန်ကြိုးစားမှု</b> — တခြားခရီးသွား ရှိမရှိ → မီးအိမ် → အန်စာတုံး အစဉ်အတိုင်း စစ်ပါ။ သဲလွန်စ ချပါ (အချိန် + "ဖမ်းရန်ကြိုးစား")။ <b>ဆက်စပ်</b>နေရာတွေက ခရီးသွားတွေကို "[နေရာ] မှာ လုံးထွေးသံ ကြားရတယ်" လို့ ပြောပါ။ ဖမ်းမိရင် ပျောက်ဆုံးသူ အဖြစ် မှတ်ပါ — အရုဏ်ဦးမှ ကြေညာပါ။ အဲဒီအထိ သူတို့က စာရွက်မှာ "—" ရေးပြီး တိတ်တဆိတ် ဆက်ကစားပါမယ်။ <i>(ဒါ အဆင်ပြေရဲ့လား စောင့်ကြည့်ပါ။)</i></li>
+      <li><b>ရှာဖွေခြင်း</b> — အဲဒီနေရာက မှောက်ထားတဲ့ သဲလွန်စကို ရှာသူကို ပေးပါ (သူ သိမ်းထားမယ်)။</li>
+      <li><b>တာဝန်များ</b> — ခရီးသွားတွေအတွက်ပဲ တိုးတက်မယ်။ ပြီးမြောက်သူ ခရီးသွားတိုင်းကို မီးအိမ် ပေးပါ။</li>
+      <li><b>စွမ်းရည်များ</b> — ကျတ်ကိုပါ မှန်မှန်ကန်ကန် ဖြေပါ။</li>
+      <li><b>ရလဒ်ရေး</b> — စာရွက်တိုင်းမှာ: သူ့နေရာမှာ ဘယ်သူ ရှိလဲ (နာမည်များ၊ မှောင်ရာမှာ အရေအတွက်၊ ကျတ်အသွင်ဆိုရင် "အရိပ်")၊ အသံများ၊ လုပ်ဆောင်ချက် ရလဒ်။ စာရွက်အားလုံး တစ်ပြိုင်နက် ပြန်ပေးပါ။</li>
+    </ol>
+  </div>
+
+  <div class="box">
+    <h3 style="margin-top:0">စွမ်းရည် အဖြေများ</h3>
+    <table class="small">
+      <tr><th style="width:17%">ဇာတ်ကောင်</th><th style="width:17%">စွမ်းရည်</th><th>ပြောပေးရမည့်အရာ</th></tr>
+      <tr><td>ထက်အောင်</td><td>အရင်နှင့်အခု</td><td>ဒီည ရောက်ခဲ့ဖူးတဲ့ နေရာကို ရှာဖွေရင် — သူ နောက်ဆုံး ရောက်ခဲ့ပြီးကတည်းက ဒီမှာ တစ်ယောက်ယောက် အသွင်ပြောင်းတာ ဒါမှမဟုတ် ဖမ်းဖို့ ကြိုးစားတာ ရှိခဲ့သလား — "ရှိ" သို့မဟုတ် "မရှိ"။</td></tr>
+      <tr><td>မေသူကျော်</td><td>ရှေးဦးသူနာပြုအိတ်</td><td>ပွဲတစ်ပွဲမှာ တစ်ကြိမ်၊ အလိုအလျောက် — သူ့နေရာမှာ ပထမဆုံး ဖမ်းရန်ကြိုးစားမှု (ဘယ်သူ့အပေါ်ပဲ ဖြစ်ဖြစ်) မအောင်မြင်ပါ။ သုံးပြီးကြောင်း ပြောပါ။</td></tr>
+      <tr><td>ဇော်မင်းထိုက်</td><td>အားပြန်ပြည့်</td><td>တစ်ညမှာ တစ်ကြိမ် — ဒီအလှည့်မှာ ဆက်စပ်နေရာ ၂ ဆင့်အထိ ရွှေ့နိုင်။</td></tr>
+      <tr><td>စုလဲ့ရည်</td><td>လှိုင်းစစ်</td><td>ဒီအလှည့်မှာ ဆက်စပ်နေရာ တစ်ခုခုမှာ အသွင်ပြောင်းခြင်း သို့မဟုတ် ဖမ်းရန်ကြိုးစားမှု ဖြစ်ခဲ့သလား။ ဘယ်မှာလဲ။</td></tr>
+      <tr><td>ဒေါ်ခင်မြ</td><td>နားထောင်</td><td>ဆက်စပ်နေရာ တစ်ခုကို ရွေးပြောရင် — ဒီအလှည့်မှာ အဲဒီမှာ လူ/အရိပ် ဘယ်နှစ်ခု ရှိလဲ။</td></tr>
+      <tr><td>ကောင်းခန့်</td><td>ငုံ့ရှောင်</td><td>ပွဲတစ်ပွဲမှာ တစ်ကြိမ် — တစ်ယောက်တည်း ရှိစဉ် ဖမ်းဆုပ်ခံရရင် အလိုအလျောက် လွတ်မြောက်။ သုံးပြီးကြောင်း ပြောပါ။</td></tr>
+    </table>
+  </div>
+
+  <div class="box">
+    <h3 style="margin-top:0">စောင့်ကြည့်ပြီး မှတ်ရန်</h3>
+    <ul class="small">
+      <li>ညအလှည့် တစ်ခုစီ ဘယ်လောက် ကြာလဲ — ၄ မိနစ်ထက် ကျော်ရင် ရိုးရှင်းအောင် လုပ်ပါ။</li>
+      <li>ခရီးသွားတွေ တစ်ညလုံး စုနေကြလား၊ တာဝန်တွေအတွက် ခွဲသွားကြလား။</li>
+      <li>ကျတ်ကို သက်သေနဲ့ ရှာတွေ့တာလား၊ ကံကောင်းလို့ ခန့်မှန်းမှန်တာလား၊ လုံးဝ ရှာမတွေ့တာလား။</li>
+      <li>ပျောက်ဆုံးသူ တစ်ယောက် ပျင်းနေပုံ ပေါ်သလား — ဘယ်လောက် ကြာလဲ။</li>
+      <li>ဘယ်စည်းမျဉ်းကို တစ်ယောက်ယောက်က တစ်ကြိမ်ထက်ပို မေးခဲ့လဲ။</li>
+      <li>ပွဲတစ်ပွဲစီ ဘယ်လို ပြီးဆုံးလဲ — မဲ၊ အရေအတွက်တူ၊ တတိယမဲ မအောင်မြင်။</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ စာမျက်နှာ ၅ — မြေပုံ ============ -->
+<section class="page">
+  <h2>ရွာမြေပုံ</h2>
+  <svg viewBox="0 0 186 200" width="186mm" height="200mm" xmlns="http://www.w3.org/2000/svg" font-family="Myanmar Text, Noto Sans Myanmar, Padauk, sans-serif">
+    <g stroke="#1d1d1d" stroke-width="1.2">
+      <line x1="93" y1="18" x2="40" y2="55"/>
+      <line x1="93" y1="18" x2="150" y2="55"/>
+      <line x1="40" y1="55" x2="93" y2="95"/>
+      <line x1="93" y1="95" x2="150" y2="85"/>
+      <line x1="93" y1="95" x2="40" y2="135"/>
+      <line x1="93" y1="95" x2="120" y2="145"/>
+      <line x1="150" y1="85" x2="150" y2="55"/>
+      <line x1="120" y1="145" x2="93" y2="182"/>
+      <line x1="40" y1="135" x2="93" y2="182"/>
+      <polyline points="172,58 182,70 182,140 112,182" fill="none"/>
+    </g>
+    <text x="170" y="118" font-size="4.2" fill="#555" text-anchor="middle">တောလမ်း</text>
+
+    <g font-size="5" text-anchor="middle">
+      <rect x="65" y="7" width="56" height="22" rx="3" fill="#fff" stroke="#1d1d1d"/>
+      <text x="93" y="16" font-weight="700">၁ · ရွာထိပ်</text>
+      <text x="93" y="24" font-size="4" fill="#555">ကား၊ လမ်းဟောင်း</text>
+
+      <rect x="10" y="44" width="60" height="22" rx="3" fill="#fff" stroke="#1d1d1d"/>
+      <text x="40" y="53" font-weight="700">၂ · လက်ဖက်ရည်ဆိုင်</text>
+      <text x="40" y="61" font-size="4" fill="#555">နေ့ဘက် ဆွေးနွေးရာ</text>
+
+      <rect x="66" y="84" width="54" height="22" rx="3" fill="#fff" stroke="#1d1d1d" stroke-width="1.6"/>
+      <text x="93" y="93" font-weight="700">၃ · ရွာလယ်ကွင်း</text>
+      <text x="93" y="101" font-size="4" fill="#555">အသံချဲ့စက် · စတင်ရာ</text>
+
+      <rect x="126" y="74" width="52" height="22" rx="3" fill="#fff" stroke="#1d1d1d"/>
+      <text x="152" y="83" font-weight="700">၄ · မှတ်တမ်းရုံး</text>
+      <text x="152" y="91" font-size="4" fill="#555">ပျောက်နေသော စာမျက်နှာများ</text>
+
+      <rect x="88" y="134" width="64" height="22" rx="3" fill="#fff" stroke="#1d1d1d"/>
+      <text x="120" y="143" font-weight="700">၅ · အဆောက်အအုံဟောင်း</text>
+      <text x="120" y="151" font-size="4" fill="#555">တံခါးပေါက်</text>
+
+      <rect x="14" y="124" width="52" height="22" rx="3" fill="#fff" stroke="#1d1d1d"/>
+      <text x="40" y="133" font-weight="700">၆ · ရေတွင်း</text>
+      <text x="40" y="141" font-size="4" fill="#555">ရေထဲ အရိပ်မထင်?</text>
+
+      <rect x="67" y="171" width="52" height="22" rx="3" fill="#3a3a3a" stroke="#1d1d1d"/>
+      <text x="93" y="180" font-weight="700" fill="#fff">၇ · မြစ်ကမ်းလမ်း</text>
+      <text x="93" y="188" font-size="4" fill="#ddd">မှောင်</text>
+
+      <rect x="126" y="44" width="48" height="22" rx="3" fill="#3a3a3a" stroke="#1d1d1d"/>
+      <text x="150" y="53" font-weight="700" fill="#fff">၈ · တောစပ်</text>
+      <text x="150" y="61" font-size="4" fill="#ddd">မှောင်</text>
+    </g>
+  </svg>
+
+  <table class="small" style="margin-top:3mm">
+    <tr><th>နေရာ</th><th>ဆက်စပ်နေရာ</th><th>နေရာ</th><th>ဆက်စပ်နေရာ</th></tr>
+    <tr><td>၁ · ရွာထိပ်</td><td>၂၊ ၈</td><td>၅ · အဆောက်အအုံဟောင်း</td><td>၃၊ ၇</td></tr>
+    <tr><td>၂ · လက်ဖက်ရည်ဆိုင်</td><td>၁၊ ၃</td><td>၆ · ရေတွင်း</td><td>၃၊ ၇</td></tr>
+    <tr><td>၃ · ရွာလယ်ကွင်း</td><td>၂၊ ၄၊ ၅၊ ၆</td><td>၇ · မြစ်ကမ်းလမ်း (မှောင်)</td><td>၅၊ ၆၊ ၈</td></tr>
+    <tr><td>၄ · မှတ်တမ်းရုံး</td><td>၃၊ ၈</td><td>၈ · တောစပ် (မှောင်)</td><td>၁၊ ၄၊ ၇</td></tr>
+  </table>
+  <p class="tiny" style="margin-top:2mm">စာရွက်ပေါ်မှာ နံပါတ်ရေးရင် မြန်မာဂဏန်း (၁–၈) ဖြစ်ဖြစ်၊ 1–8 ဖြစ်ဖြစ် ရေးနိုင်ပါတယ်။</p>
+</section>
+
+<!-- ============ စာမျက်နှာ ၆ — ဇာတ်ကောင်ကတ်များ ============ -->
+<section class="page">
+  <h2>ဇာတ်ကောင်ကတ်များ <span class="sub">(အားလုံးသိနိုင်သည် — အစက်မျဉ်းအတိုင်း ညှပ်ပါ)</span></h2>
+  <div class="cards">
+    <div class="card">
+      <div class="tag">ခရီးသွား · စုံစမ်းရေး</div>
+      <div class="ctitle">ထက်အောင်</div><div class="cen en">Htet Aung</div>
+      <div class="cmeta">အသက် ၂၈ · လွတ်လပ် ဓာတ်ပုံဆရာ · ရန်ကုန်</div>
+      <div class="quote">"ဓာတ်ပုံက ပုံရိပ်ကို ထိန်းသိမ်းပေးတယ်၊ ဇာတ်လမ်းတစ်ခုလုံးကိုတော့ ဘယ်တော့မှ မဟုတ်ဘူး။"</div>
+      <div class="ability"><b>အရင်နှင့်အခု</b>တစ်ညမှာ တစ်ကြိမ် — ဒီည ရောက်ခဲ့ဖူးတဲ့ နေရာကို ရှာဖွေပါ။ နောက်ဆုံး ရောက်ခဲ့ပြီးကတည်းက အဲဒီမှာ အသွင်ပြောင်းတာ ဒါမှမဟုတ် ဖမ်းဖို့ ကြိုးစားတာ ရှိမရှိ သိရမယ်။</div>
+    </div>
+    <div class="card">
+      <div class="tag">ခရီးသွား · ပံ့ပိုးရေး</div>
+      <div class="ctitle">မေသူကျော်</div><div class="cen en">May Thu Kyaw</div>
+      <div class="cmeta">အသက် ၃၄ · သူနာပြု · မန္တလေး → ရန်ကုန်</div>
+      <div class="quote">"အသက်ရှူ။ ငါနဲ့အတူ ရေတွက်။ ဘယ်သူမှ နောက်မှာ မကျန်ခဲ့ရဘူး။"</div>
+      <div class="ability"><b>ရှေးဦးသူနာပြုအိတ်</b>ပွဲတစ်ပွဲမှာ တစ်ကြိမ်၊ အလိုအလျောက် — သင့်နေရာမှာ ပထမဆုံး ဖမ်းရန်ကြိုးစားမှု (ဘယ်သူ့အပေါ်ပဲ ဖြစ်ဖြစ်) မအောင်မြင်ပါ။</div>
+    </div>
+    <div class="card">
+      <div class="tag">ခရီးသွား · လမ်းကြောင်း</div>
+      <div class="ctitle">ဇော်မင်းထိုက်</div><div class="cen en">Zaw Min Htike</div>
+      <div class="cmeta">အသက် ၄၆ · ကားမောင်းသမား · ပြည်ဒေသ</div>
+      <div class="quote">"ကားပေါ်က လူတိုင်းဟာ ငါ့တာဝန်ပဲ။"</div>
+      <div class="ability"><b>အားပြန်ပြည့်</b>တစ်ညမှာ တစ်ကြိမ် — အလှည့်တစ်ခုထဲမှာ ဆက်စပ်နေရာ ၂ ဆင့်အထိ ရွှေ့နိုင်။</div>
+    </div>
+    <div class="card">
+      <div class="tag">ခရီးသွား · ပြုပြင်ရေး</div>
+      <div class="ctitle">စုလဲ့ရည်</div><div class="cen en">Su Lae Yee</div>
+      <div class="cmeta">အသက် ၂၆ · ဆက်သွယ်ရေးတာဝါ နည်းပညာရှင် · မော်လမြိုင်</div>
+      <div class="quote">"ချို့ယွင်းချက်တိုင်းမှာ အကြောင်းရင်း ရှိတယ်။ မင်းဟာ ပြောပါဦး။"</div>
+      <div class="ability"><b>လှိုင်းစစ်</b>တစ်ညမှာ တစ်ကြိမ် — ဒီအလှည့်မှာ ဆက်စပ်နေရာ တစ်ခုခုမှာ အသွင်ပြောင်းခြင်း ဒါမှမဟုတ် ဖမ်းရန်ကြိုးစားမှု ဖြစ်ခဲ့သလား၊ ဘယ်မှာလဲ သိရမယ်။</div>
+    </div>
+    <div class="card">
+      <div class="tag">ခရီးသွား · ဗဟုသုတ</div>
+      <div class="ctitle">ဒေါ်ခင်မြ</div><div class="cen en">Daw Khin Mya</div>
+      <div class="cmeta">အသက် ၆၄ · အငြိမ်းစား ကျောင်းဆရာမ · မကွေးဒေသ</div>
+      <div class="quote">"နာမည် အရင်ပြော။ ပြီးမှ ဘာမြင်ခဲ့လဲ ပြော။"</div>
+      <div class="ability"><b>နားထောင်</b>တစ်ညမှာ တစ်ကြိမ် — ဆက်စပ်နေရာ တစ်ခုကို ရွေးပြောပါ။ ဒီအလှည့်မှာ အဲဒီမှာ လူ/အရိပ် ဘယ်နှစ်ခု ရှိလဲ သိရမယ်။</div>
+    </div>
+    <div class="card">
+      <div class="tag">ခရီးသွား · လျင်မြန်မှု</div>
+      <div class="ctitle">ကောင်းခန့်</div><div class="cen en">Kaung Khant</div>
+      <div class="cmeta">အသက် ၁၉ · ကျောင်းသား၊ urbex ဗလော့ဂါ · ရန်ကုန်</div>
+      <div class="quote">"မိတ်ဆွေတို့ရေ… ဒါ တကယ်ပဲနော်။"</div>
+      <div class="ability"><b>ငုံ့ရှောင်</b>ပွဲတစ်ပွဲမှာ တစ်ကြိမ် — တစ်ယောက်တည်း ရှိစဉ် ဖမ်းဆုပ်ခံရရင် အလိုအလျောက် လွတ်မြောက်။</div>
+    </div>
+  </div>
+  <p class="tiny" style="margin-top:3mm">ဇာတ်ကောင်တိုင်းဟာ လျှို့ဝှက်စွာ ကျတ် ဖြစ်နိုင်ပါတယ် — ကျတ်က ခရီးသွားရဲ့ မျက်နှာကို ဝတ်ဆင်တယ်။ ဒီစွမ်းရည်တွေက စမ်းသပ်ဖို့ စက္ကူဗားရှင်းများသာ ဖြစ်ပါတယ်။</p>
+</section>
+
+<!-- ============ စာမျက်နှာ ၇ — အခန်းကဏ္ဍကတ် + မီးအိမ် ============ -->
+<section class="page">
+  <h2>အခန်းကဏ္ဍကတ်များ <span class="sub">(လျှို့ဝှက် — တစ်ဝက်ခေါက်ပါ သို့မဟုတ် စာအိတ်ထည့်ပါ)</span></h2>
+  <div class="cards">
+    <div class="card role"><div class="big">ခရီးသွား</div><div class="bigen en">TRAVELER</div><div class="small">ကျတ်ကို ရှာပါ။ ညကို အသက်ရှင် ကျော်ဖြတ်ပါ။</div><div class="fold">ဒီမှာ ခေါက်ပါ ↓ ဖုံးထားပါ</div></div>
+    <div class="card role"><div class="big">ခရီးသွား</div><div class="bigen en">TRAVELER</div><div class="small">ကျတ်ကို ရှာပါ။ ညကို အသက်ရှင် ကျော်ဖြတ်ပါ။</div><div class="fold">ဒီမှာ ခေါက်ပါ ↓ ဖုံးထားပါ</div></div>
+    <div class="card role"><div class="big">ခရီးသွား</div><div class="bigen en">TRAVELER</div><div class="small">ကျတ်ကို ရှာပါ။ ညကို အသက်ရှင် ကျော်ဖြတ်ပါ။</div><div class="fold">ဒီမှာ ခေါက်ပါ ↓ ဖုံးထားပါ</div></div>
+    <div class="card role"><div class="big">ခရီးသွား</div><div class="bigen en">TRAVELER</div><div class="small">ကျတ်ကို ရှာပါ။ ညကို အသက်ရှင် ကျော်ဖြတ်ပါ။</div><div class="fold">ဒီမှာ ခေါက်ပါ ↓ ဖုံးထားပါ</div></div>
+    <div class="card role"><div class="big">ခရီးသွား</div><div class="bigen en">TRAVELER</div><div class="small">ကျတ်ကို ရှာပါ။ ညကို အသက်ရှင် ကျော်ဖြတ်ပါ။</div><div class="fold">ဒီမှာ ခေါက်ပါ ↓ ဖုံးထားပါ</div></div>
+    <div class="card role ghost"><div class="big">ကျတ်</div><div class="bigen en">GHOST</div><div class="small">သူတို့ရဲ့ မျက်နှာကို ဝတ်ဆင်ပါ။ တစ်ယောက်ချင်း ဖမ်းပါ။ နာမည် အထုတ်မခံရစေနဲ့။</div><div class="fold">ဒီမှာ ခေါက်ပါ ↓ ဖုံးထားပါ</div></div>
+  </div>
+
+  <h3 style="margin-top:4mm">မီးအိမ် တိုကင်များ <span class="sub">(၁၀ ခု ညှပ်ပါ)</span></h3>
+  <div class="tokens">
+    <div class="token"><span class="ico">🏮</span>မီးအိမ်</div><div class="token"><span class="ico">🏮</span>မီးအိမ်</div><div class="token"><span class="ico">🏮</span>မီးအိမ်</div><div class="token"><span class="ico">🏮</span>မီးအိမ်</div><div class="token"><span class="ico">🏮</span>မီးအိမ်</div>
+    <div class="token"><span class="ico">🏮</span>မီးအိမ်</div><div class="token"><span class="ico">🏮</span>မီးအိမ်</div><div class="token"><span class="ico">🏮</span>မီးအိမ်</div><div class="token"><span class="ico">🏮</span>မီးအိမ်</div><div class="token"><span class="ico">🏮</span>မီးအိမ်</div>
+  </div>
+</section>
+
+<!-- ============ စာမျက်နှာ ၈ — တာဝန် + သဲလွန်စ ============ -->
+<section class="page">
+  <h2>တာဝန်ကတ်များ <span class="sub">(တစ်ညလျှင် ၃ ကတ် နှိုက်ပါ)</span></h2>
+  <div class="cards" style="grid-auto-rows: 38mm;">
+    <div class="card objective"><div class="tag">တာဝန် · ၁ အလှည့်</div><div class="ctitle">မီးအိမ်များ ထွန်းညှိ</div><div class="cmeta">၂ · လက်ဖက်ရည်ဆိုင်</div><div class="small">ဆု — မီးအိမ် ၁ ခု</div></div>
+    <div class="card objective"><div class="tag">တာဝန် · ၁ အလှည့်</div><div class="ctitle">မှတ်တမ်းစာမျက်နှာ ကူးယူ</div><div class="cmeta">၄ · မှတ်တမ်းရုံး</div><div class="small">ဆု — မီးအိမ် ၁ ခု</div></div>
+    <div class="card objective"><div class="tag">တာဝန် · ၁ အလှည့်</div><div class="ctitle">သက်ကြီးအတွက် ရေခပ်</div><div class="cmeta">၆ · ရေတွင်း</div><div class="small">ဆု — မီးအိမ် ၁ ခု</div></div>
+    <div class="card objective"><div class="tag">တာဝန် · ၂ အလှည့် (သို့မဟုတ် ၂ ယောက်)</div><div class="ctitle">အသံချဲ့စက်ကို နှိုး</div><div class="cmeta">၃ · ရွာလယ်ကွင်း</div><div class="small">ဆု — တစ်ယောက် မီးအိမ် ၁ ခုစီ</div></div>
+    <div class="card objective"><div class="tag">တာဝန် · ၁ အလှည့်</div><div class="ctitle">ကားကို စစ်ဆေး</div><div class="cmeta">၁ · ရွာထိပ်</div><div class="small">ဆု — မီးအိမ် ၁ ခု</div></div>
+    <div class="card objective"><div class="tag">တာဝန် · ၁ အလှည့်</div><div class="ctitle">တံခါးပေါက်ကို ဓာတ်ပုံရိုက်</div><div class="cmeta">၅ · အဆောက်အအုံဟောင်း</div><div class="small">ဆု — မီးအိမ် ၁ ခု</div></div>
+  </div>
+
+  <h2 style="margin-top:4mm">သဲလွန်စကတ်များ <span class="sub">(အချိန်နှင့် အကြောင်းကို ဂိမ်းထိန်း ဖြည့်ပါ)</span></h2>
+  <div class="cards" style="grid-template-columns: repeat(4, 44mm); grid-auto-rows: 36mm;">
+    <div class="card trace"><div class="ctitle">မိုးမရွာဘဲ စိုစွတ်နေသော ခြေရာများ</div><div class="tline">အချိန်:</div><div class="tline">အကြောင်း:</div></div>
+    <div class="card trace"><div class="ctitle">ထိကြည့်ရင် အေးစက်နေသော မြေကွက်</div><div class="tline">အချိန်:</div><div class="tline">အကြောင်း:</div></div>
+    <div class="card trace"><div class="ctitle">စံပယ်ပန်းနံ့ နှင့် မြစ်ရွှံ့နံ့</div><div class="tline">အချိန်:</div><div class="tline">အကြောင်း:</div></div>
+    <div class="card trace"><div class="ctitle">ငြိမ်းသွားပြီး နွေးနေဆဲ မီးအိမ်</div><div class="tline">အချိန်:</div><div class="tline">အကြောင်း:</div></div>
+    <div class="card trace"><div class="ctitle">ခြောက်သွေ့သော တံစက်မြိတ်မှ ရေစက်ကျ</div><div class="tline">အချိန်:</div><div class="tline">အကြောင်း:</div></div>
+    <div class="card trace"><div class="ctitle">တိုင်မှာ ချည်ထားသော အရောင်လွင့် ဖဲကြိုး</div><div class="tline">အချိန်:</div><div class="tline">အကြောင်း:</div></div>
+    <div class="card trace"><div class="ctitle">ပွဲတော်သီချင်း ညည်းသံ၊ ပြီးတော့ ပျောက်သွား</div><div class="tline">အချိန်:</div><div class="tline">အကြောင်း:</div></div>
+    <div class="card trace"><div class="ctitle">တစ်ယောက်ကို ဆွဲခေါ်သွားသလို ခြစ်ရာများ</div><div class="tline">အချိန်:</div><div class="tline">အကြောင်း:</div></div>
+    <div class="card trace"><div class="ctitle">ခွက်လွတ်ထဲက ပြာ</div><div class="tline">အချိန်:</div><div class="tline">အကြောင်း:</div></div>
+    <div class="card trace"><div class="ctitle">အတွင်းဘက်က ရေငွေ့ဖုံးနေသော ပြတင်းပေါက်</div><div class="tline">အချိန်:</div><div class="tline">အကြောင်း:</div></div>
+    <div class="card trace"><div class="ctitle">ငြိမ်ပြီး စိုက်ကြည့်နေသော ခွေး</div><div class="tline">အချိန်:</div><div class="tline">အကြောင်း:</div></div>
+    <div class="card trace"><div class="ctitle">ဘယ်ကိုမှ မရောက်သော လှေကားပေါ်က ရွှံ့ရာ</div><div class="tline">အချိန်:</div><div class="tline">အကြောင်း:</div></div>
+  </div>
+  <p class="tiny" style="margin-top:2mm">အကြောင်း = "အသွင်ပြောင်း" သို့မဟုတ် "ဖမ်းရန်ကြိုးစား"။ အချိန် = အလှည့် (ည ၁၀ နာရီ၊ သန်းခေါင်၊ မနက် ၂ နာရီ၊ မနက် ၄ နာရီ)။ ကတ်ကုန်ရင် စာရွက်အပိုပေါ်မှာ ရေးပါ။</p>
+</section>
+
+<!-- ============ စာမျက်နှာ ၉ — ညစာရွက်များ ============ -->
+<section class="page">
+  <h2>ညစာရွက်များ <span class="sub">(ကစားသူတစ်ယောက် တစ်ညလျှင် ၁ ရွက် — ၅ စောင် ပုံနှိပ်ပါ)</span></h2>
+  <div class="slips">
+    <div class="slip">
+      <b>အမည်:</b> ____________________ &nbsp; <b>ည:</b> ၁ · ၂ · ၃
+      <table style="margin-top:2mm">
+        <tr><th style="width:17%">အလှည့်</th><th style="width:14%">သွားမည့် နေရာ #</th><th style="width:22%">လုပ်ဆောင်ချက်</th><th style="width:13%">အသွင်</th><th>ရလဒ် (ဂိမ်းထိန်း)</th></tr>
+        <tr><td>ည ၁၀ နာရီ</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>သန်းခေါင်</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>မနက် ၂ နာရီ</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>မနက် ၄ နာရီ</td><td></td><td></td><td></td><td></td></tr>
+      </table>
+      <div class="tiny" style="margin-top:1mm">လုပ်ဆောင်ချက်: ရှာဖွေ · တာဝန် · စွမ်းရည် · ဖမ်း [နာမည်] · — &nbsp; အသွင်: ခရီးသွားများ "—" ရေးပါ</div>
+    </div>
+    <div class="slip">
+      <b>အမည်:</b> ____________________ &nbsp; <b>ည:</b> ၁ · ၂ · ၃
+      <table style="margin-top:2mm">
+        <tr><th style="width:17%">အလှည့်</th><th style="width:14%">သွားမည့် နေရာ #</th><th style="width:22%">လုပ်ဆောင်ချက်</th><th style="width:13%">အသွင်</th><th>ရလဒ် (ဂိမ်းထိန်း)</th></tr>
+        <tr><td>ည ၁၀ နာရီ</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>သန်းခေါင်</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>မနက် ၂ နာရီ</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>မနက် ၄ နာရီ</td><td></td><td></td><td></td><td></td></tr>
+      </table>
+      <div class="tiny" style="margin-top:1mm">လုပ်ဆောင်ချက်: ရှာဖွေ · တာဝန် · စွမ်းရည် · ဖမ်း [နာမည်] · — &nbsp; အသွင်: ခရီးသွားများ "—" ရေးပါ</div>
+    </div>
+    <div class="slip">
+      <b>အမည်:</b> ____________________ &nbsp; <b>ည:</b> ၁ · ၂ · ၃
+      <table style="margin-top:2mm">
+        <tr><th style="width:17%">အလှည့်</th><th style="width:14%">သွားမည့် နေရာ #</th><th style="width:22%">လုပ်ဆောင်ချက်</th><th style="width:13%">အသွင်</th><th>ရလဒ် (ဂိမ်းထိန်း)</th></tr>
+        <tr><td>ည ၁၀ နာရီ</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>သန်းခေါင်</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>မနက် ၂ နာရီ</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>မနက် ၄ နာရီ</td><td></td><td></td><td></td><td></td></tr>
+      </table>
+      <div class="tiny" style="margin-top:1mm">လုပ်ဆောင်ချက်: ရှာဖွေ · တာဝန် · စွမ်းရည် · ဖမ်း [နာမည်] · — &nbsp; အသွင်: ခရီးသွားများ "—" ရေးပါ</div>
+    </div>
+    <div class="slip">
+      <b>အမည်:</b> ____________________ &nbsp; <b>ည:</b> ၁ · ၂ · ၃
+      <table style="margin-top:2mm">
+        <tr><th style="width:17%">အလှည့်</th><th style="width:14%">သွားမည့် နေရာ #</th><th style="width:22%">လုပ်ဆောင်ချက်</th><th style="width:13%">အသွင်</th><th>ရလဒ် (ဂိမ်းထိန်း)</th></tr>
+        <tr><td>ည ၁၀ နာရီ</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>သန်းခေါင်</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>မနက် ၂ နာရီ</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>မနက် ၄ နာရီ</td><td></td><td></td><td></td><td></td></tr>
+      </table>
+      <div class="tiny" style="margin-top:1mm">လုပ်ဆောင်ချက်: ရှာဖွေ · တာဝန် · စွမ်းရည် · ဖမ်း [နာမည်] · — &nbsp; အသွင်: ခရီးသွားများ "—" ရေးပါ</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ စာမျက်နှာ ၁၀ — မဲစာရွက်များ ============ -->
+<section class="page">
+  <h2>မဲစာရွက်များ <span class="sub">(၂ စောင် ပုံနှိပ်ပါ)</span></h2>
+  <div class="votes">
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+    <div class="vote"><b>မဲ</b> · နေ့ ၁ · ၂ · ၃<div class="line"></div><div class="tiny">နာမည်တစ်ခု သို့မဟုတ် ကျော်။ ကိုယ့်ကိုယ်ကို မရ။</div></div>
+  </div>
+</section>
+
+<!-- ============ စာမျက်နှာ ၁၁ — မှတ်တမ်းစာရွက် ============ -->
+<section class="page">
+  <h2>ဂိမ်းထိန်း မှတ်တမ်းစာရွက် <span class="sub">(အမှန်တရား — တစ်ညလျှင် တစ်ရွက်)</span></h2>
+  <p><b>ပွဲ:</b> ______ &nbsp; <b>ည:</b> ၁ · ၂ · ၃ &nbsp; <b>ကျတ်က:</b> ____________________ &nbsp; <b>ဒီည နေရာတိုင်း မှောင်သလား:</b> ဟုတ် / မဟုတ်</p>
+  <p class="small">အကွက်တိုင်း: နေရာ # · အသွင် (လ = လူ၊ ကျ = ကျတ်) · လုပ်ဆောင်ချက် (ရ = ရှာဖွေ၊ တ = တာဝန်၊ စ = စွမ်းရည်၊ ဖ:နာမည် = ဖမ်း)။ မီးအိမ်သုံးရင် 🏮 မှတ်ပါ။</p>
+  <table class="track">
+    <tr><th style="width:22%">ကစားသူ</th><th>ည ၁၀ နာရီ</th><th>သန်းခေါင်</th><th>မနက် ၂ နာရီ</th><th>မနက် ၄ နာရီ</th></tr>
+    <tr><td>ထက်အောင်</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>မေသူကျော်</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>ဇော်မင်းထိုက်</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>စုလဲ့ရည်</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>ဒေါ်ခင်မြ</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>ကောင်းခန့်</td><td></td><td></td><td></td><td></td></tr>
+  </table>
+
+  <h3>ချထားသော သဲလွန်စများ</h3>
+  <table class="track">
+    <tr><th style="width:18%">အလှည့်</th><th style="width:22%">နေရာ</th><th style="width:25%">အကြောင်း</th><th>တွေ့သူ (အလှည့်)</th></tr>
+    <tr><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td></tr>
+  </table>
+
+  <h3>ဒီညရဲ့ တာဝန်များ</h3>
+  <table class="track">
+    <tr><th style="width:40%">တာဝန် (နေရာ)</th><th>ပြီးမြောက်သူ (အလှည့်)</th><th style="width:20%">ပြီးပြီလား</th></tr>
+    <tr><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td></tr>
+  </table>
+
+  <div class="two" style="margin-top:3mm">
+    <div class="box"><b>ဒီည ဖမ်းမိမှု</b> (အများဆုံး ၁)<br>ဘယ်သူ: ____________ ဘယ်မှာ: ____ အလှည့်: ______<br>မအောင်မြင်သော ကြိုးစားမှုများ: ________________</div>
+    <div class="box"><b>အရုဏ်ဦးတွင် ကိုင်ထားသော မီးအိမ်များ</b><br>________________________________<br>________________________________</div>
+  </div>
+</section>
+
+<!-- ============ စာမျက်နှာ ၁၂ — စမ်းသပ်မှတ်စု ============ -->
+<section class="page">
+  <h2>စမ်းသပ်မှတ်စု</h2>
+  <p><b>ရက်စွဲ:</b> ____________ &nbsp; <b>ပွဲ #:</b> ____ &nbsp; <b>ကစားသူ:</b> ____ &nbsp; <b>ကျတ် (ဇာတ်ကောင်):</b> ____________ &nbsp; <b>ကြာချိန်:</b> ____ မိနစ်</p>
+
+  <table>
+    <tr><th style="width:15%">အကြိမ်</th><th>ညဘက် ဖမ်းခံရသူ</th><th>မဲရလဒ်</th><th>ပြီးသော တာဝန် (၃ ခုထဲက)</th></tr>
+    <tr><td>၁</td><td></td><td></td><td></td></tr>
+    <tr><td>၂</td><td></td><td></td><td></td></tr>
+    <tr><td>၃</td><td></td><td></td><td></td></tr>
+  </table>
+  <p style="margin-top:2mm"><b>ရလဒ်:</b> ခရီးသွားများ မဲဖြင့် နိုင် · ကျတ် အရေအတွက်တူ၍ နိုင် · ကျတ် တတိယမဲ မအောင်မြင်၍ နိုင်</p>
+  <p><b>ကျတ်ကို ဘယ်လို တွေ့ခဲ့လဲ (သို့မဟုတ် မတွေ့ခဲ့လဲ)?</b> သက်သေ · ဘယ်သူဘယ်မှာ ရှိခဲ့လဲ · ကံကောင်း၍ ခန့်မှန်းမှန် · မတွေ့</p>
+
+  <h3>ပွဲပြီးနောက် ကစားသူများကို မေးရန် (လက်ထောင်ခိုင်းလည်း ရ)</h3>
+  <ol class="small">
+    <li>ညဘက် ဘာလုပ်ရမလဲ နားလည်ခဲ့သလား။ နေ့ဘက်ကော။</li>
+    <li>မှားပြီး မဲပေးမိတာ တကယ် ဆုံးရှုံးမှုလို့ ခံစားရသလား။</li>
+    <li>မဲပေးဖို့ အချက်အလက် လုံလောက်ခဲ့သလား။</li>
+    <li>ကျတ်ကစားသူ — မဖော်ထုတ်ခံရဘဲ ဖမ်းဖို့ အခွင့်အရေး လုံလောက်ခဲ့သလား။</li>
+    <li>ခွဲသွားဖို့ ကိုယ်တိုင် ရွေးခဲ့သလား၊ ဒါမှမဟုတ် အတူတူ နေဖို့ အတင်းဖြစ်ခဲ့သလား။</li>
+    <li>စွမ်းရည်တွေ အသုံးဝင်ခဲ့သလား။ ဘယ်ဟာ အားကောင်းလွန်းတယ် / အသုံးမဝင်ဘူးလို့ ခံစားရလဲ။</li>
+    <li>စောစော ပျောက်ဆုံးသွားရင် ပျင်းခဲ့သလား။</li>
+    <li>ရှည်လွန်းသလား၊ တိုလွန်းသလား၊ အနေတော်လား။</li>
+    <li>အကောင်းဆုံး အခိုက်အတန့်က ဘာလဲ။ အရှုပ်ထွေးဆုံး အခိုက်အတန့်ကော။</li>
+    <li><b>အခု ချက်ချင်း ထပ်ကစားချင်သလား။</b></li>
+  </ol>
+
+  <h3>ဂိမ်းထိန်း၏ စောင့်ကြည့်မှတ်ချက်များ</h3>
+  <div class="lines"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+
+  <h3>နောက်တစ်ကြိမ် စမ်းကြည့်ရန် စည်းမျဉ်း ပြောင်းလဲမှုများ</h3>
+  <div class="lines"><div></div><div></div><div></div><div></div></div>
+</section>
+
+</body>
+</html>

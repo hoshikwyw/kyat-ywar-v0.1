@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kyat Ywar — Character Design Sheets v0.1</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", "Myanmar Text", Arial, sans-serif; color: #1d1d1d; margin: 0; font-size: 9.8pt; line-height: 1.4;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .mm { font-family: "Myanmar Text", "Noto Sans Myanmar", Padauk, sans-serif; }
+  .page { width: 186mm; min-height: 270mm; margin: 0 auto; page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  @media screen { body { background: #e9e6e0; } .page { background: #fff; padding: 12mm; width: 210mm; min-height: 297mm; margin: 10mm auto; box-shadow: 0 2px 8px rgba(0,0,0,.15); } }
+  h1 { font-size: 20pt; margin: 0 0 1mm; }
+  h2 { font-size: 15pt; margin: 0 0 1mm; }
+  h3 { font-size: 10.5pt; margin: 2.5mm 0 .8mm; }
+  p { margin: 0 0 1.5mm; }
+  ul { margin: 0 0 1.5mm; padding-left: 4.5mm; }
+  li { margin-bottom: .4mm; }
+  .sub { color: #555; }
+  .status { display: inline-block; font-size: 8pt; border: 1px solid #a33; color: #a33; border-radius: 1mm; padding: 0 1.5mm; margin-left: 2mm; vertical-align: middle; }
+  .rule { border-bottom: 1.5px solid #1d1d1d; margin: 1mm 0 3mm; }
+  .box { border: 1px solid #1d1d1d; border-radius: 2mm; padding: 2mm 3mm; margin-bottom: 2.5mm; }
+  .note { background: #f1eee8; border-radius: 2mm; padding: 2mm 3mm; margin-bottom: 2.5mm; font-size: 9pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; }
+  th, td { border: 1px solid #1d1d1d; padding: 1mm 1.5mm; text-align: left; vertical-align: top; }
+  th { background: #ebe7df; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .sheet { display: grid; grid-template-columns: 66mm 1fr; gap: 5mm; }
+  .figure { background: #f4f1ea; border-radius: 3mm; padding: 2mm; text-align: center; }
+  .thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin-top: 2mm; }
+  .thumb { border-radius: 2mm; padding: 1.5mm; font-size: 7.5pt; text-align: center; }
+  .thumb.sil { background: #e7e3da; }
+  .thumb.night { background: #0f1626; color: #c9d1e0; }
+  .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5mm; margin: 1mm 0 2mm; }
+  .sw { display: flex; align-items: center; gap: 1.5mm; font-size: 8pt; line-height: 1.2; }
+  .sw i { display: inline-block; width: 8mm; height: 8mm; border-radius: 1.2mm; border: 1px solid rgba(0,0,0,.25); flex: none; }
+  .sw b { display: block; font-size: 8pt; }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5mm; margin-bottom: 2mm; }
+  .key { background: #f1eee8; border-radius: 1.5mm; padding: 1.5mm; font-size: 8.3pt; text-align: center; }
+  .key b { display: block; font-size: 9pt; }
+  .small { font-size: 8.8pt; }
+  .tiny { font-size: 7.8pt; color: #444; }
+  .dark { background: #12141c; color: #e6e1d6; border-radius: 3mm; padding: 2mm; }
+</style>
+</head>
+<body>
+
+<!-- ================= SHARED SVG DEFINITIONS ================= -->
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+  <defs>
+    <pattern id="zcheck" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#8A4A35"/><rect width="3" height="6" fill="#9C5A42"/><rect width="6" height="3" fill="#6E3A28" opacity=".55"/>
+    </pattern>
+    <linearGradient id="ghostfade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D8CDB4" stop-opacity=".95"/><stop offset=".6" stop-color="#B8A98A" stop-opacity=".6"/><stop offset="1" stop-color="#8C7A5B" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="ghostwarp" x="-20%" y="-10%" width="140%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.5"/>
+    </filter>
+    <filter id="sil"><feFlood flood-color="#151515"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+    <filter id="night">
+      <feColorMatrix type="matrix" values="0.22 0.12 0.06 0 0  0.10 0.26 0.10 0 0.01  0.10 0.14 0.40 0 0.05  0 0 0 1 0"/>
+    </filter>
+
+    <!-- ===== HTET AUNG ===== -->
+    <symbol id="htet" viewBox="0 0 100 215">
+      <rect x="38" y="100" width="11" height="102" rx="3" fill="#3A3A3F"/>
+      <rect x="51" y="100" width="11" height="102" rx="3" fill="#3A3A3F"/>
+      <rect x="35.5" y="199" width="14.5" height="9" rx="3" fill="#2A211B"/>
+      <rect x="50" y="199" width="14.5" height="9" rx="3" fill="#2A211B"/>
+      <rect x="24" y="49" width="11" height="58" rx="5.5" fill="#5E6B3A"/>
+      <rect x="65" y="49" width="11" height="58" rx="5.5" fill="#5E6B3A"/>
+      <circle cx="29.5" cy="109" r="5" fill="#B27B55"/>
+      <circle cx="70.5" cy="109" r="5" fill="#B27B55"/>
+      <rect x="36" y="46" width="28" height="58" rx="6" fill="#E9E4D6"/>
+      <path d="M33 53 Q33 46 40 46 L45 46 L45 106 L33 106 Z" fill="#5E6B3A"/>
+      <path d="M67 53 Q67 46 60 46 L55 46 L55 106 L67 106 Z" fill="#5E6B3A"/>
+      <rect x="57.5" y="82" width="6" height="9" rx="1" fill="#2F4A35"/>
+      <rect x="56" y="87" width="9" height="9" rx="1" fill="#4F5B30"/>
+      <rect x="45.5" y="38" width="9" height="9" fill="#B27B55"/>
+      <path d="M42 46 L44 69 M58 46 L56 69" stroke="#7A4E2D" stroke-width="2" fill="none"/>
+      <rect x="41" y="68" width="18" height="12" rx="2" fill="#1F1F22"/>
+      <rect x="41" y="68" width="18" height="3" fill="#B9B9B4"/>
+      <circle cx="50" cy="75" r="4" fill="#4E4E55" stroke="#B9B9B4" stroke-width="1"/>
+      <ellipse cx="38.5" cy="28" rx="2.5" ry="3.5" fill="#A46F4B"/><ellipse cx="61.5" cy="28" rx="2.5" ry="3.5" fill="#A46F4B"/>
+      <ellipse cx="50" cy="26" rx="12" ry="14" fill="#B27B55"/>
+      <path d="M37.5 26 Q36 11 50 10 Q64 10 62.5 25 Q60 18 54 19 Q50 15 46 19 Q41 17 37.5 26 Z" fill="#1E1A17"/>
+      <ellipse cx="45.5" cy="28" rx="1.4" ry="1.8" fill="#1E1A17"/><ellipse cx="54.5" cy="28" rx="1.4" ry="1.8" fill="#1E1A17"/>
+      <path d="M43 24.5 L48 24 M52 24 L57 24.5" stroke="#1E1A17" stroke-width="1" fill="none"/>
+      <path d="M47 34 Q50 35.8 53 34" stroke="#6E3F2A" stroke-width=".9" fill="none"/>
+    </symbol>
+
+    <!-- ===== MAY THU KYAW ===== -->
+    <symbol id="may" viewBox="0 0 100 215">
+      <ellipse cx="44.5" cy="204" rx="5" ry="3" fill="#C48C66"/><ellipse cx="55.5" cy="204" rx="5" ry="3" fill="#C48C66"/>
+      <path d="M39 207 L50 207 M50 207 L61 207" stroke="#5B3A28" stroke-width="2" fill="none"/>
+      <path d="M38 102 L62 102 L64 201 L36 201 Z" fill="#2E3550"/>
+      <path d="M37 150 L63 150 M36.6 170 L63.4 170 M36.3 190 L63.7 190" stroke="#46517E" stroke-width="1.6" fill="none"/>
+      <rect x="27" y="60" width="9" height="50" rx="4.5" fill="#EFE6D2"/>
+      <rect x="64" y="60" width="9" height="50" rx="4.5" fill="#EFE6D2"/>
+      <circle cx="31.5" cy="112" r="4.5" fill="#C48C66"/><circle cx="68.5" cy="112" r="4.5" fill="#C48C66"/>
+      <rect x="26.5" y="104.5" width="10" height="3" fill="#222"/><rect x="29.3" y="103.6" width="4.4" height="4.8" rx=".8" fill="#9FD3C7" stroke="#222" stroke-width=".6"/>
+      <rect x="37" y="58" width="26" height="46" rx="6" fill="#3F7F7A"/>
+      <path d="M34 64 Q34 58 41 58 L44 58 L44 108 L34 108 Z" fill="#EFE6D2"/>
+      <path d="M66 64 Q66 58 59 58 L56 58 L56 108 L66 108 Z" fill="#EFE6D2"/>
+      <rect x="46" y="52" width="8" height="8" fill="#C48C66"/>
+      <path d="M62 59 L38 100" stroke="#8B7A55" stroke-width="2.2" fill="none"/>
+      <rect x="29" y="96" width="13" height="12" rx="2" fill="#A8946A"/><rect x="29" y="96" width="13" height="4" rx="1.5" fill="#95825A"/>
+      <circle cx="60.5" cy="37" r="5.5" fill="#1B1714"/>
+      <ellipse cx="39.5" cy="45.5" rx="2.2" ry="3.2" fill="#B57F5B"/><ellipse cx="60.5" cy="45.5" rx="2.2" ry="3.2" fill="#B57F5B"/>
+      <ellipse cx="50" cy="44" rx="11" ry="12.5" fill="#C48C66"/>
+      <path d="M39 44 Q38 30 50 30.5 Q62 30 61 44 Q58 36 50 36.5 Q42 36 39 44 Z" fill="#1B1714"/>
+      <ellipse cx="45.8" cy="46" rx="1.3" ry="1.6" fill="#1B1714"/><ellipse cx="54.2" cy="46" rx="1.3" ry="1.6" fill="#1B1714"/>
+      <path d="M43.5 42.8 L48 42.5 M52 42.5 L56.5 42.8" stroke="#1B1714" stroke-width=".9" fill="none"/>
+      <path d="M47.5 51 Q50 52.2 52.5 51" stroke="#7A4433" stroke-width=".9" fill="none"/>
+    </symbol>
+
+    <!-- ===== ZAW MIN HTIKE ===== -->
+    <symbol id="zaw" viewBox="0 0 100 215">
+      <rect x="40" y="190" width="8" height="12" fill="#8E5A3C"/><rect x="52" y="190" width="8" height="12" fill="#8E5A3C"/>
+      <rect x="37" y="202" width="13" height="5" rx="2" fill="#3B3A35"/><rect x="50" y="202" width="13" height="5" rx="2" fill="#3B3A35"/>
+      <path d="M34 100 L66 100 L64 193 L36 193 Z" fill="#8B7D5A"/>
+      <path d="M44 106 L42 190 M56 106 L58 190" stroke="#7A6D4C" stroke-width="1" fill="none"/>
+      <ellipse cx="50" cy="104" rx="6.5" ry="4" fill="#7A6D4C"/>
+      <rect x="20" y="50" width="13" height="30" rx="6" fill="url(#zcheck)"/>
+      <rect x="21.5" y="76" width="10" height="30" rx="5" fill="#8E5A3C"/>
+      <circle cx="26.5" cy="108" r="5.5" fill="#8E5A3C"/>
+      <rect x="67" y="50" width="13" height="30" rx="6" fill="url(#zcheck)"/>
+      <rect x="68.5" y="76" width="10" height="28" rx="5" fill="#8E5A3C"/>
+      <rect x="69.5" y="96" width="8" height="31" rx="2" fill="#2B2B2B"/>
+      <rect x="69.5" y="120" width="8" height="3" fill="#E3B341"/>
+      <rect x="70" y="124" width="7" height="3" rx="1" fill="#F4EBC3"/>
+      <circle cx="73.5" cy="104" r="5.5" fill="#8E5A3C"/>
+      <rect x="32" y="48" width="36" height="56" rx="8" fill="url(#zcheck)"/>
+      <path d="M44 48 L56 48 L50 67 Z" fill="#EDEAE2"/>
+      <path d="M30.5 47 Q36 43.5 41.5 47 L40.5 85 L31.5 85 Z" fill="#D9D2BF"/>
+      <path d="M32 85 L32 88 M34.5 85 L34.5 88 M37 85 L37 88 M39.5 85 L39.5 88" stroke="#BFB7A1" stroke-width=".8" fill="none"/>
+      <rect x="44.5" y="40" width="11" height="10" fill="#8E5A3C"/>
+      <ellipse cx="37.5" cy="33" rx="2.8" ry="3.8" fill="#7E4E33"/><ellipse cx="62.5" cy="33" rx="2.8" ry="3.8" fill="#7E4E33"/>
+      <ellipse cx="50" cy="31" rx="13" ry="14" fill="#8E5A3C"/>
+      <path d="M37 28 Q36 15 50 15 Q64 15 63 28 Q60 21 55 22 Q50 18 45 22 Q40 21 37 28 Z" fill="#1F1B18"/>
+      <path d="M38.5 26 L39.5 22 M61.5 26 L60.5 22" stroke="#8C8780" stroke-width=".9" fill="none"/>
+      <ellipse cx="45" cy="33" rx="1.4" ry="1.6" fill="#1F1B18"/><ellipse cx="55" cy="33" rx="1.4" ry="1.6" fill="#1F1B18"/>
+      <path d="M42 29.5 L48 30.5 M52 30.5 L58 29.5" stroke="#1F1B18" stroke-width="1.5" fill="none"/>
+      <path d="M46.5 39 L53.5 39" stroke="#5A3321" stroke-width="1" fill="none"/>
+    </symbol>
+
+    <!-- ===== SU LAE YEE ===== -->
+    <symbol id="sulae" viewBox="0 0 100 215">
+      <rect x="38" y="100" width="11" height="96" rx="3" fill="#4A4A44"/><rect x="51" y="100" width="11" height="96" rx="3" fill="#4A4A44"/>
+      <rect x="36.5" y="130" width="5" height="12" rx="1" fill="#3D3D38"/><rect x="58.5" y="130" width="5" height="12" rx="1" fill="#3D3D38"/>
+      <rect x="35.5" y="191" width="14" height="16" rx="3" fill="#3A2E24"/><rect x="50.5" y="191" width="14" height="16" rx="3" fill="#3A2E24"/>
+      <path d="M35.5 204 L49.5 204 M50.5 204 L64.5 204" stroke="#1E1814" stroke-width="2" fill="none"/>
+      <rect x="26" y="56" width="10" height="50" rx="5" fill="#243556"/><rect x="26" y="80" width="10" height="4" fill="#F07F1E"/>
+      <rect x="64" y="56" width="10" height="50" rx="5" fill="#243556"/><rect x="64" y="80" width="10" height="4" fill="#F07F1E"/>
+      <rect x="24" y="103" width="10" height="15" rx="2" fill="#2E2E2E"/><rect x="25.5" y="105" width="7" height="5" fill="#7FD1A0"/>
+      <circle cx="31" cy="108" r="4.5" fill="#B98060"/><circle cx="69" cy="108" r="4.5" fill="#B98060"/>
+      <rect x="36" y="54" width="28" height="50" rx="6" fill="#243556"/>
+      <rect x="36" y="80" width="28" height="4" fill="#F07F1E"/><rect x="36" y="90" width="28" height="4" fill="#F07F1E"/>
+      <path d="M50 56 L50 104" stroke="#1A2640" stroke-width="1" fill="none"/>
+      <path d="M38 56 L64 94" stroke="#5A4632" stroke-width="2.5" fill="none"/>
+      <rect x="62" y="90" width="20" height="17" rx="2" fill="#5A4632"/><rect x="62" y="90" width="20" height="5" rx="1.5" fill="#4A3828"/>
+      <rect x="70" y="85" width="2.5" height="7" fill="#9A9A9A"/>
+      <path d="M37 52 Q35 30 50 28 Q65 30 63 52 L59 52 Q60 40 56 36 Q50 33 44 36 Q40 40 41 52 Z" fill="#1A1614"/>
+      <rect x="46" y="49" width="8" height="7" fill="#B98060"/>
+      <ellipse cx="50" cy="55" rx="7.5" ry="2.6" stroke="#2E2E2E" stroke-width="1.6" fill="none"/>
+      <circle cx="50" cy="57.8" r="2.6" fill="#EDEDED" stroke="#2E2E2E" stroke-width=".8"/>
+      <ellipse cx="50" cy="40" rx="11" ry="12.5" fill="#B98060"/>
+      <path d="M39.5 38 Q44 30 52 31 Q60 32 60.5 38 Q55 35 50 35.5 Q44 35 39.5 38 Z" fill="#1A1614"/>
+      <ellipse cx="45.8" cy="42" rx="1.3" ry="1.7" fill="#1A1614"/><ellipse cx="54.2" cy="42" rx="1.3" ry="1.7" fill="#1A1614"/>
+      <path d="M43.5 38.8 L48 38.3 M52 38.3 L56.5 38.8" stroke="#1A1614" stroke-width="1" fill="none"/>
+      <path d="M47 47.2 Q50.5 49 53.5 46.8" stroke="#7A4433" stroke-width=".9" fill="none"/>
+    </symbol>
+
+    <!-- ===== DAW KHIN MYA ===== -->
+    <symbol id="khinmya" viewBox="0 0 100 215">
+      <ellipse cx="44" cy="205" rx="5.5" ry="3" fill="#2B1E24"/><ellipse cx="56" cy="205" rx="5.5" ry="3" fill="#2B1E24"/>
+      <path d="M39 100 L61 100 L63 203 L37 203 Z" fill="#7B2F3A"/>
+      <path d="M37.6 188 q2.5 -3 5 0 t5 0 t5 0 t5 0 t5 0" stroke="#C9A24B" stroke-width="1.2" fill="none"/>
+      <path d="M37.4 194 q2.5 -3 5 0 t5 0 t5 0 t5 0 t5 0" stroke="#C9A24B" stroke-width="1.2" fill="none"/>
+      <rect x="30" y="67" width="9" height="42" rx="4.5" fill="#F2EBDD"/><rect x="61" y="67" width="9" height="42" rx="4.5" fill="#F2EBDD"/>
+      <circle cx="34.5" cy="111" r="4.3" fill="#C29070"/><circle cx="65.5" cy="111" r="4.3" fill="#C29070"/>
+      <rect x="39" y="65" width="22" height="38" rx="5" fill="#F2EBDD"/>
+      <path d="M50 67 L50 101" stroke="#DDD3C0" stroke-width=".8" fill="none"/>
+      <path d="M32.5 67 Q50 58 67.5 67 L67.5 101 Q65 103 62.5 101 L61.5 71 Q50 66 38.5 71 L37.5 101 Q35 103 32.5 101 Z" fill="#A0525B"/>
+      <path d="M60 67 L37 99" stroke="#5A6A4A" stroke-width="2" fill="none"/>
+      <rect x="27" y="96" width="14" height="14" rx="1.5" fill="#6F7F5E"/>
+      <path d="M27 100 L41 100 M27 104 L41 104" stroke="#C9A24B" stroke-width="1" fill="none"/>
+      <path d="M28 110 L28 113 M31 110 L31 113 M34 110 L34 113 M37 110 L37 113 M40 110 L40 113" stroke="#5A6A4A" stroke-width=".8" fill="none"/>
+      <rect x="46" y="60" width="8" height="7" fill="#C29070"/>
+      <path d="M45.5 62 Q50 84 54.5 62" stroke="#6B5B4B" stroke-width=".6" fill="none"/>
+      <circle cx="47.6" cy="80" r="2.1" fill="#E8EEF0" fill-opacity=".55" stroke="#3A3A3A" stroke-width=".8"/>
+      <circle cx="52.4" cy="80" r="2.1" fill="#E8EEF0" fill-opacity=".55" stroke="#3A3A3A" stroke-width=".8"/>
+      <circle cx="50" cy="38" r="5.5" fill="#8E8982"/>
+      <path d="M45.5 35 Q50 31 54.5 35" stroke="#C9A24B" stroke-width="1.6" fill="none"/>
+      <ellipse cx="39.5" cy="52" rx="2.2" ry="3.1" fill="#B48263"/><ellipse cx="60.5" cy="52" rx="2.2" ry="3.1" fill="#B48263"/>
+      <ellipse cx="50" cy="51" rx="11" ry="12" fill="#C29070"/>
+      <circle cx="44" cy="56" r="3" fill="#E8D9A8" opacity=".85"/><circle cx="56" cy="56" r="3" fill="#E8D9A8" opacity=".85"/>
+      <path d="M39.5 50 Q39 38.5 50 39 Q61 38.5 60.5 50 Q58 43 50 43.5 Q42 43 39.5 50 Z" fill="#9A958E"/>
+      <ellipse cx="45.8" cy="52.5" rx="1.2" ry="1.4" fill="#2A2420"/><ellipse cx="54.2" cy="52.5" rx="1.2" ry="1.4" fill="#2A2420"/>
+      <path d="M43.6 49.6 L48 49.2 M52 49.2 L56.4 49.6" stroke="#6E6862" stroke-width=".8" fill="none"/>
+      <path d="M42.3 53.3 L41.2 54 M57.7 53.3 L58.8 54" stroke="#9C6E52" stroke-width=".5" fill="none"/>
+      <path d="M47.3 58.4 Q50 60 52.7 58.4" stroke="#7A4433" stroke-width=".9" fill="none"/>
+    </symbol>
+
+    <!-- ===== KAUNG KHANT ===== -->
+    <symbol id="kaung" viewBox="0 0 100 215">
+      <rect x="39" y="98" width="10.5" height="102" rx="4" fill="#26262A"/><rect x="50.5" y="98" width="10.5" height="102" rx="4" fill="#26262A"/>
+      <rect x="40" y="191" width="8.5" height="7" fill="#1C1C1F"/><rect x="51.5" y="191" width="8.5" height="7" fill="#1C1C1F"/>
+      <rect x="36" y="198" width="14" height="9" rx="4" fill="#F2F2EE"/><rect x="50" y="198" width="14" height="9" rx="4" fill="#F2F2EE"/>
+      <rect x="36" y="201" width="4" height="5" rx="1" fill="#CF3B32"/><rect x="60" y="201" width="4" height="5" rx="1" fill="#CF3B32"/>
+      <rect x="23" y="42" width="11" height="62" rx="5.5" fill="#F2C230"/><rect x="23" y="99" width="11" height="5" rx="2" fill="#D9A91E"/>
+      <circle cx="28.5" cy="107" r="5" fill="#A87050"/>
+      <rect x="87" y="22" width="4" height="17" fill="#333"/>
+      <rect x="82" y="12" width="14" height="9" rx="1.5" fill="#111"/><circle cx="85" cy="16.5" r="1.2" fill="#555"/>
+      <path d="M69 48 L85 71 L89 44" stroke="#F2C230" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="89" cy="40" r="5" fill="#A87050"/>
+      <path d="M35 45 Q50 29 65 45 Q50 51 35 45 Z" fill="#D9A91E"/>
+      <rect x="33" y="40" width="34" height="62" rx="9" fill="#F2C230"/>
+      <rect x="33" y="95" width="34" height="7" rx="3" fill="#D9A91E"/>
+      <path d="M40 78 L60 78 L62 92 L38 92 Z" fill="#E3B42A"/>
+      <path d="M46 43 L45 58 M54 43 L55 58" stroke="#FFFFFF" stroke-width="1.2" fill="none"/>
+      <path d="M64 44 L38 91" stroke="#2D2D30" stroke-width="2.4" fill="none"/>
+      <rect x="30" y="87" width="12" height="9" rx="3" fill="#2D2D30"/>
+      <rect x="54" y="53" width="7" height="6" rx="1" fill="#444"/><circle cx="56.5" cy="56" r="1.6" fill="#111"/><circle cx="59.6" cy="54.4" r=".8" fill="#E03A3A"/>
+      <rect x="45.5" y="34" width="9" height="8" fill="#A87050"/>
+      <ellipse cx="38.5" cy="25" rx="2.5" ry="3.5" fill="#996446"/><ellipse cx="61.5" cy="25" rx="2.5" ry="3.5" fill="#996446"/>
+      <ellipse cx="50" cy="23" rx="12" ry="13.5" fill="#A87050"/>
+      <path d="M37.5 22 Q36 7 51 8 Q64 9 62.5 22 Q61 15 57 17 L55 13 Q52 18 48 15 L46 19 Q42 15 37.5 22 Z" fill="#15110F"/>
+      <path d="M44 9 L46 4 L48 9 M52 8.5 L55 3.5 L56 9" fill="#15110F"/>
+      <ellipse cx="45.5" cy="25" rx="1.5" ry="2" fill="#15110F"/><ellipse cx="54.5" cy="25" rx="1.5" ry="2" fill="#15110F"/>
+      <path d="M42.5 20.5 L48 20 M52 20 L57.5 20.5" stroke="#15110F" stroke-width="1" fill="none"/>
+      <path d="M45 30.5 Q50 36 55 30.5 Z" fill="#FFFFFF" stroke="#6E3F2A" stroke-width=".8"/>
+    </symbol>
+
+    <!-- ================= SIDE (left side, facing right) AND BACK VIEWS ================= -->
+
+    <!-- HTET side -->
+    <symbol id="htet_side" viewBox="0 0 100 215">
+      <rect x="43" y="100" width="11" height="100" rx="3" fill="#2E2E33"/>
+      <rect x="41" y="199" width="19" height="9" rx="3" fill="#201913"/>
+      <rect x="48" y="100" width="11" height="100" rx="3" fill="#3A3A3F"/>
+      <rect x="46" y="199" width="20" height="9" rx="3" fill="#2A211B"/>
+      <rect x="52" y="46" width="11" height="58" rx="4" fill="#E9E4D6"/>
+      <rect x="39" y="46" width="21" height="62" rx="8" fill="#5E6B3A"/>
+      <path d="M55 44 L62 67" stroke="#7A4E2D" stroke-width="2" fill="none"/>
+      <rect x="60" y="66" width="9" height="12" rx="1.5" fill="#1F1F22"/><rect x="60" y="66" width="9" height="2.5" fill="#B9B9B4"/>
+      <rect x="69" y="69" width="5" height="7" rx="1" fill="#4E4E55" stroke="#B9B9B4" stroke-width=".6"/>
+      <rect x="44" y="50" width="11" height="58" rx="5.5" fill="#56632F"/>
+      <circle cx="49.5" cy="110" r="5" fill="#B27B55"/>
+      <rect x="47" y="37" width="9" height="11" fill="#B27B55"/>
+      <ellipse cx="51.5" cy="26" rx="11.5" ry="14" fill="#B27B55"/>
+      <path d="M61.5 23.5 L65.5 30 L61.5 31 Z" fill="#B27B55"/>
+      <path d="M40 30 Q38 12 52 11 Q63 11 63.5 22 L60 20 Q58 17 55 19 Q52 18 50 21 L47 22 Q45 26 46 34 Q42 34 40 30 Z" fill="#1E1A17"/>
+      <ellipse cx="48" cy="28" rx="2.4" ry="3.5" fill="#A46F4B"/>
+      <ellipse cx="58.3" cy="27.5" rx="1.1" ry="1.6" fill="#1E1A17"/>
+      <path d="M56.3 24 L60.3 23.6" stroke="#1E1A17" stroke-width="1" fill="none"/>
+      <path d="M58.5 34.5 L61.5 34.2" stroke="#6E3F2A" stroke-width=".9" fill="none"/>
+    </symbol>
+    <!-- HTET back -->
+    <symbol id="htet_back" viewBox="0 0 100 215">
+      <rect x="38" y="100" width="11" height="102" rx="3" fill="#3A3A3F"/><rect x="51" y="100" width="11" height="102" rx="3" fill="#3A3A3F"/>
+      <rect x="37" y="199" width="12" height="9" rx="3" fill="#2A211B"/><rect x="51" y="199" width="12" height="9" rx="3" fill="#2A211B"/>
+      <rect x="24" y="49" width="11" height="58" rx="5.5" fill="#5E6B3A"/><rect x="65" y="49" width="11" height="58" rx="5.5" fill="#5E6B3A"/>
+      <circle cx="29.5" cy="109" r="5" fill="#B27B55"/><circle cx="70.5" cy="109" r="5" fill="#B27B55"/>
+      <rect x="33" y="46" width="34" height="64" rx="7" fill="#5E6B3A"/>
+      <path d="M50 50 L50 109 M36 74 L64 74" stroke="#4F5B30" stroke-width="1" fill="none"/>
+      <rect x="45.5" y="38" width="9" height="9" fill="#B27B55"/>
+      <path d="M41 47 Q50 41 59 47" stroke="#7A4E2D" stroke-width="2.2" fill="none"/>
+      <ellipse cx="37.7" cy="28" rx="2.5" ry="3.5" fill="#A46F4B"/><ellipse cx="62.3" cy="28" rx="2.5" ry="3.5" fill="#A46F4B"/>
+      <ellipse cx="50" cy="26" rx="12" ry="14" fill="#B27B55"/>
+      <path d="M37.5 28 Q36 10 50 10 Q64 10 62.5 28 Q60 36 50 36.5 Q40 36 37.5 28 Z" fill="#1E1A17"/>
+    </symbol>
+
+    <!-- MAY side -->
+    <symbol id="may_side" viewBox="0 0 100 215">
+      <rect x="44" y="200" width="17" height="5" rx="2.5" fill="#C48C66"/>
+      <path d="M43 207 L62 207" stroke="#5B3A28" stroke-width="2" fill="none"/>
+      <path d="M42 102 L60 102 L61.5 201 L40.5 201 Z" fill="#2E3550"/>
+      <path d="M41.2 150 L60.8 150 M41 170 L61 170 M40.8 190 L61.2 190" stroke="#46517E" stroke-width="1.6" fill="none"/>
+      <rect x="57" y="94" width="6" height="11" rx="1.5" fill="#A8946A"/>
+      <rect x="44" y="58" width="17" height="46" rx="6" fill="#3F7F7A"/>
+      <rect x="40" y="58" width="17" height="50" rx="6" fill="#EFE6D2"/>
+      <path d="M50 58 L60 96 M48 58 L41 93" stroke="#8B7A55" stroke-width="2" fill="none"/>
+      <rect x="45" y="60" width="9" height="50" rx="4.5" fill="#E6DCC6"/>
+      <circle cx="49.5" cy="112" r="4.5" fill="#C48C66"/>
+      <rect x="47" y="51" width="8" height="9" fill="#C48C66"/>
+      <ellipse cx="51" cy="44" rx="10.5" ry="12.5" fill="#C48C66"/>
+      <path d="M60.5 42 L64 47.5 L60.5 48.5 Z" fill="#C48C66"/>
+      <path d="M41 46 Q39 31 52 31 Q61 31 61.5 38 Q57 35 52 36 Q46 37 45 46 Z" fill="#1B1714"/>
+      <circle cx="40" cy="47" r="5.2" fill="#1B1714"/><path d="M43.5 44 L44.5 50" stroke="#3F7F7A" stroke-width="1.2" fill="none"/>
+      <ellipse cx="47.5" cy="45.5" rx="2.2" ry="3.2" fill="#B57F5B"/>
+      <ellipse cx="57.6" cy="45.5" rx="1" ry="1.5" fill="#1B1714"/>
+      <path d="M55.8 42.4 L59.5 42.1" stroke="#1B1714" stroke-width=".9" fill="none"/>
+      <path d="M57.6 51.5 L60.3 51.3" stroke="#7A4433" stroke-width=".9" fill="none"/>
+    </symbol>
+    <!-- MAY back -->
+    <symbol id="may_back" viewBox="0 0 100 215">
+      <ellipse cx="44.5" cy="204" rx="4" ry="3" fill="#C48C66"/><ellipse cx="55.5" cy="204" rx="4" ry="3" fill="#C48C66"/>
+      <path d="M38 102 L62 102 L64 201 L36 201 Z" fill="#2E3550"/>
+      <path d="M37 150 L63 150 M36.6 170 L63.4 170 M36.3 190 L63.7 190" stroke="#46517E" stroke-width="1.6" fill="none"/>
+      <rect x="27" y="60" width="9" height="50" rx="4.5" fill="#EFE6D2"/><rect x="64" y="60" width="9" height="50" rx="4.5" fill="#EFE6D2"/>
+      <circle cx="31.5" cy="112" r="4.5" fill="#C48C66"/><circle cx="68.5" cy="112" r="4.5" fill="#C48C66"/>
+      <rect x="63.5" y="104.5" width="10" height="3" fill="#222"/>
+      <rect x="34" y="58" width="32" height="50" rx="7" fill="#EFE6D2"/>
+      <path d="M50 62 L50 107" stroke="#DDD3BD" stroke-width="1" fill="none"/>
+      <path d="M38 59 L62 100" stroke="#8B7A55" stroke-width="2.2" fill="none"/>
+      <rect x="58" y="96" width="13" height="12" rx="2" fill="#A8946A"/>
+      <rect x="46" y="52" width="8" height="8" fill="#C48C66"/>
+      <ellipse cx="39" cy="45.5" rx="2.2" ry="3.2" fill="#B57F5B"/><ellipse cx="61" cy="45.5" rx="2.2" ry="3.2" fill="#B57F5B"/>
+      <ellipse cx="50" cy="44" rx="11" ry="12.5" fill="#C48C66"/>
+      <path d="M39 46 Q38 30 50 30.5 Q62 30 61 46 Q58 53 50 53.5 Q42 53 39 46 Z" fill="#1B1714"/>
+      <circle cx="50" cy="52" r="5.5" fill="#1B1714"/><path d="M45 48.5 L55 48.5" stroke="#3F7F7A" stroke-width="1.3" fill="none"/>
+    </symbol>
+
+    <!-- ZAW side -->
+    <symbol id="zaw_side" viewBox="0 0 100 215">
+      <rect x="47" y="190" width="9" height="12" fill="#8E5A3C"/>
+      <rect x="44" y="202" width="20" height="5" rx="2" fill="#3B3A35"/>
+      <path d="M38 100 L62 100 L61 193 L40 193 Z" fill="#8B7D5A"/>
+      <path d="M50 106 L50 190" stroke="#7A6D4C" stroke-width="1" fill="none"/>
+      <ellipse cx="63" cy="104" rx="4" ry="4.5" fill="#7A6D4C"/>
+      <rect x="34" y="48" width="6" height="36" rx="2" fill="#D9D2BF"/>
+      <rect x="36" y="48" width="28" height="56" rx="10" fill="url(#zcheck)"/>
+      <ellipse cx="60" cy="90" rx="6.5" ry="11" fill="url(#zcheck)"/>
+      <path d="M57 48 L64 50 L60 61 Z" fill="#EDEAE2"/>
+      <path d="M43 47 Q50 43.5 57 47 L56 51 L44 51 Z" fill="#D9D2BF"/>
+      <rect x="44" y="50" width="13" height="30" rx="6" fill="url(#zcheck)"/>
+      <rect x="45.5" y="76" width="10" height="28" rx="5" fill="#8E5A3C"/>
+      <rect x="46.5" y="98" width="8" height="31" rx="2" fill="#2B2B2B"/>
+      <rect x="46.5" y="122" width="8" height="3" fill="#E3B341"/><rect x="47" y="126" width="7" height="3" rx="1" fill="#F4EBC3"/>
+      <circle cx="50.5" cy="104" r="5.5" fill="#8E5A3C"/>
+      <rect x="46" y="40" width="11" height="10" fill="#8E5A3C"/>
+      <ellipse cx="51" cy="31" rx="12.5" ry="14" fill="#8E5A3C"/>
+      <path d="M62.5 28 L67 35.5 L62.5 36.5 Z" fill="#8E5A3C"/>
+      <path d="M39 34 Q37 16 52 16 Q63 16 63.5 27 Q59 22 54 23 Q48 24 47 34 Z" fill="#1F1B18"/>
+      <path d="M44 30 L45 25" stroke="#8C8780" stroke-width=".9" fill="none"/>
+      <ellipse cx="47.5" cy="33" rx="2.8" ry="3.8" fill="#7E4E33"/>
+      <ellipse cx="59" cy="32.5" rx="1.2" ry="1.6" fill="#1F1B18"/>
+      <path d="M56 29.3 L61.5 30" stroke="#1F1B18" stroke-width="1.5" fill="none"/>
+      <path d="M59.5 39.3 L63 39.3" stroke="#5A3321" stroke-width="1" fill="none"/>
+    </symbol>
+    <!-- ZAW back -->
+    <symbol id="zaw_back" viewBox="0 0 100 215">
+      <rect x="40" y="190" width="8" height="12" fill="#8E5A3C"/><rect x="52" y="190" width="8" height="12" fill="#8E5A3C"/>
+      <rect x="38" y="202" width="11" height="5" rx="2" fill="#3B3A35"/><rect x="51" y="202" width="11" height="5" rx="2" fill="#3B3A35"/>
+      <path d="M34 100 L66 100 L64 193 L36 193 Z" fill="#8B7D5A"/>
+      <path d="M45 104 L43 190 M55 104 L57 190" stroke="#7A6D4C" stroke-width="1" fill="none"/>
+      <rect x="20" y="50" width="13" height="30" rx="6" fill="url(#zcheck)"/><rect x="21.5" y="76" width="10" height="28" rx="5" fill="#8E5A3C"/>
+      <rect x="22.5" y="96" width="8" height="31" rx="2" fill="#2B2B2B"/><rect x="22.5" y="120" width="8" height="3" fill="#E3B341"/><rect x="23" y="124" width="7" height="3" rx="1" fill="#F4EBC3"/>
+      <circle cx="26.5" cy="104" r="5.5" fill="#8E5A3C"/>
+      <rect x="67" y="50" width="13" height="30" rx="6" fill="url(#zcheck)"/><rect x="68.5" y="76" width="10" height="30" rx="5" fill="#8E5A3C"/>
+      <circle cx="73.5" cy="108" r="5.5" fill="#8E5A3C"/>
+      <rect x="32" y="48" width="36" height="56" rx="8" fill="url(#zcheck)"/>
+      <path d="M34 58 L66 58" stroke="#6E3A28" stroke-width="1" fill="none"/>
+      <path d="M58.5 47 Q64 43.5 69.5 47 L68.5 88 L59.5 88 Z" fill="#D9D2BF"/>
+      <path d="M60 88 L60 91 M62.5 88 L62.5 91 M65 88 L65 91 M67.5 88 L67.5 91" stroke="#BFB7A1" stroke-width=".8" fill="none"/>
+      <rect x="44.5" y="40" width="11" height="10" fill="#8E5A3C"/>
+      <ellipse cx="37.2" cy="33" rx="2.8" ry="3.8" fill="#7E4E33"/><ellipse cx="62.8" cy="33" rx="2.8" ry="3.8" fill="#7E4E33"/>
+      <ellipse cx="50" cy="31" rx="13" ry="14" fill="#8E5A3C"/>
+      <path d="M37 31 Q36 15 50 15 Q64 15 63 31 Q60 41 50 41.5 Q40 41 37 31 Z" fill="#1F1B18"/>
+      <path d="M43 38 L44 34 M50 40 L50 36 M57 38 L56 34" stroke="#8C8780" stroke-width=".9" fill="none"/>
+    </symbol>
+
+    <!-- SU LAE side -->
+    <symbol id="sulae_side" viewBox="0 0 100 215">
+      <rect x="42" y="100" width="11" height="94" rx="3" fill="#3E3E39"/>
+      <rect x="40" y="191" width="19" height="16" rx="3" fill="#2E241C"/>
+      <rect x="47" y="100" width="11" height="94" rx="3" fill="#4A4A44"/>
+      <rect x="46" y="128" width="8" height="12" rx="1" fill="#3D3D38"/>
+      <rect x="44" y="191" width="20" height="16" rx="3" fill="#3A2E24"/>
+      <path d="M44 204 L64 204" stroke="#1E1814" stroke-width="2" fill="none"/>
+      <rect x="40" y="54" width="22" height="50" rx="6" fill="#243556"/>
+      <rect x="40" y="80" width="22" height="4" fill="#F07F1E"/><rect x="40" y="90" width="22" height="4" fill="#F07F1E"/>
+      <path d="M58 56 L57 90 M44 56 L42 90" stroke="#5A4632" stroke-width="2.4" fill="none"/>
+      <rect x="40" y="89" width="20" height="17" rx="2" fill="#5A4632"/><rect x="40" y="89" width="20" height="5" rx="1.5" fill="#4A3828"/>
+      <rect x="47" y="84" width="2.5" height="7" fill="#9A9A9A"/>
+      <rect x="45" y="56" width="10" height="50" rx="5" fill="#2A3D63"/><rect x="45" y="80" width="10" height="4" fill="#F07F1E"/>
+      <circle cx="50" cy="108" r="4.5" fill="#B98060"/>
+      <rect x="47" y="48" width="8" height="9" fill="#B98060"/>
+      <path d="M46 55 L60 56" stroke="#2E2E2E" stroke-width="1.6" fill="none"/>
+      <circle cx="60" cy="57" r="2.4" fill="#EDEDED" stroke="#2E2E2E" stroke-width=".8"/>
+      <ellipse cx="51" cy="40" rx="10.5" ry="12.5" fill="#B98060"/>
+      <path d="M60.5 38 L64 43.5 L60.5 44.5 Z" fill="#B98060"/>
+      <path d="M40 52 Q37 29 52 28 Q61 28 62 36 Q57 33 53 34 L54 38 Q50 36 48 40 L47.5 52 Z" fill="#1A1614"/>
+      <ellipse cx="57.4" cy="41.5" rx="1" ry="1.6" fill="#1A1614"/>
+      <path d="M55.6 38.4 L59.5 38" stroke="#1A1614" stroke-width="1" fill="none"/>
+      <path d="M57.6 47.4 L60.2 47" stroke="#7A4433" stroke-width=".9" fill="none"/>
+    </symbol>
+    <!-- SU LAE back -->
+    <symbol id="sulae_back" viewBox="0 0 100 215">
+      <rect x="38" y="100" width="11" height="96" rx="3" fill="#4A4A44"/><rect x="51" y="100" width="11" height="96" rx="3" fill="#4A4A44"/>
+      <rect x="36.5" y="191" width="13" height="16" rx="3" fill="#3A2E24"/><rect x="50.5" y="191" width="13" height="16" rx="3" fill="#3A2E24"/>
+      <rect x="26" y="56" width="10" height="50" rx="5" fill="#243556"/><rect x="26" y="80" width="10" height="4" fill="#F07F1E"/>
+      <rect x="64" y="56" width="10" height="50" rx="5" fill="#243556"/><rect x="64" y="80" width="10" height="4" fill="#F07F1E"/>
+      <rect x="66" y="103" width="10" height="15" rx="2" fill="#2E2E2E"/>
+      <circle cx="31" cy="108" r="4.5" fill="#B98060"/><circle cx="69" cy="108" r="4.5" fill="#B98060"/>
+      <rect x="36" y="54" width="28" height="50" rx="6" fill="#243556"/>
+      <rect x="41" y="56" width="4" height="26" fill="#F07F1E"/><rect x="55" y="56" width="4" height="26" fill="#F07F1E"/>
+      <rect x="36" y="80" width="28" height="4" fill="#F07F1E"/><rect x="36" y="90" width="28" height="4" fill="#F07F1E"/>
+      <path d="M62 56 L36 94" stroke="#5A4632" stroke-width="2.5" fill="none"/>
+      <rect x="18" y="90" width="20" height="17" rx="2" fill="#5A4632"/><rect x="18" y="90" width="20" height="5" rx="1.5" fill="#4A3828"/>
+      <rect x="46" y="49" width="8" height="7" fill="#B98060"/>
+      <path d="M43 54 Q50 51 57 54" stroke="#2E2E2E" stroke-width="1.6" fill="none"/>
+      <ellipse cx="50" cy="40" rx="11" ry="12.5" fill="#B98060"/>
+      <path d="M37 52 Q35 28 50 28 Q65 28 63 52 Q50 55 37 52 Z" fill="#1A1614"/>
+    </symbol>
+
+    <!-- KHIN MYA side -->
+    <symbol id="khinmya_side" viewBox="0 0 100 215">
+      <rect x="44" y="202" width="17" height="5" rx="2" fill="#2B1E24"/>
+      <path d="M43 100 L59 100 L60.5 203 L41.5 203 Z" fill="#7B2F3A"/>
+      <path d="M42 188 q2.5 -3 5 0 t5 0 t5 0 t3 0" stroke="#C9A24B" stroke-width="1.2" fill="none"/>
+      <path d="M41.8 194 q2.5 -3 5 0 t5 0 t5 0 t3.5 0" stroke="#C9A24B" stroke-width="1.2" fill="none"/>
+      <rect x="57" y="97" width="5" height="11" rx="1" fill="#6F7F5E"/>
+      <rect x="42" y="65" width="18" height="38" rx="5" fill="#F2EBDD"/>
+      <rect x="46" y="67" width="9" height="42" rx="4.5" fill="#E9E1D1"/>
+      <circle cx="50.5" cy="111" r="4.3" fill="#C29070"/>
+      <path d="M40 66 Q50 61 61 66 L61.5 100 L57.5 100 L56 72 Q50 69 45 72 L44 100 L40 100 Z" fill="#A0525B"/>
+      <path d="M54 66 L59 97 M46 66 L41.5 97" stroke="#5A6A4A" stroke-width="1.8" fill="none"/>
+      <path d="M56 62 Q60 72 61 78" stroke="#6B5B4B" stroke-width=".6" fill="none"/>
+      <circle cx="61.5" cy="80" r="2" fill="#E8EEF0" fill-opacity=".55" stroke="#3A3A3A" stroke-width=".8"/>
+      <rect x="47" y="59" width="8" height="8" fill="#C29070"/>
+      <circle cx="46.5" cy="38" r="5.5" fill="#8E8982"/>
+      <path d="M49 33.5 Q52 36 51.5 40" stroke="#C9A24B" stroke-width="1.6" fill="none"/>
+      <ellipse cx="51" cy="51" rx="10.5" ry="12" fill="#C29070"/>
+      <path d="M60.5 49 L64 54.5 L60.5 55.5 Z" fill="#C29070"/>
+      <circle cx="57" cy="56.5" r="2.8" fill="#E8D9A8" opacity=".85"/>
+      <path d="M41 54 Q39 39 51 39 Q60 39 61 46 Q56 43 51 44 Q46 45 46 54 Z" fill="#9A958E"/>
+      <ellipse cx="47.5" cy="52" rx="2.2" ry="3.1" fill="#B48263"/>
+      <ellipse cx="57.8" cy="52.3" rx="1" ry="1.4" fill="#2A2420"/>
+      <path d="M56 49.3 L59.6 49" stroke="#6E6862" stroke-width=".8" fill="none"/>
+      <path d="M58 58.8 L60.6 58.5" stroke="#7A4433" stroke-width=".9" fill="none"/>
+    </symbol>
+    <!-- KHIN MYA back -->
+    <symbol id="khinmya_back" viewBox="0 0 100 215">
+      <ellipse cx="44" cy="205" rx="4.5" ry="3" fill="#2B1E24"/><ellipse cx="56" cy="205" rx="4.5" ry="3" fill="#2B1E24"/>
+      <path d="M39 100 L61 100 L63 203 L37 203 Z" fill="#7B2F3A"/>
+      <path d="M37.6 188 q2.5 -3 5 0 t5 0 t5 0 t5 0 t5 0" stroke="#C9A24B" stroke-width="1.2" fill="none"/>
+      <path d="M37.4 194 q2.5 -3 5 0 t5 0 t5 0 t5 0 t5 0" stroke="#C9A24B" stroke-width="1.2" fill="none"/>
+      <rect x="30" y="67" width="9" height="42" rx="4.5" fill="#F2EBDD"/><rect x="61" y="67" width="9" height="42" rx="4.5" fill="#F2EBDD"/>
+      <circle cx="34.5" cy="111" r="4.3" fill="#C29070"/><circle cx="65.5" cy="111" r="4.3" fill="#C29070"/>
+      <path d="M32.5 66 Q50 60 67.5 66 L66 104 Q50 108 34 104 Z" fill="#A0525B"/>
+      <path d="M36 104 L36 108 M41 105 L41 109 M46 106 L46 110 M54 106 L54 110 M59 105 L59 109 M64 104 L64 108" stroke="#8A434C" stroke-width=".9" fill="none"/>
+      <path d="M40 67 L66 98" stroke="#5A6A4A" stroke-width="2" fill="none"/>
+      <rect x="59" y="96" width="14" height="14" rx="1.5" fill="#6F7F5E"/>
+      <path d="M59 100 L73 100 M59 104 L73 104" stroke="#C9A24B" stroke-width="1" fill="none"/>
+      <rect x="46" y="60" width="8" height="7" fill="#C29070"/>
+      <path d="M45.5 63 Q50 61 54.5 63" stroke="#6B5B4B" stroke-width=".6" fill="none"/>
+      <ellipse cx="39.2" cy="52" rx="2.2" ry="3.1" fill="#B48263"/><ellipse cx="60.8" cy="52" rx="2.2" ry="3.1" fill="#B48263"/>
+      <ellipse cx="50" cy="51" rx="11" ry="12" fill="#C29070"/>
+      <path d="M39 53 Q39 38.5 50 39 Q61 38.5 61 53 Q58 61 50 61.5 Q42 61 39 53 Z" fill="#9A958E"/>
+      <circle cx="50" cy="38" r="5.5" fill="#8E8982"/>
+      <path d="M45.5 40.5 Q50 44 54.5 40.5" stroke="#C9A24B" stroke-width="1.6" fill="none"/>
+    </symbol>
+
+    <!-- KAUNG side -->
+    <symbol id="kaung_side" viewBox="0 0 100 215">
+      <rect x="43" y="98" width="10.5" height="100" rx="4" fill="#1E1E22"/>
+      <rect x="40" y="198" width="20" height="9" rx="4" fill="#DADAD4"/>
+      <rect x="47" y="98" width="10.5" height="100" rx="4" fill="#26262A"/>
+      <rect x="45" y="198" width="21" height="9" rx="4" fill="#F2F2EE"/>
+      <rect x="45" y="200" width="4" height="6" rx="1" fill="#CF3B32"/>
+      <path d="M36 44 Q38 36 47 38 L44 53 Q38 53 36 44 Z" fill="#D9A91E"/>
+      <rect x="38" y="40" width="26" height="62" rx="10" fill="#F2C230"/>
+      <rect x="38" y="95" width="26" height="7" rx="3" fill="#D9A91E"/>
+      <path d="M58 78 L65 78 L66 92 L58 92 Z" fill="#E3B42A"/>
+      <path d="M52 41 L63 72 M45 42 L40 88" stroke="#2D2D30" stroke-width="2.4" fill="none"/>
+      <rect x="59" y="55" width="5" height="6" rx="1" fill="#444"/><rect x="64" y="56.5" width="2" height="3" fill="#111"/><circle cx="60.5" cy="56.2" r=".8" fill="#E03A3A"/>
+      <rect x="70" y="14" width="4" height="17" fill="#333"/>
+      <rect x="69" y="3" width="3" height="12" rx=".8" fill="#111"/>
+      <path d="M51 48 L64 66 L72 36" stroke="#E8B82A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="72" cy="32" r="5" fill="#A87050"/>
+      <rect x="46" y="34" width="9" height="8" fill="#A87050"/>
+      <ellipse cx="51" cy="23" rx="11.5" ry="13.5" fill="#A87050"/>
+      <path d="M61 21 L64.5 27 L61 28 Z" fill="#A87050"/>
+      <path d="M40 26 Q37 8 53 8 Q63 9 63.5 18 L60 17 L61 21 Q57 17 54 19 L52 16 Q49 20 47 20 Q45 24 46 31 Q41 31 40 26 Z" fill="#15110F"/>
+      <path d="M45 9 L47 3 L50 8 M53 8 L57 3 L58 10" fill="#15110F"/>
+      <ellipse cx="47.5" cy="25" rx="2.4" ry="3.4" fill="#996446"/>
+      <ellipse cx="57.6" cy="24.5" rx="1.3" ry="1.9" fill="#15110F"/>
+      <path d="M55.5 20.6 L59.8 20.2" stroke="#15110F" stroke-width="1" fill="none"/>
+      <path d="M57.5 30.5 Q60.5 32.5 61.5 30" fill="#FFFFFF" stroke="#6E3F2A" stroke-width=".7"/>
+    </symbol>
+    <!-- KAUNG back -->
+    <symbol id="kaung_back" viewBox="0 0 100 215">
+      <rect x="39" y="98" width="10.5" height="102" rx="4" fill="#26262A"/><rect x="50.5" y="98" width="10.5" height="102" rx="4" fill="#26262A"/>
+      <rect x="37" y="198" width="13" height="9" rx="4" fill="#F2F2EE"/><rect x="50" y="198" width="13" height="9" rx="4" fill="#F2F2EE"/>
+      <rect x="41.5" y="200" width="4" height="6" rx="1" fill="#CF3B32"/><rect x="54.5" y="200" width="4" height="6" rx="1" fill="#CF3B32"/>
+      <rect x="66" y="42" width="11" height="62" rx="5.5" fill="#F2C230"/><rect x="66" y="99" width="11" height="5" rx="2" fill="#D9A91E"/>
+      <circle cx="71.5" cy="107" r="5" fill="#A87050"/>
+      <rect x="9" y="22" width="4" height="17" fill="#333"/>
+      <rect x="4" y="12" width="14" height="9" rx="1.5" fill="#1A1A1A"/><circle cx="7" cy="15" r="1.3" fill="#555"/><circle cx="7" cy="18.5" r="1" fill="#555"/>
+      <path d="M31 48 L15 71 L11 44" stroke="#F2C230" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="11" cy="40" r="5" fill="#A87050"/>
+      <rect x="33" y="40" width="34" height="62" rx="9" fill="#F2C230"/>
+      <rect x="33" y="95" width="34" height="7" rx="3" fill="#D9A91E"/>
+      <path d="M37 41 Q50 35 63 41 L60 64 Q50 70 40 64 Z" fill="#D9A91E"/>
+      <path d="M41 46 Q50 42 59 46 L57 61 Q50 65 43 61 Z" fill="none" stroke="#C49520" stroke-width="1"/>
+      <path d="M36 44 L62 91" stroke="#2D2D30" stroke-width="2.4" fill="none"/>
+      <rect x="58" y="87" width="12" height="9" rx="3" fill="#2D2D30"/>
+      <rect x="45.5" y="34" width="9" height="8" fill="#A87050"/>
+      <ellipse cx="37.7" cy="25" rx="2.5" ry="3.5" fill="#996446"/><ellipse cx="62.3" cy="25" rx="2.5" ry="3.5" fill="#996446"/>
+      <ellipse cx="50" cy="23" rx="12" ry="13.5" fill="#A87050"/>
+      <path d="M37.5 25 Q36 7 51 8 Q64 9 62.5 25 Q60 34 50 34.5 Q40 34 37.5 25 Z" fill="#15110F"/>
+      <path d="M44 9 L46 4 L48 9 M52 8.5 L55 3.5 L56 9" fill="#15110F"/>
+    </symbol>
+
+    <!-- GHOST side -->
+    <symbol id="ghost_side" viewBox="0 0 100 215">
+      <g filter="url(#ghostwarp)">
+        <path d="M40 42 Q50 37 60 42 L63 205 L37 205 Z" fill="url(#ghostfade)"/>
+        <path d="M42 56 L60 80" stroke="#8C7A5B" stroke-width="3" opacity=".7" fill="none"/>
+        <rect x="49" y="44" width="9" height="86" rx="4.5" fill="url(#ghostfade)" transform="rotate(-6 53 44)"/>
+        <ellipse cx="58" cy="132" rx="3.4" ry="7" fill="#B8A98A" opacity=".65"/>
+        <rect x="48" y="28" width="6" height="15" fill="#B8A98A" transform="rotate(16 51 36)"/>
+        <g transform="rotate(20 55 20)">
+          <ellipse cx="55" cy="20" rx="10" ry="12.5" fill="#B8A98A"/>
+          <path d="M45 24 Q43 6 56 6 Q65 7 65 16 Q60 11 55 12 Q50 13 50 26 Z" fill="#3B3226"/>
+          <ellipse cx="61" cy="21" rx="4.5" ry="9" fill="#241E17" opacity=".9"/>
+        </g>
+      </g>
+      <path d="M44 4 q-1.5 -3 0 -5 q1.5 2 0 5 Z M38 28 q-1.5 -3 0 -5 q1.5 2 0 5 Z M62 32 q-1.5 -3 0 -5 q1.5 2 0 5 Z" fill="#9FB3B0" opacity=".7"/>
+      <path d="M33 0 L35 215 M64 0 L62 215" stroke="#FFFFFF" stroke-width=".35" opacity=".35" fill="none"/>
+    </symbol>
+    <!-- GHOST back -->
+    <symbol id="ghost_back" viewBox="0 0 100 215">
+      <g filter="url(#ghostwarp)">
+        <rect x="27" y="44" width="9" height="84" rx="4.5" fill="url(#ghostfade)"/>
+        <rect x="64" y="44" width="9" height="84" rx="4.5" fill="url(#ghostfade)"/>
+        <ellipse cx="31.5" cy="131" rx="3.4" ry="7" fill="#B8A98A" opacity=".65"/>
+        <ellipse cx="68.5" cy="131" rx="3.4" ry="7" fill="#B8A98A" opacity=".65"/>
+        <path d="M37 42 Q50 36 63 42 L67 205 L33 205 Z" fill="url(#ghostfade)"/>
+        <path d="M63 60 L37 84" stroke="#8C7A5B" stroke-width="3" opacity=".7" fill="none"/>
+        <rect x="47" y="29" width="6" height="14" fill="#B8A98A"/>
+        <g transform="rotate(-14 48 20)">
+          <ellipse cx="48" cy="20" rx="11" ry="13" fill="#3B3226"/>
+          <path d="M38 24 Q40 40 46 46 M58 24 Q57 38 52 46" stroke="#3B3226" stroke-width="3" fill="none"/>
+        </g>
+      </g>
+      <path d="M56 4 q-1.5 -3 0 -5 q1.5 2 0 5 Z M40 13 q-1.5 -3 0 -5 q1.5 2 0 5 Z M64 30 q-1.5 -3 0 -5 q1.5 2 0 5 Z M33 34 q-1.5 -3 0 -5 q1.5 2 0 5 Z" fill="#9FB3B0" opacity=".7"/>
+      <path d="M42 0 L44 215 M70 0 L67 215 M26 20 L24 180" stroke="#FFFFFF" stroke-width=".35" opacity=".35" fill="none"/>
+    </symbol>
+
+    <!-- ===== GHOST FORM (shared) ===== -->
+    <symbol id="ghost" viewBox="0 0 100 215">
+      <g filter="url(#ghostwarp)">
+        <rect x="27" y="44" width="9" height="84" rx="4.5" fill="url(#ghostfade)"/>
+        <rect x="64" y="44" width="9" height="84" rx="4.5" fill="url(#ghostfade)"/>
+        <ellipse cx="31.5" cy="131" rx="3.4" ry="7" fill="#B8A98A" opacity=".65"/>
+        <ellipse cx="68.5" cy="131" rx="3.4" ry="7" fill="#B8A98A" opacity=".65"/>
+        <path d="M37 42 Q50 36 63 42 L67 205 L33 205 Z" fill="url(#ghostfade)"/>
+        <path d="M37 60 L63 84" stroke="#8C7A5B" stroke-width="3" opacity=".7" fill="none"/>
+        <rect x="47" y="29" width="6" height="14" fill="#B8A98A"/>
+        <g transform="rotate(14 52 20)">
+          <ellipse cx="52" cy="20" rx="11" ry="13" fill="#B8A98A"/>
+          <path d="M41 20 Q40 6 52 6 Q64 6 63 20 Q60 12 52 12 Q44 12 41 20 Z" fill="#3B3226"/>
+          <ellipse cx="52" cy="22" rx="8.5" ry="9.5" fill="#241E17" opacity=".9"/>
+        </g>
+      </g>
+      <path d="M44 4 q-1.5 -3 0 -5 q1.5 2 0 5 Z M60 13 q-1.5 -3 0 -5 q1.5 2 0 5 Z M36 30 q-1.5 -3 0 -5 q1.5 2 0 5 Z M67 34 q-1.5 -3 0 -5 q1.5 2 0 5 Z" fill="#9FB3B0" opacity=".7"/>
+      <path d="M30 0 L33 215 M58 0 L56 215 M74 20 L76 180" stroke="#FFFFFF" stroke-width=".35" opacity=".35" fill="none"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ================= PAGE 1: STYLE GUIDE + LINEUP ================= -->
+<section class="page">
+  <h1><span class="mm">ကျတ်ရွာ</span> Kyat Ywar — Character Design Sheets <span class="status">v0.1 PROPOSAL</span></h1>
+  <p class="sub">Visual designs for the six confirmed travelers and the shared ghost form. These are modelling guides with flat shapes, not final concept art. Colours, shapes and proportions are proposals for owner review.</p>
+  <div class="rule"></div>
+
+  <svg viewBox="0 -8 640 240" width="186mm" style="display:block">
+    <g stroke="#cfc8b8" stroke-width=".6" stroke-dasharray="3 3">
+      <line x1="0" y1="3" x2="640" y2="3"/><line x1="0" y1="14.5" x2="640" y2="14.5"/><line x1="0" y1="26" x2="640" y2="26"/><line x1="0" y1="37.5" x2="640" y2="37.5"/>
+    </g>
+    <g font-size="6" fill="#8a8170"><text x="2" y="1.5">180 cm</text><text x="2" y="13">170</text><text x="2" y="24.5">160</text><text x="2" y="36">150</text></g>
+    <line x1="0" y1="210" x2="640" y2="210" stroke="#1d1d1d" stroke-width=".8"/>
+    <use href="#kaung" x="20" y="0" width="100" height="215"/>
+    <use href="#htet" x="122" y="0" width="100" height="215"/>
+    <use href="#zaw" x="224" y="0" width="100" height="215"/>
+    <use href="#sulae" x="326" y="0" width="100" height="215"/>
+    <use href="#may" x="428" y="0" width="100" height="215"/>
+    <use href="#khinmya" x="530" y="0" width="100" height="215"/>
+    <g font-size="7.5" text-anchor="middle" font-weight="700">
+      <text x="70" y="226">Kaung · 176</text><text x="172" y="226">Htet · 172</text><text x="274" y="226">Zaw · 168</text>
+      <text x="376" y="226">Su Lae · 160</text><text x="478" y="226">May Thu · 157</text><text x="580" y="226">Daw Khin Mya · 150</text>
+    </g>
+  </svg>
+
+  <div class="two" style="margin-top:3mm">
+    <div class="box">
+      <h3 style="margin-top:0">Style rules (all travelers)</h3>
+      <ul class="small">
+        <li><b>Stylized realism:</b> believable contemporary Myanmar people, slightly simplified. Heads about 1/7 of height (a little larger than real, for readability at third-person distance).</li>
+        <li><b>Faces:</b> simple, expressive eyes and brows; no exaggerated cartoon features.</li>
+        <li><b>One signature colour and one signature shape each</b>, so every traveler reads at a glance, even at night.</li>
+        <li><b>Clean, saturated colours</b> for the living. The faded sepia palette, blur and upward drips are <b>reserved for the ghost form</b>.</li>
+        <li>Innocent travelers must never look ghostly. Night outfits stay normal clothes.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">Technical targets (Godot, Compatibility renderer)</h3>
+      <ul class="small">
+        <li><b>One shared humanoid skeleton</b> for all six, so animations can be shared and retargeted.</li>
+        <li>About <b>8–12k triangles</b> per character, plus 1–3k for props.</li>
+        <li>One <b>1024 × 1024</b> hand-painted texture atlas per character; flat colours with soft painted gradients.</li>
+        <li>Props (camera, torch, tool bag, phone) as <b>separate meshes</b> on attachment bones, so they can swing and be swapped.</li>
+        <li>Movement speed is <b>identical</b> for everyone; only the animation style differs.</li>
+      </ul>
+    </div>
+  </div>
+
+  <table class="small">
+    <tr><th>Character</th><th>Signature colour</th><th>Signature shape (reads in silhouette)</th></tr>
+    <tr><td>Htet Aung</td><td>Olive green jacket</td><td>Camera on the chest; open jacket</td></tr>
+    <tr><td>May Thu Kyaw</td><td>Teal + cream cardigan</td><td>Low bun; cross-body pouch on the hip; longyi silhouette</td></tr>
+    <tr><td>Zaw Min Htike</td><td>Red-brown check shirt</td><td>Broad shoulders; towel on one shoulder; heavy torch</td></tr>
+    <tr><td>Su Lae Yee</td><td>Navy + hi-vis orange</td><td>Bob haircut; big tool bag on one hip; headlamp at the neck</td></tr>
+    <tr><td>Daw Khin Mya</td><td>Maroon + rose shawl</td><td>Shortest; hair bun on top; shawl over both shoulders</td></tr>
+    <tr><td>Kaung Khant</td><td>Bright yellow hoodie</td><td>Tallest and lanky; arm raised with phone on a gimbal</td></tr>
+  </table>
+</section>
+
+<!-- ================= PAGE 2: READABILITY TESTS ================= -->
+<section class="page">
+  <h2>Readability tests</h2>
+  <p class="sub">If two characters can be confused as solid black shapes, or under night lighting, the design needs to change before modelling.</p>
+  <div class="rule"></div>
+
+  <h3>1. Silhouette test (solid black)</h3>
+  <svg viewBox="0 0 640 220" width="186mm" style="display:block;background:#efece5;border-radius:3mm">
+    <g filter="url(#sil)">
+      <use href="#kaung" x="20" y="2" width="100" height="215"/><use href="#htet" x="122" y="2" width="100" height="215"/>
+      <use href="#zaw" x="224" y="2" width="100" height="215"/><use href="#sulae" x="326" y="2" width="100" height="215"/>
+      <use href="#may" x="428" y="2" width="100" height="215"/><use href="#khinmya" x="530" y="2" width="100" height="215"/>
+    </g>
+  </svg>
+  <p class="small" style="margin-top:1.5mm"><b>Result:</b> each shape is distinct. Kaung's raised arm and phone, Zaw's width and torch, Su Lae's bag and bob, Daw Khin Mya's height and bun, and May Thu's longyi with hip pouch are all readable. <b>Weakest pairs:</b> (1) Htet has the most generic shape, because his camera sits inside his outline. In 3D, give him a <b>camera strap across his back</b>, a <b>longer jacket hem</b> and the <b>camera held out</b> in idle poses. (2) May Thu and Daw Khin Mya are both longyi-and-bun shapes. They differ by height, bun position (back vs. top), the shawl's hanging edges and May Thu's cardigan sleeves. In 3D, exaggerate the <b>shawl's edges</b> and give May Thu a slightly <b>wider stance</b>.</p>
+
+  <h3>2. Night test (moonlight colour grade)</h3>
+  <svg viewBox="0 0 640 220" width="186mm" style="display:block;background:#0c1220;border-radius:3mm">
+    <g filter="url(#night)">
+      <use href="#kaung" x="20" y="2" width="100" height="215"/><use href="#htet" x="122" y="2" width="100" height="215"/>
+      <use href="#zaw" x="224" y="2" width="100" height="215"/><use href="#sulae" x="326" y="2" width="100" height="215"/>
+      <use href="#may" x="428" y="2" width="100" height="215"/><use href="#khinmya" x="530" y="2" width="100" height="215"/>
+    </g>
+  </svg>
+  <p class="small" style="margin-top:1.5mm"><b>Result:</b> Kaung (yellow) and May Thu (cream cardigan) stay the most visible, Su Lae's orange stripes still read, and Htet, Zaw and Daw Khin Mya get dark. <b>Fixes:</b> lighter elements that catch lantern light. Htet: the camera's silver top plate and an off-white T-shirt. Zaw: the pale towel and the torch's beam. Daw Khin Mya: the cream blouse, with the gold hem pattern picking up light.</p>
+
+  <div class="note"><b>Gameplay note:</b> Kaung's brightness is deliberate: easy for teammates to find, and also easy for the ghost. Every other traveler should be about equally visible, so nobody gets a hidden stealth advantage from their outfit.</div>
+</section>
+
+<!-- ================= PAGE 3: HTET ================= -->
+<section class="page">
+  <h2>Htet Aung <span class="mm">ထက်အောင်</span> <span class="status">PROPOSAL</span></h2>
+  <p class="sub">28 · Freelance photographer · Yangon · Investigation + Observation</p>
+  <div class="rule"></div>
+  <div class="sheet">
+    <div>
+      <div class="figure"><svg viewBox="0 0 100 215" width="60mm"><use href="#htet"/></svg></div>
+      <div class="thumbs">
+        <div class="thumb sil"><svg viewBox="0 0 100 215" width="22mm"><use href="#htet" filter="url(#sil)"/></svg><br>silhouette</div>
+        <div class="thumb night"><svg viewBox="0 0 100 215" width="22mm"><use href="#htet" filter="url(#night)"/></svg><br>night</div>
+      </div>
+    </div>
+    <div>
+      <p><b>Concept:</b> a working photographer who dresses for long days walking: practical, a bit worn, never flashy. The camera is part of his body.</p>
+      <div class="keys"><div class="key"><b>Camera</b>on the chest, always</div><div class="key"><b>Open jacket</b>olive, sleeves pushed</div><div class="key"><b>Messy hair</b>falls on the forehead</div></div>
+      <h3>Palette</h3>
+      <div class="swatches">
+        <div class="sw"><i style="background:#5E6B3A"></i><span><b>Olive jacket</b>#5E6B3A</span></div>
+        <div class="sw"><i style="background:#E9E4D6"></i><span><b>Off-white tee</b>#E9E4D6</span></div>
+        <div class="sw"><i style="background:#3A3A3F"></i><span><b>Charcoal trousers</b>#3A3A3F</span></div>
+        <div class="sw"><i style="background:#7A4E2D"></i><span><b>Leather strap</b>#7A4E2D</span></div>
+        <div class="sw"><i style="background:#2F4A35"></i><span><b>Notebook green</b>#2F4A35</span></div>
+        <div class="sw"><i style="background:#B27B55"></i><span><b>Skin</b>#B27B55</span></div>
+      </div>
+      <h3>Body, face and hair</h3>
+      <p class="small">172 cm, slim, slightly forward-leaning posture from carrying gear. Oval face, attentive eyes, a habit of narrowing them when he focuses. Short black hair, longer on top, falling forward.</p>
+      <h3>Outfit</h3>
+      <p class="small"><b>Day:</b> olive cotton field jacket (open, sleeves pushed to the forearm), off-white T-shirt, charcoal trousers, worn brown leather shoes. <b>Night:</b> the jacket is zipped half-way; otherwise the same.</p>
+      <h3>Props</h3>
+      <p class="small"><b>Grandfather's 35 mm film camera</b> on a repaired leather strap (worn leather covering, small scratches). <b>Dark-green notebook</b> in the jacket's chest pocket, corner visible. Selected prints in a plastic sleeve in the inside pocket. Model the camera with a <b>separate strap mesh</b> that crosses his back.</p>
+      <h3>Animation personality</h3>
+      <p class="small">Idle: checks the camera's film counter, glances around and frames a shot with his hands. Walk: steady, looking at details. Run: one hand holds the camera against his chest.</p>
+      <h3>Expressions to model</h3>
+      <p class="small">Focused · dry half-smile · uneasy (the familiarity feeling) · frightened · stubborn.</p>
+      <h3>Ghost-face tell (avoidable)</h3>
+      <p class="small">A ghost-Htet's camera never plays the film-advance animation unless the player triggers it manually.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE 4: MAY THU ================= -->
+<section class="page">
+  <h2>May Thu Kyaw <span class="mm">မေသူကျော်</span> <span class="status">PROPOSAL</span></h2>
+  <p class="sub">34 · Nurse · Mandalay → Yangon · Support + Recovery</p>
+  <div class="rule"></div>
+  <div class="sheet">
+    <div>
+      <div class="figure"><svg viewBox="0 0 100 215" width="60mm"><use href="#may"/></svg></div>
+      <div class="thumbs">
+        <div class="thumb sil"><svg viewBox="0 0 100 215" width="22mm"><use href="#may" filter="url(#sil)"/></svg><br>silhouette</div>
+        <div class="thumb night"><svg viewBox="0 0 100 215" width="22mm"><use href="#may" filter="url(#night)"/></svg><br>night</div>
+      </div>
+    </div>
+    <div>
+      <p><b>Concept:</b> off-duty nurse on leave: neat, practical and calm. Everything about her says "ready to help": nothing dangling and nothing in the way.</p>
+      <div class="keys"><div class="key"><b>Low bun</b>hair pulled tight</div><div class="key"><b>Hip pouch</b>first-aid, cross-body</div><div class="key"><b>Watch</b>always visible</div></div>
+      <h3>Palette</h3>
+      <div class="swatches">
+        <div class="sw"><i style="background:#3F7F7A"></i><span><b>Teal blouse</b>#3F7F7A</span></div>
+        <div class="sw"><i style="background:#EFE6D2"></i><span><b>Cream cardigan</b>#EFE6D2</span></div>
+        <div class="sw"><i style="background:#2E3550"></i><span><b>Navy longyi</b>#2E3550</span></div>
+        <div class="sw"><i style="background:#A8946A"></i><span><b>Canvas pouch</b>#A8946A</span></div>
+        <div class="sw"><i style="background:#9FD3C7"></i><span><b>Watch face</b>#9FD3C7</span></div>
+        <div class="sw"><i style="background:#C48C66"></i><span><b>Skin</b>#C48C66</span></div>
+      </div>
+      <h3>Body, face and hair</h3>
+      <p class="small">157 cm, compact, steady posture with her weight centred. Round face, calm eyes, a small mouth that rarely shows fear. Black hair in a low bun at the back.</p>
+      <h3>Outfit</h3>
+      <p class="small"><b>Day:</b> fitted teal blouse, navy patterned longyi (htamein) with subtle horizontal bands, flat leather sandals. <b>Night:</b> adds the cream cardigan. It's her brightest element at night and the main thing that makes her readable.</p>
+      <h3>Props</h3>
+      <p class="small"><b>Canvas first-aid pouch</b> (cross-body, left hip) with initials stitched by her mother. <b>Cheap digital watch</b> on the left wrist; at night in the village its face can glitch. The <b>cloth bundle</b> (comb and letter) is tucked in the pouch, so it appears only in story scenes.</p>
+      <h3>Animation personality</h3>
+      <p class="small">Idle: checks her watch, adjusts the pouch strap, scans teammates. Walk: brisk and purposeful. Run: keeps one hand on the pouch. Revive animation: practiced, calm hands.</p>
+      <h3>Expressions to model</h3>
+      <p class="small">Calm · gentle smile · focused (almost cold) · hidden fear · tired.</p>
+      <h3>Ghost-face tell (avoidable)</h3>
+      <p class="small">When a ghost-May Thu checks her watch, the watch face is blank.</p>
+      <p class="tiny">[Cultural review] Longyi pattern and blouse cut for a 34-year-old woman from Mandalay.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE 5: ZAW ================= -->
+<section class="page">
+  <h2>Zaw Min Htike <span class="mm">ဇော်မင်းထိုက်</span> <span class="status">PROPOSAL</span></h2>
+  <p class="sub">46 · Long-distance van driver · Pyay region · Navigation + Endurance</p>
+  <div class="rule"></div>
+  <div class="sheet">
+    <div>
+      <div class="figure"><svg viewBox="0 0 100 215" width="60mm"><use href="#zaw"/></svg></div>
+      <div class="thumbs">
+        <div class="thumb sil"><svg viewBox="0 0 100 215" width="22mm"><use href="#zaw" filter="url(#sil)"/></svg><br>silhouette</div>
+        <div class="thumb night"><svg viewBox="0 0 100 215" width="22mm"><use href="#zaw" filter="url(#night)"/></svg><br>night</div>
+      </div>
+    </div>
+    <div>
+      <p><b>Concept:</b> a working man of the road, sun-darkened and solid. He looks like he could push a van out of mud, and has.</p>
+      <div class="keys"><div class="key"><b>Broad build</b>slightly bowed shoulders</div><div class="key"><b>Towel</b>over the left shoulder</div><div class="key"><b>Thura's torch</b>heavy, rubber</div></div>
+      <h3>Palette</h3>
+      <div class="swatches">
+        <div class="sw"><i style="background:#8A4A35"></i><span><b>Check shirt</b>#8A4A35</span></div>
+        <div class="sw"><i style="background:#EDEAE2"></i><span><b>Vest</b>#EDEAE2</span></div>
+        <div class="sw"><i style="background:#8B7D5A"></i><span><b>Khaki longyi</b>#8B7D5A</span></div>
+        <div class="sw"><i style="background:#D9D2BF"></i><span><b>Towel</b>#D9D2BF</span></div>
+        <div class="sw"><i style="background:#2B2B2B"></i><span><b>Torch</b>#2B2B2B / #E3B341</span></div>
+        <div class="sw"><i style="background:#8E5A3C"></i><span><b>Skin (sun)</b>#8E5A3C</span></div>
+      </div>
+      <h3>Body, face and hair</h3>
+      <p class="small">168 cm, broad and thick-set, strong forearms, a slight belly. Square face, heavy brows that sit low when he is worried. Short untidy black hair with grey at the temples. Light stubble.</p>
+      <h3>Outfit</h3>
+      <p class="small"><b>Day:</b> faded red-brown checked shirt over a white vest, sleeves rolled; khaki longyi tied high for work, with a visible front knot; rubber slippers. <b>Night:</b> adds a worn work jacket (#4F4A3E) over the shirt. The towel stays.</p>
+      <h3>Props</h3>
+      <p class="small"><b>Thura's rubber torch</b> (separate mesh with a light cone). <b>Towel</b> on the shoulder (cloth simulation optional; a simple bone chain is enough). <b>Route notebook</b> in the shirt pocket. The <b>van</b> is an environment prop: an old white minivan with a cracked windscreen.</p>
+      <h3>Animation personality</h3>
+      <p class="small">Idle: taps twice on his thigh or the nearest surface, wipes his face with the towel. Walk: heavy, confident. Run: torch beam swinging. Same speed as everyone, but the animation reads as heavier.</p>
+      <h3>Expressions to model</h3>
+      <p class="small">Gruff · laughing (singing along) · stubborn · haunted (hearing Thura) · broken (when believed).</p>
+      <h3>Ghost-face tell (avoidable)</h3>
+      <p class="small">The real Zaw taps twice before "Second wind"; a ghost-Zaw's animation skips the taps unless triggered manually.</p>
+      <p class="tiny">[Cultural review] How a working man ties a longyi; keep him dignified, not a comic stereotype.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE 6: SU LAE ================= -->
+<section class="page">
+  <h2>Su Lae Yee <span class="mm">စုလဲ့ရည်</span> <span class="status">PROPOSAL</span></h2>
+  <p class="sub">26 · Telecom tower technician · Mawlamyine · Repair + Problem-solving</p>
+  <div class="rule"></div>
+  <div class="sheet">
+    <div>
+      <div class="figure"><svg viewBox="0 0 100 215" width="60mm"><use href="#sulae"/></svg></div>
+      <div class="thumbs">
+        <div class="thumb sil"><svg viewBox="0 0 100 215" width="22mm"><use href="#sulae" filter="url(#sil)"/></svg><br>silhouette</div>
+        <div class="thumb night"><svg viewBox="0 0 100 215" width="22mm"><use href="#sulae" filter="url(#night)"/></svg><br>night</div>
+      </div>
+    </div>
+    <div>
+      <p><b>Concept:</b> field technician straight from the job site: practical gear, safety colours, competence in every line. She looks like she owns the toolbox.</p>
+      <div class="keys"><div class="key"><b>Tool bag</b>heavy, right hip</div><div class="key"><b>Headlamp</b>at the neck</div><div class="key"><b>Short bob</b>with a straight fringe</div></div>
+      <h3>Palette</h3>
+      <div class="swatches">
+        <div class="sw"><i style="background:#243556"></i><span><b>Navy work jacket</b>#243556</span></div>
+        <div class="sw"><i style="background:#F07F1E"></i><span><b>Hi-vis orange</b>#F07F1E</span></div>
+        <div class="sw"><i style="background:#4A4A44"></i><span><b>Cargo trousers</b>#4A4A44</span></div>
+        <div class="sw"><i style="background:#5A4632"></i><span><b>Tool bag</b>#5A4632</span></div>
+        <div class="sw"><i style="background:#3A2E24"></i><span><b>Safety boots</b>#3A2E24</span></div>
+        <div class="sw"><i style="background:#B98060"></i><span><b>Skin</b>#B98060</span></div>
+      </div>
+      <h3>Body, face and hair</h3>
+      <p class="small">160 cm, athletic, upright and quick. Heart-shaped face, sharp eyes, a confident half-smile when teasing. Black chin-length bob with a straight fringe.</p>
+      <h3>Outfit</h3>
+      <p class="small"><b>Day:</b> navy company work jacket with two hi-vis orange bands across the chest and one on each sleeve (fictional company, no real logos), dark cargo trousers, safety boots. <b>Night:</b> the headlamp moves from her neck to her head, giving a light source and a strong night shape.</p>
+      <h3>Props</h3>
+      <p class="small"><b>Tool bag</b> (cross-body, right hip, a wrench handle sticking out). <b>Handheld signal meter</b> with a small green screen (left hand; animated needle or bars). <b>Headlamp</b> (switchable). <b>Rugged phone</b> in a thigh pocket.</p>
+      <h3>Animation personality</h3>
+      <p class="small">Idle: taps the signal meter, mutters to it, rolls her shoulder under the bag's weight. Walk: fast, direct. Repair animation: quick, precise hands.</p>
+      <h3>Expressions to model</h3>
+      <p class="small">Concentrating · teasing grin · frustrated · panic (losing Kaung) · determined.</p>
+      <h3>Ghost-face tell (avoidable)</h3>
+      <p class="small">A ghost-Su Lae's signal meter shows no idle noise on its screen.</p>
+      <p class="tiny">[Cultural review] Work clothes should look like real Myanmar field crews; avoid real telecom brand colours.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE 7: DAW KHIN MYA ================= -->
+<section class="page">
+  <h2>Daw Khin Mya <span class="mm">ဒေါ်ခင်မြ</span> <span class="status">PROPOSAL</span></h2>
+  <p class="sub">64 · Retired primary-school teacher · Magway region · Knowledge + Listening</p>
+  <div class="rule"></div>
+  <div class="sheet">
+    <div>
+      <div class="figure"><svg viewBox="0 0 100 215" width="60mm"><use href="#khinmya"/></svg></div>
+      <div class="thumbs">
+        <div class="thumb sil"><svg viewBox="0 0 100 215" width="22mm"><use href="#khinmya" filter="url(#sil)"/></svg><br>silhouette</div>
+        <div class="thumb night"><svg viewBox="0 0 100 215" width="22mm"><use href="#khinmya" filter="url(#night)"/></svg><br>night</div>
+      </div>
+    </div>
+    <div>
+      <p><b>Concept:</b> a respected teacher, neat and dignified, dressed properly for a journey. Small in size, large in presence.</p>
+      <div class="keys"><div class="key"><b>Hair bun</b>on top, with a comb</div><div class="key"><b>Shawl</b>over both shoulders</div><div class="key"><b>Glasses</b>on a cord</div></div>
+      <h3>Palette</h3>
+      <div class="swatches">
+        <div class="sw"><i style="background:#7B2F3A"></i><span><b>Maroon longyi</b>#7B2F3A</span></div>
+        <div class="sw"><i style="background:#F2EBDD"></i><span><b>Cream blouse</b>#F2EBDD</span></div>
+        <div class="sw"><i style="background:#A0525B"></i><span><b>Rose shawl</b>#A0525B</span></div>
+        <div class="sw"><i style="background:#C9A24B"></i><span><b>Gold accents</b>#C9A24B</span></div>
+        <div class="sw"><i style="background:#6F7F5E"></i><span><b>Shoulder bag</b>#6F7F5E</span></div>
+        <div class="sw"><i style="background:#E8D9A8"></i><span><b>Thanaka</b>#E8D9A8</span></div>
+      </div>
+      <h3>Body, face and hair</h3>
+      <p class="small">150 cm, slight but very upright, as a teacher stands. Soft round face, fine laugh lines, kind but sharp eyes. <b>Thanaka</b> on both cheeks. Grey hair in a neat bun on top, held with a simple gold-coloured comb.</p>
+      <h3>Outfit</h3>
+      <p class="small"><b>Day:</b> cream traditional blouse (eingyi), maroon longyi (htamein) with a gold wave pattern at the hem, velvet slippers. <b>Night:</b> the rose shawl is wrapped closer, while the cream blouse and gold hem catch lantern light.</p>
+      <h3>Props</h3>
+      <p class="small"><b>Reading glasses</b> on a cord. <b>Woven cloth shoulder bag</b> with stripes and fringe. Inside the bag: her <b>exercise-book diary</b> and <b>Mi Mi's faded ribbon</b> in an envelope (story scenes only).</p>
+      <h3>Animation personality</h3>
+      <p class="small">Idle: puts the glasses on to read, then takes them off to look at people; smooths the shawl. Walk: small, careful steps, but the <b>same speed</b> as everyone. Listening pose: head tilted, very still.</p>
+      <h3>Expressions to model</h3>
+      <p class="small">Warm smile · stern teacher look · doubtful (about her own memory) · grief · peace.</p>
+      <h3>Ghost-face tell (avoidable)</h3>
+      <p class="small">A ghost-Daw Khin Mya's reading glasses never come off when she speaks to someone.</p>
+      <p class="tiny">[Cultural review] Thanaka placement, eingyi cut, hair comb and htamein pattern for a woman her age; the hem pattern should not copy a specific sacred or regional design.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE 8: KAUNG ================= -->
+<section class="page">
+  <h2>Kaung Khant <span class="mm">ကောင်းခန့်</span> <span class="status">PROPOSAL</span></h2>
+  <p class="sub">19 · Student and urbex vlogger · Yangon · Agility + Stealth</p>
+  <div class="rule"></div>
+  <div class="sheet">
+    <div>
+      <div class="figure"><svg viewBox="0 0 100 215" width="60mm"><use href="#kaung"/></svg></div>
+      <div class="thumbs">
+        <div class="thumb sil"><svg viewBox="0 0 100 215" width="22mm"><use href="#kaung" filter="url(#sil)"/></svg><br>silhouette</div>
+        <div class="thumb night"><svg viewBox="0 0 100 215" width="22mm"><use href="#kaung" filter="url(#night)"/></svg><br>night</div>
+      </div>
+    </div>
+    <div>
+      <p><b>Concept:</b> a 19-year-old content creator who dresses to be seen: always filming, always moving, too bright for a haunted village.</p>
+      <div class="keys"><div class="key"><b>Yellow hoodie</b>oversized</div><div class="key"><b>Phone raised</b>on a gimbal</div><div class="key"><b>Lanky</b>messy spiky fringe</div></div>
+      <h3>Palette</h3>
+      <div class="swatches">
+        <div class="sw"><i style="background:#F2C230"></i><span><b>Yellow hoodie</b>#F2C230</span></div>
+        <div class="sw"><i style="background:#26262A"></i><span><b>Black joggers</b>#26262A</span></div>
+        <div class="sw"><i style="background:#F2F2EE"></i><span><b>White shoes</b>#F2F2EE</span></div>
+        <div class="sw"><i style="background:#CF3B32"></i><span><b>Red accents</b>#CF3B32</span></div>
+        <div class="sw"><i style="background:#2D2D30"></i><span><b>Crossbody bag</b>#2D2D30</span></div>
+        <div class="sw"><i style="background:#A87050"></i><span><b>Skin</b>#A87050</span></div>
+      </div>
+      <h3>Body, face and hair</h3>
+      <p class="small">176 cm, the tallest, long-limbed, never fully still. Youthful face, big expressive eyes, an easy grin. Black hair with a messy, slightly spiky fringe.</p>
+      <h3>Outfit</h3>
+      <p class="small"><b>Day:</b> oversized bright yellow hoodie (hood down, white drawstrings, front pocket), black joggers, white running shoes with red heels. <b>Night:</b> hood up when scared, which changes his silhouette and is a nice readable "fear" state.</p>
+      <h3>Props</h3>
+      <p class="small"><b>Phone on a handheld gimbal</b> (right hand, often raised). <b>Action camera</b> clipped to the bag strap at the chest, with a blinking red recording light. <b>Small crossbody bag</b> with a power bank.</p>
+      <h3>Animation personality</h3>
+      <p class="small">Idle: films himself, talks to the camera, bounces on his toes, checks his subscriber count. Walk: loose and springy. Run: long strides, phone held out. Vault and climb animations: fluent and showy.</p>
+      <h3>Expressions to model</h3>
+      <p class="small">Big grin · "this is content" excitement · fake bravery · real terror · quiet respect (end of arc).</p>
+      <h3>Ghost-face tell (avoidable)</h3>
+      <p class="small">The real Kaung's action-camera light blinks; on a ghost-Kaung it stays steady unless the player toggles it.</p>
+      <p class="tiny">[Cultural review] Current Yangon youth fashion; avoid real brand logos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE 9: GHOST FORM ================= -->
+<section class="page">
+  <h2>The ghost form (<span class="mm">ကျတ်</span>) — shared by every ghost player <span class="status">PROPOSAL</span></h2>
+  <p class="sub">What a transformed ghost looks like at night, whichever traveler's face it wears during the day.</p>
+  <div class="rule"></div>
+  <div class="sheet">
+    <div>
+      <div class="figure dark"><svg viewBox="0 0 100 215" width="60mm"><use href="#ghost"/></svg></div>
+      <div class="thumbs">
+        <div class="thumb sil"><svg viewBox="0 0 100 215" width="22mm"><use href="#ghost" filter="url(#sil)"/></svg><br>silhouette</div>
+        <div class="thumb night"><svg viewBox="0 0 100 215" width="22mm"><use href="#ghost"/></svg><br>night</div>
+      </div>
+    </div>
+    <div>
+      <p><b>Concept: "a water-damaged photograph that walks."</b> The village's dead are remembered the way old photos fade. The ghost form looks like a person from the festival night fifty years ago, seen through damaged film: faded sepia, smeared edges, a face that has gone dark like an underexposed print. This ties the horror directly to the story's theme of photographs and memory.</p>
+      <div class="keys"><div class="key"><b>Too tall</b>about 185 cm, thin</div><div class="key"><b>Head tilted</b>face is a dark blot</div><div class="key"><b>Upward drips</b>river water rising</div></div>
+      <h3>Palette (reserved: no traveler uses these)</h3>
+      <div class="swatches">
+        <div class="sw"><i style="background:#D8CDB4"></i><span><b>Faded cream</b>#D8CDB4</span></div>
+        <div class="sw"><i style="background:#B8A98A"></i><span><b>Sepia skin</b>#B8A98A</span></div>
+        <div class="sw"><i style="background:#8C7A5B"></i><span><b>Sepia shadow</b>#8C7A5B</span></div>
+        <div class="sw"><i style="background:#241E17"></i><span><b>Face blot</b>#241E17</span></div>
+        <div class="sw"><i style="background:#9FB3B0"></i><span><b>River water</b>#9FB3B0</span></div>
+        <div class="sw"><i style="background:#FFFFFF"></i><span><b>Film scratches</b>white, 35%</span></div>
+      </div>
+      <h3>Design features</h3>
+      <ul class="small">
+        <li><b>Festival clothes from fifty years ago</b>, faded: a pale blouse, a sash and a longyi that dissolve towards the ground.</li>
+        <li><b>Edges shimmer and smear</b> (a vertex-wobble or screen-space distortion shader), like an image slipping on wet paper.</li>
+        <li><b>The face is never seen</b>: a dark blot, like an underexposed print. This matches the rule that nobody can tell which traveler's face the ghost wears.</li>
+        <li><b>Water drips rise upward</b> off the shoulders and hair, a quiet reference to the flood.</li>
+        <li>Faint <b>vertical film scratches</b> flicker over the figure.</li>
+        <li><b>Arms slightly too long</b>; hands elongated. Unsettling, never gory.</li>
+      </ul>
+      <h3>Transformation (a few seconds, with a cue)</h3>
+      <p class="small">The traveler's colours drain to sepia, the outline smears, the face darkens, and the figure stretches taller. Sound: a camera shutter slowed down, then running water. The traveler's body is then gone from the map, which is what creates the alibi gameplay.</p>
+      <h3>Animation</h3>
+      <p class="small">Glides with tiny stutters, like dropped frames. The head tilts towards sounds. The catch is a slow reach, then a hold. No sudden gore or jump-scare mutilation, in keeping with age-appropriate horror.</p>
+      <p class="tiny">[Cultural review] Keep it clearly fictional. The form must not resemble a specific named spirit from Myanmar belief, and must not use monks, robes or religious objects.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TURNAROUNDS ================= -->
+<section class="page">
+  <h2>Turnaround — Htet Aung <span class="mm">ထက်အောင်</span> <span class="status">PROPOSAL</span></h2>
+  <p class="sub">Front · left side · back, same scale. Dashed lines are alignment guides for Blender reference images.</p>
+  <div class="rule"></div>
+  <svg viewBox="0 -6 330 232" width="186mm" style="display:block;background:#f4f1ea;border-radius:3mm">
+    <g stroke="#cfc8b8" stroke-width=".5" stroke-dasharray="2 2"><line x1="0" y1="10" x2="330" y2="10"/><line x1="0" y1="40" x2="330" y2="40"/><line x1="0" y1="47" x2="330" y2="47"/><line x1="0" y1="102" x2="330" y2="102"/><line x1="0" y1="152" x2="330" y2="152"/></g>
+    <g font-size="4.5" fill="#8a8170" text-anchor="end"><text x="328" y="9">top</text><text x="328" y="39">chin</text><text x="328" y="46">shoulder</text><text x="328" y="101">hip</text><text x="328" y="151">knee</text></g>
+    <line x1="0" y1="209" x2="330" y2="209" stroke="#1d1d1d" stroke-width=".6"/>
+    <use href="#htet" x="5" y="0" width="100" height="215"/><use href="#htet_side" x="115" y="0" width="100" height="215"/><use href="#htet_back" x="225" y="0" width="100" height="215"/>
+    <g font-size="6" font-weight="700" text-anchor="middle"><text x="55" y="221">FRONT</text><text x="165" y="221">LEFT SIDE</text><text x="275" y="221">BACK</text></g>
+  </svg>
+  <div class="two" style="grid-template-columns:1fr 1fr 1fr;margin-top:3mm">
+    <div class="box small"><b>Side</b><br>The camera sticks out in front of the chest, so it's his clearest shape from the side. The open jacket shows a strip of off-white T-shirt at the front edge. His fringe falls forward over his brow.</div>
+    <div class="box small"><b>Back</b><br>A plain olive jacket with a seam, reaching slightly lower (to the upper thigh) as the readability fix. The leather camera strap shows around his neck. Short hair at the nape.</div>
+    <div class="box small"><b>Modelling</b><br>Model the camera and strap as separate meshes on a chest bone; the strap needs a few bones to swing. The jacket hem can flare a little when he runs.</div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>Turnaround — May Thu Kyaw <span class="mm">မေသူကျော်</span> <span class="status">PROPOSAL</span></h2>
+  <p class="sub">Front · left side · back, same scale.</p>
+  <div class="rule"></div>
+  <svg viewBox="0 -6 330 232" width="186mm" style="display:block;background:#f4f1ea;border-radius:3mm">
+    <g stroke="#cfc8b8" stroke-width=".5" stroke-dasharray="2 2"><line x1="0" y1="30" x2="330" y2="30"/><line x1="0" y1="56" x2="330" y2="56"/><line x1="0" y1="59" x2="330" y2="59"/><line x1="0" y1="104" x2="330" y2="104"/><line x1="0" y1="155" x2="330" y2="155"/></g>
+    <g font-size="4.5" fill="#8a8170" text-anchor="end"><text x="328" y="29">top</text><text x="328" y="54.5">chin</text><text x="328" y="63">shoulder</text><text x="328" y="103">hip</text><text x="328" y="154">knee</text></g>
+    <line x1="0" y1="209" x2="330" y2="209" stroke="#1d1d1d" stroke-width=".6"/>
+    <use href="#may" x="5" y="0" width="100" height="215"/><use href="#may_side" x="115" y="0" width="100" height="215"/><use href="#may_back" x="225" y="0" width="100" height="215"/>
+    <g font-size="6" font-weight="700" text-anchor="middle"><text x="55" y="221">FRONT</text><text x="165" y="221">LEFT SIDE</text><text x="275" y="221">BACK</text></g>
+  </svg>
+  <div class="two" style="grid-template-columns:1fr 1fr 1fr;margin-top:3mm">
+    <div class="box small"><b>Side</b><br>The low bun stands out behind her head, which is her clearest profile feature. The pouch strap crosses her left shoulder, and the pouch on her right hip just peeks out in front. The longyi is a narrow column.</div>
+    <div class="box small"><b>Back</b><br>A plain cream cardigan back, with the bun centred low at the nape and a teal hair tie. The strap runs from her left shoulder to the pouch on her right hip. The watch is on her right wrist.</div>
+    <div class="box small"><b>Modelling</b><br>Model the longyi as a skirt mesh with a few extra leg-follow bones, so walking doesn't stretch it; a slight walking sway is enough. The cardigan is only on the night variant (a mesh swap).</div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>Turnaround — Zaw Min Htike <span class="mm">ဇော်မင်းထိုက်</span> <span class="status">PROPOSAL</span></h2>
+  <p class="sub">Front · left side · back, same scale.</p>
+  <div class="rule"></div>
+  <svg viewBox="0 -6 330 232" width="186mm" style="display:block;background:#f4f1ea;border-radius:3mm">
+    <g stroke="#cfc8b8" stroke-width=".5" stroke-dasharray="2 2"><line x1="0" y1="15" x2="330" y2="15"/><line x1="0" y1="45" x2="330" y2="45"/><line x1="0" y1="49" x2="330" y2="49"/><line x1="0" y1="102" x2="330" y2="102"/><line x1="0" y1="150" x2="330" y2="150"/></g>
+    <g font-size="4.5" fill="#8a8170" text-anchor="end"><text x="328" y="14">top</text><text x="328" y="43.5">chin</text><text x="328" y="53">shoulder</text><text x="328" y="101">hip</text><text x="328" y="149">knee</text></g>
+    <line x1="0" y1="209" x2="330" y2="209" stroke="#1d1d1d" stroke-width=".6"/>
+    <use href="#zaw" x="5" y="0" width="100" height="215"/><use href="#zaw_side" x="115" y="0" width="100" height="215"/><use href="#zaw_back" x="225" y="0" width="100" height="215"/>
+    <g font-size="6" font-weight="700" text-anchor="middle"><text x="55" y="221">FRONT</text><text x="165" y="221">LEFT SIDE</text><text x="275" y="221">BACK</text></g>
+  </svg>
+  <div class="two" style="grid-template-columns:1fr 1fr 1fr;margin-top:3mm">
+    <div class="box small"><b>Side</b><br>A deep chest and a slight belly; the longyi knot sticks out at the front of the waist. Thura's torch is in his left hand. The towel on his right shoulder shows only as a fold at the shoulder top and an edge down his back.</div>
+    <div class="box small"><b>Back</b><br>A check shirt with a yoke seam. The towel hangs down his back from his right shoulder; it's his strongest back shape. Grey hair at the nape.</div>
+    <div class="box small"><b>Modelling</b><br>Make the body wider and deeper than the others, but keep the same skeleton (scale the bones). A 3–4 bone chain on the towel; the torch has a spotlight that turns on.</div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>Turnaround — Su Lae Yee <span class="mm">စုလဲ့ရည်</span> <span class="status">PROPOSAL</span></h2>
+  <p class="sub">Front · left side · back, same scale.</p>
+  <div class="rule"></div>
+  <svg viewBox="0 -6 330 232" width="186mm" style="display:block;background:#f4f1ea;border-radius:3mm">
+    <g stroke="#cfc8b8" stroke-width=".5" stroke-dasharray="2 2"><line x1="0" y1="28" x2="330" y2="28"/><line x1="0" y1="52" x2="330" y2="52"/><line x1="0" y1="55" x2="330" y2="55"/><line x1="0" y1="102" x2="330" y2="102"/><line x1="0" y1="152" x2="330" y2="152"/></g>
+    <g font-size="4.5" fill="#8a8170" text-anchor="end"><text x="328" y="27">top</text><text x="328" y="50.5">chin</text><text x="328" y="59">shoulder</text><text x="328" y="101">hip</text><text x="328" y="151">knee</text></g>
+    <line x1="0" y1="209" x2="330" y2="209" stroke="#1d1d1d" stroke-width=".6"/>
+    <use href="#sulae" x="5" y="0" width="100" height="215"/><use href="#sulae_side" x="115" y="0" width="100" height="215"/><use href="#sulae_back" x="225" y="0" width="100" height="215"/>
+    <g font-size="6" font-weight="700" text-anchor="middle"><text x="55" y="221">FRONT</text><text x="165" y="221">LEFT SIDE</text><text x="275" y="221">BACK</text></g>
+  </svg>
+  <div class="two" style="grid-template-columns:1fr 1fr 1fr;margin-top:3mm">
+    <div class="box small"><b>Side</b><br>The tool bag on her left hip is fully visible from this side. The cargo pocket is on the side of her leg. The bob is cut at the jaw, with the fringe sitting forward. The headlamp sits at the front of her neck.</div>
+    <div class="box small"><b>Back</b><br>The work jacket has <b>two vertical hi-vis strips</b> joining the horizontal bands: an "H" pattern that reads from far away. The strap runs from her right shoulder to the bag on her left hip. The meter is in her right hand.</div>
+    <div class="box small"><b>Modelling</b><br>The bag is a separate mesh with one swing bone. The headlamp has two sockets (neck by day, head at night). The hi-vis material is slightly emissive, so it catches lantern light.</div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>Turnaround — Daw Khin Mya <span class="mm">ဒေါ်ခင်မြ</span> <span class="status">PROPOSAL</span></h2>
+  <p class="sub">Front · left side · back, same scale.</p>
+  <div class="rule"></div>
+  <svg viewBox="0 -6 330 232" width="186mm" style="display:block;background:#f4f1ea;border-radius:3mm">
+    <g stroke="#cfc8b8" stroke-width=".5" stroke-dasharray="2 2"><line x1="0" y1="32" x2="330" y2="32"/><line x1="0" y1="63" x2="330" y2="63"/><line x1="0" y1="66" x2="330" y2="66"/><line x1="0" y1="102" x2="330" y2="102"/><line x1="0" y1="155" x2="330" y2="155"/></g>
+    <g font-size="4.5" fill="#8a8170" text-anchor="end"><text x="328" y="31">top (bun)</text><text x="328" y="61.5">chin</text><text x="328" y="70">shoulder</text><text x="328" y="101">hip</text><text x="328" y="154">knee</text></g>
+    <line x1="0" y1="209" x2="330" y2="209" stroke="#1d1d1d" stroke-width=".6"/>
+    <use href="#khinmya" x="5" y="0" width="100" height="215"/><use href="#khinmya_side" x="115" y="0" width="100" height="215"/><use href="#khinmya_back" x="225" y="0" width="100" height="215"/>
+    <g font-size="6" font-weight="700" text-anchor="middle"><text x="55" y="221">FRONT</text><text x="165" y="221">LEFT SIDE</text><text x="275" y="221">BACK</text></g>
+  </svg>
+  <div class="two" style="grid-template-columns:1fr 1fr 1fr;margin-top:3mm">
+    <div class="box small"><b>Side</b><br>The bun sits on the top-back of her head, with the gold comb on its front. The shawl hangs in front of and behind her shoulder. The glasses hang on their cord at the front of her chest. Thanaka shows on her cheek. Very upright posture.</div>
+    <div class="box small"><b>Back</b><br>The rose shawl covers her back from shoulders to hips, with a small fringe; this is her main back shape and separates her from May Thu. The bun is centred on top. The bag strap runs from her left shoulder to the bag on her right hip.</div>
+    <div class="box small"><b>Modelling</b><br>The shawl is a draped mesh with a few bones on its hanging edges. The htamein uses the same skirt rig as May Thu's longyi. Make the hem's gold pattern a texture, not geometry.</div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>Turnaround — Kaung Khant <span class="mm">ကောင်းခန့်</span> <span class="status">PROPOSAL</span></h2>
+  <p class="sub">Front · left side · back, same scale.</p>
+  <div class="rule"></div>
+  <svg viewBox="0 -6 330 232" width="186mm" style="display:block;background:#f4f1ea;border-radius:3mm">
+    <g stroke="#cfc8b8" stroke-width=".5" stroke-dasharray="2 2"><line x1="0" y1="4" x2="330" y2="4"/><line x1="0" y1="36" x2="330" y2="36"/><line x1="0" y1="42" x2="330" y2="42"/><line x1="0" y1="100" x2="330" y2="100"/><line x1="0" y1="150" x2="330" y2="150"/></g>
+    <g font-size="4.5" fill="#8a8170" text-anchor="end"><text x="328" y="3">top</text><text x="328" y="34.5">chin</text><text x="328" y="46">shoulder</text><text x="328" y="99">hip</text><text x="328" y="149">knee</text></g>
+    <line x1="0" y1="209" x2="330" y2="209" stroke="#1d1d1d" stroke-width=".6"/>
+    <use href="#kaung" x="5" y="0" width="100" height="215"/><use href="#kaung_side" x="115" y="0" width="100" height="215"/><use href="#kaung_back" x="225" y="0" width="100" height="215"/>
+    <g font-size="6" font-weight="700" text-anchor="middle"><text x="55" y="221">FRONT</text><text x="165" y="221">LEFT SIDE</text><text x="275" y="221">BACK</text></g>
+  </svg>
+  <div class="two" style="grid-template-columns:1fr 1fr 1fr;margin-top:3mm">
+    <div class="box small"><b>Side</b><br>His left arm is raised forward with the phone on its gimbal, filming. The bunched hood sits behind his neck. The action camera on his chest strap points forward with its red light. His spiky fringe sits forward.</div>
+    <div class="box small"><b>Back</b><br>The big hood lying on his upper back is his strongest back shape. His raised left arm and phone are on the left; the small bag is on his right hip. The red heel tabs on his shoes show.</div>
+    <div class="box small"><b>Modelling</b><br>The hood has two states: down (default) and up (the fear state), as a mesh swap or a blend shape. The phone and gimbal attach to the left hand. The camera's light is a small emissive blink.</div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>Turnaround — the ghost form (<span class="mm">ကျတ်</span>) <span class="status">PROPOSAL</span></h2>
+  <p class="sub">Front · left side · back, same scale. The face is never shown from any angle.</p>
+  <div class="rule"></div>
+  <svg viewBox="0 -6 330 232" width="186mm" style="display:block;background:#12141c;border-radius:3mm">
+    <g stroke="#3a3f4f" stroke-width=".5" stroke-dasharray="2 2"><line x1="0" y1="6" x2="330" y2="6"/><line x1="0" y1="33" x2="330" y2="33"/><line x1="0" y1="42" x2="330" y2="42"/><line x1="0" y1="105" x2="330" y2="105"/></g>
+    <g font-size="4.5" fill="#7d8496" text-anchor="end"><text x="328" y="5">top (~185 cm)</text><text x="328" y="32">chin</text><text x="328" y="46">shoulder</text><text x="328" y="104">hip</text></g>
+    <line x1="0" y1="209" x2="330" y2="209" stroke="#3a3f4f" stroke-width=".6"/>
+    <use href="#ghost" x="5" y="0" width="100" height="215"/><use href="#ghost_side" x="115" y="0" width="100" height="215"/><use href="#ghost_back" x="225" y="0" width="100" height="215"/>
+    <g font-size="6" font-weight="700" text-anchor="middle" fill="#e6e1d6"><text x="55" y="221">FRONT</text><text x="165" y="221">LEFT SIDE</text><text x="275" y="221">BACK</text></g>
+  </svg>
+  <div class="two" style="grid-template-columns:1fr 1fr 1fr;margin-top:3mm">
+    <div class="box small"><b>Side</b><br>Very thin. The head tilts forward and down, and the dark blot covers the whole face even in profile. The long arm hangs slightly forward of the body.</div>
+    <div class="box small"><b>Back</b><br>Dark hair falls in thin wet strands down the neck. The sash crosses the other way. Water still drips upward from the shoulders.</div>
+    <div class="box small"><b>Modelling</b><br>One shared mesh for every ghost. The smear and fade are a shader (vertex wobble, alpha fade towards the feet, film-scratch overlay), not geometry. It reuses the travelers' skeleton with longer arm bones.</div>
+  </div>
+</section>
+
+<!-- ================= PAGE 10: NEXT STEPS ================= -->
+<section class="page">
+  <h2>Decisions and next steps</h2>
+  <div class="rule"></div>
+  <div class="box">
+    <h3 style="margin-top:0">For the owner to approve or change</h3>
+    <ol class="small">
+      <li>Each character's <b>signature colour and shape</b> (page 1 table).</li>
+      <li>The <b>heights</b>: Kaung 176, Htet 172, Zaw 168, Su Lae 160, May Thu 157, Daw Khin Mya 150 cm.</li>
+      <li>The <b>ghost form concept</b>: "a water-damaged photograph that walks".</li>
+      <li>Thanaka on Daw Khin Mya. Should anyone else wear it, for example May Thu?</li>
+      <li>Kaung's yellow hoodie as a deliberate visibility trade-off.</li>
+      <li>The night-readability fixes on page 2.</li>
+    </ol>
+  </div>
+  <div class="box">
+    <h3 style="margin-top:0">Suggested order of work (free tools)</h3>
+    <ol class="small">
+      <li><b>Cultural review</b> of the clothing and details with Burmese readers.</li>
+      <li><b>Paint over these sheets</b> in Krita for colour and face studies.</li>
+      <li><b>Block out one base body</b> in Blender with the shared skeleton. Test proportions in Godot at the real third-person camera distance.</li>
+      <li><b>Model Htet first</b> (the prototype character), then test silhouette and night readability <i>in-engine</i>, not only on paper.</li>
+      <li>Add the other five by reusing the base body, then the ghost form and its shader.</li>
+      <li>Record every external asset (fonts, textures, animations) in <code>ASSET_REGISTER.md</code>.</li>
+    </ol>
+  </div>
+  <p class="tiny">These sheets are original designs for Kyat Ywar. They don't copy any existing game's characters, and use no real brand logos.</p>
+</section>
+
+</body>
+</html>

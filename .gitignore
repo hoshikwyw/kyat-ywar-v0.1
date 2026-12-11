@@ -1,0 +1,74 @@
+# ကျတ်ရွာ (Kyat Ywar) .gitignore
+
+# ---------------------------------------------------------------
+# Not for publishing
+# ---------------------------------------------------------------
+# Test voices made with Microsoft online text-to-speech.
+# Testing only, possibly not cleared for publishing; regenerate with tools/voice_tts_test/.
+# To keep them in a PRIVATE repo, delete or comment out this line.
+audio/voice/_test_tts/
+
+# Private notes, secrets, keys (never commit)
+.env
+.env.*
+*.key
+*.pem
+secrets/
+private/
+
+# ---------------------------------------------------------------
+# Regenerable files (rebuilt by the scripts in tools/)
+# ---------------------------------------------------------------
+# WAV masters for sound effects and music (rebuild with tools/sfx_gen and tools/music_gen).
+# The OGG files the game uses are still committed.
+audio/sfx/_masters/
+audio/music/_masters/
+
+# ---------------------------------------------------------------
+# Godot 4
+# ---------------------------------------------------------------
+.godot/
+*.translation
+export/
+builds/
+export_presets.cfg.bak
+# Keep *.import files and export_presets.cfg (without passwords) committed.
+
+# ---------------------------------------------------------------
+# Tools
+# ---------------------------------------------------------------
+node_modules/
+npm-debug.log*
+
+# Blender backups and autosaves
+*.blend1
+*.blend2
+*.blend@
+
+# Krita backups and autosaves
+*.kra~
+*~.kra
+*.kra.autosave
+
+# Edge headless profile used for PDF and screenshot exports
+edge-profile/
+
+# ---------------------------------------------------------------
+# Editors and operating systems
+# ---------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+._*
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+tmp/
+temp/
