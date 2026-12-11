@@ -266,7 +266,7 @@ function drawFace(g, ctx) {
     const face = F.shape === "square" ? PD("M40 22 Q40 12 51.5 12 Q63 12 63 22 L63 31 Q62.5 40 52 40.2 Q41 40 40 31 Z") : EL(51.5, 26, 11.5, 14);
     group(g, [P(face, skin, { vy: 0.6 }), P(PD("M61.5 23.5 L65 30 Q65.4 31.2 64 31.2 L61.5 31.4 Z"), skin)]);
     if (F.blank) { blot(g, PD("M53 14 Q65 15 65 27 Q65 39 55 40 Q51 33 52 25 Q51.5 18 53 14 Z")); return; }
-    if (F.stubble) fillFlat(g, PD("M50 33 Q52 40.5 58 40 Q63 39 63.5 32 Q60 35.5 56 35.5 Q52 35 50 33 Z"), "#2a1d16", 0.3);
+    if (F.stubble) fillFlat(g, PD("M50 33 Q52 40.5 58 40 Q63 39 63.5 32 Q60 35.5 56 35.5 Q52 35 50 33 Z"), "#2a1d16", typeof F.stubble === "number" ? F.stubble : 0.3);
     if (F.thanaka) fillFlat(g, EL(56.5, 31.8, 3, 2.4), "#E8D9A8", 0.85);
     const ek = F.eyeK || 1;
     if (R.blink) ln(g, "M57.4 28.6 L59.8 28.6", dark, 0.9); else fillFlat(g, EL(58.7, 28.4, 1.15 * ek, 1.65 * ek), dark);
@@ -279,7 +279,7 @@ function drawFace(g, ctx) {
   const ey = F.eyeY || 29;
   group(g, [P(EL(38.4, ey - 0.5, 2.5, 3.6), sd), P(EL(61.6, ey - 0.5, 2.5, 3.6), sd), P(faces[F.shape || "oval"], skin, { vy: 0.6 })]);
   if (F.blank) { blot(g, EL(50, 28.2, 8.6, 10.2)); return; }
-  if (F.stubble) fillFlat(g, PD("M38.6 30 Q40 40 50 40.4 Q60 40 61.4 30 Q58 36.4 50 36.8 Q42 36.4 38.6 30 Z"), "#2a1d16", 0.3);
+  if (F.stubble) fillFlat(g, PD("M38.6 30 Q40 40 50 40.4 Q60 40 61.4 30 Q58 36.4 50 36.8 Q42 36.4 38.6 30 Z"), "#2a1d16", typeof F.stubble === "number" ? F.stubble : 0.3);
   if (F.thanaka) { fillFlat(g, EL(43.4, 32.2, 3.3, 2.6), "#E8D9A8", 0.88); fillFlat(g, EL(56.6, 32.2, 3.3, 2.6), "#E8D9A8", 0.88); }
   if (F.lines) ln(g, "M41.6 33.2 L40.6 34.2 M58.4 33.2 L59.4 34.2", tone(skin, -0.25), 0.5);
   const ek = F.eyeK || 1;
@@ -287,7 +287,10 @@ function drawFace(g, ctx) {
     const shp = faces[F.shape || "oval"]; g.save(); g.clip(shp.p);
     let gr = g.createRadialGradient(46, 21, 2, 50, 27, 17); gr.addColorStop(0, "rgba(255,236,210,0.22)"); gr.addColorStop(0.6, "rgba(255,236,210,0)"); gr.addColorStop(1, "rgba(60,30,20,0.28)"); g.fillStyle = gr; g.fillRect(30, 8, 40, 40);
     fillFlat(g, EL(43.2, 32.4, 3.4, 2.2), "#c8604a", 0.12); fillFlat(g, EL(56.8, 32.4, 3.4, 2.2), "#c8604a", 0.12); g.restore();
-    for (const x of [45.6, 54.4]) { fillFlat(g, EL(x, ey, 2.3 * ek, 1.35 * ek), "#efe8dc"); fillFlat(g, EL(x + 0.1, ey + 0.05, 1.25 * ek, 1.3 * ek), "#2a1a12"); fillFlat(g, EL(x + 0.1, ey + 0.1, 0.6 * ek, 0.65 * ek), "#0e0806"); fillFlat(g, EL(x + 0.55, ey - 0.45, 0.38 * ek, 0.38 * ek), "#ffffff", 0.9);
+    for (const x of [45.6, 54.4]) { if (F.wide) { fillFlat(g, EL(x, ey - 0.2, 2.5 * ek, 1.95 * ek), "#f2ece2"); fillFlat(g, EL(x + 0.1, ey, 1.0 * ek, 1.05 * ek), "#2a1a12"); fillFlat(g, EL(x + 0.1, ey + 0.05, 0.42 * ek, 0.46 * ek), "#0e0806"); fillFlat(g, EL(x + 0.45, ey - 0.4, 0.32 * ek, 0.32 * ek), "#ffffff", 0.9);
+        ln(g, D`M${x - 2.6 * ek} ${ey - 0.1} Q${x} ${ey - 3.0 * ek} ${x + 2.6 * ek} ${ey - 0.3}`, dark, 0.7); ln(g, D`M${x - 2.1 * ek} ${ey + 1.6 * ek} Q${x} ${ey + 2.2 * ek} ${x + 2.1 * ek} ${ey + 1.5 * ek}`, tone(skin, -0.3), 0.35);
+        if (F.wet) ln(g, D`M${x - 1.9 * ek} ${ey + 1.3 * ek} Q${x} ${ey + 1.85 * ek} ${x + 1.9 * ek} ${ey + 1.2 * ek}`, "#fffaf0", 0.42, typeof F.wet === "number" ? F.wet : 0.5); continue; }
+      fillFlat(g, EL(x, ey, 2.3 * ek, 1.35 * ek), "#efe8dc"); fillFlat(g, EL(x + 0.1, ey + 0.05, 1.25 * ek, 1.3 * ek), "#2a1a12"); fillFlat(g, EL(x + 0.1, ey + 0.1, 0.6 * ek, 0.65 * ek), "#0e0806"); fillFlat(g, EL(x + 0.55, ey - 0.45, 0.38 * ek, 0.38 * ek), "#ffffff", 0.9);
       if (F.lowered) { fillFlat(g, PD(D`M${x - 2.7 * ek} ${ey + 0.5} Q${x} ${ey - 2.4 * ek} ${x + 2.7 * ek} ${ey + 0.3} L${x + 2.7 * ek} ${ey + 0.35 * ek} Q${x} ${ey + 0.9 * ek} ${x - 2.7 * ek} ${ey + 0.55 * ek} Z`), tone(skin, -0.06)); ln(g, D`M${x - 2.5 * ek} ${ey + 0.5 * ek} Q${x} ${ey + 1.0 * ek} ${x + 2.5 * ek} ${ey + 0.4 * ek}`, dark, 0.6); }
       else if (F.heavy) { fillFlat(g, PD(D`M${x - 2.7 * ek} ${ey + 0.1} Q${x} ${ey - 2.4 * ek} ${x + 2.7 * ek} ${ey} L${x + 2.5 * ek} ${ey - 0.2 * ek} Q${x} ${ey - 0.75 * ek} ${x - 2.5 * ek} ${ey - 0.05 * ek} Z`), tone(skin, -0.06)); ln(g, D`M${x - 2.5 * ek} ${ey - 0.05 * ek} Q${x} ${ey - 0.75 * ek} ${x + 2.5 * ek} ${ey - 0.2 * ek}`, dark, 0.6); }
       else ln(g, D`M${x - 2.5 * ek} ${ey + 0.2} Q${x} ${ey - 1.9 * ek} ${x + 2.5 * ek} ${ey}`, dark, 0.55);
@@ -301,7 +304,7 @@ function drawFace(g, ctx) {
   ln(g, F.browShape || D`M42.6 ${by + 0.4} L47.6 ${by - 0.1} M52.4 ${by - 0.1} L57.4 ${by + 0.4}`, F.browCol || dark, F.brow || 1.1);
   ln(g, "M50.6 30.2 Q51.4 32.6 49.6 33", sd, 0.9);
   if (F.mouth === "grin") { group(g, [P(PD("M45.4 33.6 Q50 39.4 54.6 33.6 Q50 35 45.4 33.6 Z"), "#5a2a20", { flat: true, lw: 0.45 })]); fillFlat(g, PD("M46.2 34 Q50 35.4 53.8 34 Q53.3 35.3 50 35.8 Q46.7 35.3 46.2 34 Z"), "#f4efe6"); }
-  else ln(g, MOUTH[F.mouth || "half"], F.mouthCol || "#6E3F2A", 0.95);
+  else ln(g, F.mouthPath || MOUTH[F.mouth || "half"], F.mouthCol || "#6E3F2A", 0.95);
 }
 function blot(g, shape) { // the ghost's dark, featureless face
   g.save(); g.clip(shape.p); const [x0, y0, x1, y1] = shape.bb, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = Math.max(x1 - x0, y1 - y0) * 0.62;

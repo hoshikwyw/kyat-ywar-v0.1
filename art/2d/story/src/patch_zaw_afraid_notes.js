@@ -1,0 +1,5 @@
+// One-off: story_notes.md MAY_03 entry, frightened Zaw (2026-12-11).
+const fs = require("fs"), p = process.argv[2]; let s = fs.readFileSync(p, "utf8");
+const i = s.indexOf("| may_thu/may_03.png | MAY_03 |"), j = s.indexOf("\n", i); if (i < 0) throw "anchor";
+s = s.slice(0, i) + "| may_thu/may_03.png | MAY_03 | Night tea shop, one lantern. Zaw (work jacket), frightened and close to tears: wide eyes with the whites showing and small irises, inner brows drawn up hard, a tense down-turned mouth, a thin wet line along the lower lids. He sits slightly lower with his big hands clasped tight. May Thu (cardigan) beside him, turned to him, her hand resting by his. | 2 | Hunching is only suggested by setting his bust a little lower. His face is `zaw_afraid` (story-chars.js): Zaw's own face settings plus guarded portrait options in kyat-common.js (`face.wide`, `face.wet`, `face.mouthPath`, and stubble opacity 0.12 so the stubble does not read as a smudge). Only MAY_03 uses them. No tears. |" + s.slice(j);
+fs.writeFileSync(p, s); console.log("ok");
