@@ -270,7 +270,9 @@ function drawFace(g, ctx) {
     if (F.thanaka) fillFlat(g, EL(56.5, 31.8, 3, 2.4), "#E8D9A8", 0.85);
     const ek = F.eyeK || 1;
     if (R.blink) ln(g, "M57.4 28.6 L59.8 28.6", dark, 0.9); else fillFlat(g, EL(58.7, 28.4, 1.15 * ek, 1.65 * ek), dark);
-    ln(g, "M56.2 25 L60.8 24.5", F.browCol || dark, F.brow || 1.1);
+    if (F.sideTeary) { fillFlat(g, EL(58.7, 27.1, 1.45 * ek, 0.75 * ek), skin); ln(g, "M57.3 27.6 Q58.7 26.9 60.1 27.7", dark, 0.55); fillFlat(g, EL(59.15, 28.3, 0.42, 0.42), "#ffffff", 0.95);
+      ln(g, "M57.3 30.2 Q58.7 30.9 60.2 30.1", "#fffaf0", 0.45, 0.9); ln(g, "M59.7 30.7 Q59.95 31.5 60 32.1", "#f4f8ff", 0.4, 0.6); { const td = PD("M60 31.7 Q60.65 32.75 60 33.2 Q59.35 32.75 60 31.7 Z"); fillFlat(g, td, "#f4f8ff", 0.85); ln(g, td.p, tone(skin, -0.3), 0.18, 0.7); } }
+    ln(g, F.sideBrow || "M56.2 25 L60.8 24.5", F.browCol || dark, F.brow || 1.1);
     if (F.mouth === "grin") { fillFlat(g, PD("M58.2 33.8 L62.6 33.6 Q61.5 36.4 59 35.6 Z"), "#5a2a20"); fillFlat(g, PD("M58.6 33.9 L62.3 33.7 L61.9 34.6 L59 34.6 Z"), "#f4efe6"); }
     else ln(g, "M58.8 34.9 L61.8 34.4", F.mouthCol || "#6E3F2A", 0.9);
     return;
