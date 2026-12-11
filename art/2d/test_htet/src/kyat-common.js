@@ -291,7 +291,7 @@ function drawFace(g, ctx) {
       if (F.lowered) { fillFlat(g, PD(D`M${x - 2.7 * ek} ${ey + 0.5} Q${x} ${ey - 2.4 * ek} ${x + 2.7 * ek} ${ey + 0.3} L${x + 2.7 * ek} ${ey + 0.35 * ek} Q${x} ${ey + 0.9 * ek} ${x - 2.7 * ek} ${ey + 0.55 * ek} Z`), tone(skin, -0.06)); ln(g, D`M${x - 2.5 * ek} ${ey + 0.5 * ek} Q${x} ${ey + 1.0 * ek} ${x + 2.5 * ek} ${ey + 0.4 * ek}`, dark, 0.6); }
       else if (F.heavy) { fillFlat(g, PD(D`M${x - 2.7 * ek} ${ey + 0.1} Q${x} ${ey - 2.4 * ek} ${x + 2.7 * ek} ${ey} L${x + 2.5 * ek} ${ey - 0.2 * ek} Q${x} ${ey - 0.75 * ek} ${x - 2.5 * ek} ${ey - 0.05 * ek} Z`), tone(skin, -0.06)); ln(g, D`M${x - 2.5 * ek} ${ey - 0.05 * ek} Q${x} ${ey - 0.75 * ek} ${x + 2.5 * ek} ${ey - 0.2 * ek}`, dark, 0.6); }
       else ln(g, D`M${x - 2.5 * ek} ${ey + 0.2} Q${x} ${ey - 1.9 * ek} ${x + 2.5 * ek} ${ey}`, dark, 0.55);
-      if (F.wet) fillFlat(g, EL(x - 0.5 * ek, ey + 0.8 * ek, 1.1 * ek, 0.26 * ek), "#ffffff", 0.5); ln(g, D`M${x - 1.8 * ek} ${ey + 1.4 * ek} Q${x} ${ey + 1.9 * ek} ${x + 1.8 * ek} ${ey + 1.3 * ek}`, tone(skin, -0.25), 0.3); }
+      if (F.wet) fillFlat(g, EL(x - 0.5 * ek, ey + 0.8 * ek, 1.1 * ek, 0.26 * ek), "#ffffff", typeof F.wet === "number" ? F.wet : 0.5); ln(g, D`M${x - 1.8 * ek} ${ey + 1.4 * ek} Q${x} ${ey + 1.9 * ek} ${x + 1.8 * ek} ${ey + 1.3 * ek}`, tone(skin, -0.25), 0.3); }
     fillFlat(g, PD("M49.4 29.5 Q48.6 32.4 48.4 33.2 Q50 34 51.6 33.2 Q51.4 32.4 50.6 29.5 Z"), tone(skin, -0.12), 0.5); fillFlat(g, EL(48.9, 33.2, 0.55, 0.3), tone(skin, -0.45), 0.7); fillFlat(g, EL(51.1, 33.2, 0.55, 0.3), tone(skin, -0.45), 0.7);
     if (F.mouth !== "grin") fillFlat(g, PD("M47.8 35.6 Q50 37.4 52.2 35.6 Q50 36.4 47.8 35.6 Z"), "#9a4f3c", 0.35);
   }

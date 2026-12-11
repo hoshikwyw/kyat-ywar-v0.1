@@ -9,6 +9,8 @@ S.derive("daw_khin_mya", "khin_young", [['HAIR = "#9A958E"', 'HAIR = "#231d19"']
   face: { shape: "round", mouth: "warm", thanaka: true, lines: false, dark: "#2A2420", browCol: "#2a2420", brow: 0.9 } });
 // Htet with a quiet sad face (HTET_05 only)
 S.derive("htet", "htet_sad", [], { face: { shape: "oval", mouth: "gruff", heavy: true, wet: true, browShape: "M42.6 25.5 L47.6 24.1 M52.4 24.1 L57.4 25.5" } });
+// Zaw with a breaking face (MAY_03 only): his own face settings, inner brows drawn up hard, heavy lids, stronger wet shine
+S.derive("zaw", "zaw_sad", [], { face: { shape: "square", mouth: "gruff", brow: 1.8, stubble: true, dark: "#1F1B18", heavy: true, wet: 0.85, browShape: "M42 25.8 L47.8 23.2 M52.2 23.2 L58 25.8" } });
 const SK = { htet: "#B27B55", may: "#C48C66", zaw: "#8E5A3C", su: "#B98060", khin: "#C29070", kaung: "#A87050", old: "#b98d6e" };
 const CL = { jacket: "#5E6B3A", teal: "#3F7F7A", card: "#EFE6D2", shirt: "#8A4A35", wj: "#4F4A3E", navy: "#243556", orange: "#F07F1E", blouse: "#F2EBDD", yellow: "#F2C230" };
 const dir = (c) => "characters/" + c;
@@ -136,7 +138,7 @@ S.add("MAY_03", dir("may_thu"), (g) => {
   S.blur(g, 5, (x) => { S.square(x, "night", { lamp: false, lit: false, groundCols: ["#1a1a18", "#0e0e0c"] }); x.fillStyle = "rgba(6,8,14,0.6)"; x.fillRect(0, 0, W, H); });
   // tea-shop posts and one hanging lantern
   for (const x of [120, 1160]) sh(g, R(x, 0, 22, 600, 2), "#2a2018", 2); sh(g, R(0, 0, W, 40, 0), "#1e1712", 0); line(g, "M640 40 L640 70", "#1a1410", 2); S.lantern(g, 640, 82, 1.4, true); glow(g, 640, 120, 640, "#f2a45a", 0.3);
-  bust(g, "zaw", 520, 120, 470, { variant: "night" });
+  bust(g, "zaw_sad", 520, 132, 470, { variant: "night" });
   bust(g, "may_thu", 830, 150, 440, { dir: "left", variant: "night" });
   // his big hands clasped tight; hers resting beside them
   sh(g, R(380, 530, 300, 40, 6), "#3a2a1e", 2);
