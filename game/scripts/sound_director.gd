@@ -33,6 +33,7 @@ func setup(v: Node) -> void:
 		v.add_child(spot)
 		var p := Sound.attach(spot, "int_lantern_flicker_loop", -10.0, 380.0)
 		if p:
+			p.set_meta("light", v.lamp_lights[i])
 			_lamps.append(p)
 	v.chat.received.connect(_on_chat)
 
@@ -52,7 +53,7 @@ func _process(delta: float) -> void:
 	_heartbeat()
 	_ability_ready()
 	for p in _lamps:
-		p.stream_paused = not village.night
+		p.stream_paused = not (p.get_meta("light") as PointLight2D).enabled
 
 
 # --- music ---------------------------------------------------------------------------------

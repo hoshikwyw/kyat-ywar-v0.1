@@ -59,7 +59,8 @@ Every run writes a log. Testers open it from **Settings > Open the log folder** 
 
 Tell testers these are known, so the feedback goes to the rest:
 
-- No objectives, lantern tasks or clues yet; the Record Office and Old Building interiors are closed.
+- The Record Office and Old Building interiors are closed (their objectives are done at the door).
+- Objectives, lanterns and trace searching are new (milestone 10). Their timings and numbers are first guesses, so ask testers whether nights felt too busy or too empty.
 - Each face has one of its three ability options; four of the six small habits (tells) aren't animated yet.
 - A player who disconnects can't rejoin a running match; if the host leaves, the session ends.
 - The Burmese UI text and the music's Myanmar flavour still need a native review.

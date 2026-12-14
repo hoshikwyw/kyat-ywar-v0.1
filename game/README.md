@@ -8,6 +8,30 @@ The first-release 2D game. The 3D track is separate and unchanged (see `../VERSI
 - **Open in the Godot editor:** double-click `edit.cmd`.
 - Godot 4.8 was installed with `winget install GodotEngine.GodotEngine`. The scripts look for it in the winget folder, then on `PATH`.
 
+## Milestone 10: objectives and clues
+
+Night work for the travelers, and evidence for the day (`scripts/objectives.gd`, HUD art in `assets/ui/night_hud/`).
+
+- **Objectives:** each night the host draws 3 of 6 and shows them in a "Tonight" panel with their progress. Each one has a marked spot. Stand there and hold **E**; you can't move while working. Several people working together add up. Letting go keeps the progress.
+
+  | Objective | Where | Time | Faster for |
+  |---|---|---|---|
+  | Light the lamps | Tea Shop | 6 s | |
+  | Copy the record page | Record Office (at the door) | 8 s | Daw Khin Mya (2×) |
+  | Draw water for the elder | The Well | 7 s | |
+  | Wake the loudspeaker | Village Square | 14 s | Su Lae Yee (1.6×) |
+  | Check the van | Village Entrance | 7 s | Su Lae Yee (1.6×) |
+  | Photograph the doorway | Old Building (at the door) | 5 s | |
+
+  The ghost can "work" too, but makes no progress.
+- **Lanterns:** everyone working on an objective when it is finished gets a lantern (at most 2). A lantern breaks one grab by itself, before the grab starts. In the dark places (River Path, Forest Edge) a lantern also widens your shrunken hand light (0.85 instead of 0.62).
+- **Dark nights:** if fewer than 2 objectives are done, dawn says so, and the village lamps stay off the next night (the banner reads "The lanterns stay dark"). Without the lamps, nobody stands "under a lantern", so others are only seen by their own lights.
+- **Traces:** grabs and transformations leave a trace where they happened. Hold **E** away from an objective for 2 s to search; you find any trace within about 3 tiles. The trace goes into your notes as night, place, what it is ("scuffed ground" or "wet marks") and roughly when (early, middle or late in the night). Daw Khin Mya reads the exact time. A marker shows the finder where it was. Each trace can only be found once.
+- **Dawn report:** the morning announcement lists which objectives were done.
+- **Bots** work on objectives (two in three of them) and sometimes search.
+
+The host log has `MATCH objectives tonight`, `MATCH objective done`, `MATCH search` and `MATCH catch blocked by a lantern` lines.
+
 ## Milestone 9: itch.io release (prepared)
 
 Decided 2026-12-14: free on itch.io; everything is prepared, and the page stays a private draft until the milestone 8 playtest fixes are in. Steps: `../docs/2d/release/RELEASE_CHECKLIST.md`; the page text (English and Burmese), tags and AI disclosure note: `../docs/2d/release/ITCH_PAGE.md`; cover image next to it.
@@ -56,8 +80,8 @@ Every face has one active ability (**Q**) and one passive, from `docs/ABILITIES_
 | Htet Aung | **Flash**: frees anyone being held near him (himself too) and blinds a ghost close by for 3 s (can't move or grab) | once per match | **Field notes**: catches, grabs and escapes he sees are logged with night, time and place (shown as a panel in the day) |
 | May Thu Kyaw | **First-aid kit**: the nearest traveler (or herself) is protected; the next catch attempt on them fails | once per match, day or night | **Triage awareness**: her player list shows ok / shaken / BEING TAKEN / lost |
 | Zaw Min Htike | **Second wind**: 4 s sprint at 1.6× running speed | once per night | **Route sense**: the HUD shows which way the connected locations are |
-| Su Lae Yee | **Signal sweep**: direction and strength of the latest interference (a transformation, a grab or a ringtone) within the last 60 s | 45 s cooldown | Quick fix (no repair objectives yet) |
-| Daw Khin Mya | **Listen**: direction of the nearest footsteps (walking or running) or a ghost's whisper | 30 s cooldown | Old script (no records yet) |
+| Su Lae Yee | **Signal sweep**: direction and strength of the latest interference (a transformation, a grab or a ringtone) within the last 60 s | 45 s cooldown | **Quick fix**: repairs (the van, the loudspeaker) go 1.6× faster (milestone 10) |
+| Daw Khin Mya | **Listen**: direction of the nearest footsteps (walking or running) or a ghost's whisper | 30 s cooldown | **Old script**: copies the record page 2× faster and reads the exact time of a trace (milestone 10) |
 | Kaung Khant | **Ringtone**: his phone rings 260 px ahead of him for 8 s; everyone nearby gets the direction, and anyone can see the glow | 40 s cooldown | **Light feet**: Listen can't hear him walking (running, yes) |
 
 **Shaken** (from `docs/GAMEPLAY_RULES.md`): 20 s after breaking free, or after seeing a catch within about 9 tiles. Struggling is 30% weaker, a rescue needs two presses of **E**, and the light flickers (everyone can see it; it never shows a team).
@@ -94,7 +118,7 @@ Godot_v4.8-stable_win64_console.exe --headless --path . -- --join=127.0.0.1 --na
 ```
 The host prints every step as `MATCH ...` lines.
 
-Not in yet: objectives and lanterns, the other two ability options per face, the vision mask (others only drawn inside your light and line of sight). Quick chat, Burmese text and story images came in milestone 7.
+Not in yet: the other two ability options per face. Objectives and lanterns came in milestone 10, the vision mask in milestone 8. Quick chat, Burmese text and story images came in milestone 7.
 
 ## Multiplayer (milestone 4)
 
@@ -162,6 +186,7 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 | `scripts/lobby_menu.gd` | Start menu: name, traveler, host, join, solo, leave |
 | `scripts/match.gd` | The core loop on the host: roles, phases, catching, votes, win checks |
 | `scripts/abilities.gd` | Milestone 6: each face's ability and passive, shaken, the ghost's fakes |
+| `scripts/objectives.gd` | Milestone 10: night objectives, lanterns, traces and searching, with their HUD |
 | `scripts/match_ui.gd` | Phase and timer, announcements, catch meter, hints, role card, end banner, ability icon, field notes |
 | `scripts/chat.gd` | Text chat and quick-chat phrases; the lost have their own channel |
 | `scripts/lang.gd` | Autoload "Lang": language setting, fonts, translating network messages |
@@ -198,3 +223,4 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 - 7: done (above). Later: a native review of the Burmese UI text.
 - 8: playtest build done (above); next, the playtest sessions and the fixes they turn up.
 - 9: prepared (above). Publish when the release checklist is done.
+- 10: objectives and clues done (above). Later: real interiors for the Record Office and Old Building objectives, and tuning the times after the playtests.

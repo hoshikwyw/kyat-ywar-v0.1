@@ -211,12 +211,12 @@ func white_flash() -> void:
 
 func _on_note(text: Variant) -> void:
 	if not (text is String and text.is_empty()):
-		show_toast(["Field notes: {0}", text])
+		show_toast(["Note: {0}", text])
 	_refresh_notes()
 
 
 func _refresh_notes() -> void:
-	notes_label.text = tr("Field notes") + "\n" + "\n".join(ab.notes.map(Lang.msg))
+	notes_label.text = tr("Field notes" if ab.char_of(m.me()) == "htet" else "Notes") + "\n" + "\n".join(ab.notes.map(Lang.msg))
 
 
 func _on_language() -> void:

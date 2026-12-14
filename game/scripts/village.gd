@@ -97,6 +97,7 @@ var vote_screen: VoteScreen
 var story: StoryPlayer
 var credits: CreditsScreen
 var abilities: Abilities
+var objectives: Objectives
 var sound_director: SoundDirector
 ## Milestone 8 vision mask: who the local player can see right now (Player -> bool).
 var _see := {}
@@ -172,6 +173,13 @@ func _ready() -> void:
 	abilities.village = self
 	match_node.abilities = abilities
 	add_child(abilities)
+	objectives = Objectives.new()
+	objectives.name = "Objectives"
+	objectives.m = match_node
+	objectives.village = self
+	objectives.abilities = abilities
+	match_node.objectives = objectives
+	add_child(objectives)
 	match_node.role_set.connect(_on_role_set)
 	match_ui = MatchUI.new()
 	match_ui.setup(match_node, abilities)
@@ -267,6 +275,7 @@ func _on_players_changed() -> void:
 				set_night.rpc_id(id, night)
 				match_node.send_state_to(id)
 				abilities.send_state_to(id)
+				objectives.send_state_to(id)
 	for p in _players():
 		if not Net.players.has(p.get_multiplayer_authority()):
 			p.queue_free()
@@ -359,6 +368,8 @@ func _condition(id: int) -> String:
 # --- input / time --------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_released("interact") and objectives and objectives.is_working(multiplayer.get_unique_id()):
+		objectives.set_work.rpc_id(1, false)
 	if event.is_action_pressed("screenshot"):
 		_screenshot()
 		return
@@ -389,6 +400,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func set_night(value: bool) -> void:
 	night = value
 	_apply_time()
+
+
+## Milestone 10: when too few objectives were done, the village lanterns stay
+## dark for a night (the host decides).
+@rpc("authority", "call_local", "reliable")
+func set_lamps(on: bool) -> void:
+	for l in lamp_lights:
+		l.enabled = on and night
 
 
 func _flash(text: String) -> void:
@@ -466,8 +485,10 @@ func _process(delta: float) -> void:
 	var loc := zone_at(p)
 	if loc != current_loc:
 		current_loc = loc
-		player.light_radius = 0.62 if LOCATIONS[loc].dark else 1.0
 		_update_hud()
+	# Dark zones shrink the hand light; a lantern (milestone 10) helps.
+	player.light_radius = (0.85 if objectives.lantern_count(multiplayer.get_unique_id()) > 0 else 0.62) \
+		if LOCATIONS[current_loc].dark else 1.0
 	var rs := _route_sense()
 	if rs != _route_text:
 		_route_text = rs
@@ -957,6 +978,22 @@ func _check_map() -> void:
 		reached[zone_at(Vector2((i % gw) * step + 16, (i / gw) * step + 16))] = true
 	print("MAPCHECK locations reachable from the Square: %s" % str(reached.keys()))
 	print("MAPCHECK walkable cells: %d of %d, reached: %d" % [Array(walk).count(1), gw * gh, seen.size()])
+	# Milestone 10: every objective spot is open ground, in its location, and reachable.
+	for k in Objectives.KINDS:
+		var info: Dictionary = Objectives.KINDS[k]
+		var sp: Vector2 = info.spot * T
+		q.transform = Transform2D(0, sp)
+		q.motion = Vector2.ZERO
+		var free := space.intersect_shape(q, 1).is_empty()
+		var near := false
+		for dy in [-1, 0, 1]:
+			for dx in [-1, 0, 1]:
+				if seen.has((int(sp.y / step) + dy) * gw + int(sp.x / step) + dx):
+					near = true
+		var good: bool = free and near and zone_at(sp) == info.loc
+		ok = ok and good
+		print("MAPCHECK objective %s at tile %s: %s" % [k, info.spot, "ok" if good else
+			"PROBLEM (open %s, reachable %s, zone %d)" % [free, near, zone_at(sp)]])
 	print("MAPCHECK RESULT: %s" % ("PASS" if ok and reached.size() == 8 else "FAIL"))
 	get_tree().quit()
 
@@ -1037,6 +1074,8 @@ func _match_input(event: InputEvent) -> bool:
 				m.request_catch.rpc_id(1, target)
 		elif not m.hold.is_empty() and m.hold.target != me:
 			m.rescue.rpc_id(1)
+		elif m.hold.is_empty():
+			objectives.set_work.rpc_id(1, true)     # milestone 10: an objective here, or search
 		return true
 	if event.is_action_pressed("struggle") and not m.hold.is_empty() and m.hold.target == me:
 		m.struggle.rpc_id(1)
@@ -1210,7 +1249,7 @@ func _update_match_view(delta: float) -> void:
 			_transform_t = -1.0
 			player.ghost_form = not player.ghost_form
 	player.frozen = (m.running() and not m.can_move(me)) or _transform_t >= 0.0 \
-		or (chat != null and chat.is_typing()) or menu.visible
+		or (chat != null and chat.is_typing()) or menu.visible or objectives.is_working(me)
 
 
 ## Where the camera looks: yourself, or (when lost) the living player you watch.
@@ -1267,7 +1306,7 @@ func _physics_process(delta: float) -> void:
 			_bot_t = 0.0
 			m.request_catch.rpc_id(1, target)
 	else:
-		player.steer = Vector2.from_angle(_bot_t * 0.5 + me % 7).normalized() * 0.6
+		_bot_traveler(me, delta)
 		if not m.hold.is_empty() and m.hold.target == me and randf() < 0.12:
 			m.struggle.rpc_id(1)
 		# Abilities now and then (the host refuses when on cooldown or used up).
@@ -1323,7 +1362,7 @@ func _can_see(v: Player, t: Player) -> bool:
 		var lit := t.light_on and not t.ghost_form
 		if not lit:
 			for i in range(0, lamp_lights.size(), 2):
-				if lamp_lights[i].position.distance_to(t.position) < 300.0:
+				if lamp_lights[i].enabled and lamp_lights[i].position.distance_to(t.position) < 300.0:
 					lit = true
 					break
 		if not lit:
@@ -1352,3 +1391,43 @@ func _screenshot() -> void:
 	if img and img.save_png(path) == OK:
 		Sound.ui("ui_button_click", -4.0)
 		match_ui.show_toast("Screenshot saved.")
+
+
+## Test bots (milestone 10): most travelers walk to the nearest open objective
+## and work on it; the rest wander and search now and then. Straight-line
+## steering with a sidestep when stuck (bots have no path finding).
+var _bot_last := Vector2.ZERO
+var _bot_stuck := 0.0
+var _bot_side := 0.0
+
+func _bot_traveler(me: int, delta: float) -> void:
+	if objectives.is_working(me):
+		return
+	var goal := Vector2.INF
+	if me % 3 != 0:
+		for o in objectives.active:
+			if o.done:
+				continue
+			var spot: Vector2 = Objectives.KINDS[o.kind].spot * T
+			if goal == Vector2.INF or spot.distance_to(player.position) < goal.distance_to(player.position):
+				goal = spot
+	if goal == Vector2.INF:
+		player.steer = Vector2.from_angle(_bot_t * 0.5 + me % 7).normalized() * 0.6
+		if randf() < 0.004:
+			objectives.set_work.rpc_id(1, true)
+		return
+	var to := goal - player.position
+	if to.length() < 60.0:
+		player.steer = Vector2.ZERO
+		objectives.set_work.rpc_id(1, true)
+		return
+	if _bot_side > 0.0:
+		_bot_side -= delta
+		player.steer = to.normalized().orthogonal() * (1.0 if me % 2 == 0 else -1.0)
+		return
+	player.steer = to.normalized()
+	_bot_stuck = _bot_stuck + delta if player.position.distance_to(_bot_last) < 1.0 else 0.0
+	_bot_last = player.position
+	if _bot_stuck > 1.0:
+		_bot_stuck = 0.0
+		_bot_side = 1.2

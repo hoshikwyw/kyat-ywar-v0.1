@@ -41,12 +41,12 @@ const INFO := {
 	"su_lae": {
 		"name": "Signal sweep", "uses": -1, "per": "", "cooldown": 45.0,
 		"desc": "Detect interference: the direction of the latest transformation or catch attempt nearby (last 60 s).",
-		"passive": "Quick fix: faster repairs (repair objectives are not in the game yet).",
+		"passive": "Quick fix: faster repairs (the van and the loudspeaker).",
 	},
 	"daw_khin_mya": {
 		"name": "Listen", "uses": -1, "per": "", "cooldown": 30.0,
 		"desc": "Listen to the dark: the direction of the nearest footsteps or whispers.",
-		"passive": "Old script: reads old records (records are not in the game yet).",
+		"passive": "Old script: copies the record page faster, and reads the exact time of a trace.",
 	},
 	"kaung": {
 		"name": "Ringtone", "uses": -1, "per": "", "cooldown": 40.0,
@@ -229,7 +229,17 @@ func _watch_transformations() -> void:
 		var f: bool = village.is_ghost_form(id)
 		if _forms.has(id) and _forms[id] != f:
 			_events.append({"pos": village.player_pos(id), "time": _now(), "by": id})
+			if m.objectives:
+				m.objectives.add_trace(village.player_pos(id), "transform")
 		_forms[id] = f
+
+
+## A note for one player (their day notes panel). Used by searching (milestone 10).
+func add_note(id: int, text: Variant) -> void:
+	if id == m.me():
+		_recv_note(text)
+	else:
+		_recv_note.rpc_id(id, text)
 
 
 ## Htet's passive: a note for every catch he can see.

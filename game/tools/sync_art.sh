@@ -43,6 +43,13 @@ cp "$ART/ui/main_menu/icon_256.png" "$ART/ui/main_menu/logo_kyat_ywar.png" "$DST
 mkdir -p "$DST/ui/credits"
 find "$ART/ui/credits" -maxdepth 1 -name '*.png' ! -name '*@2x.png' ! -name '*_1920.png' \
   ! -name 'credits_mockup.png' -exec cp {} "$DST/ui/credits/" \;
+# Milestone 10: night HUD pieces for objectives, searching and lanterns (1x only).
+mkdir -p "$DST/ui/night_hud"
+for f in objectives_panel checkbox_empty checkbox_done checkbox_failed hold_ring_empty hold_ring_fill \
+    lantern_token marker_wet_trace marker_something_happened marker_footprint marker_witness \
+    item_lantern item_matches item_water_bucket item_record_page item_van_key item_film_roll; do
+  cp "$ART/ui/night_hud/$f.png" "$DST/ui/night_hud/"
+done
 # Milestone 8: sound effects and music (the OGG game files; masters stay in audio/).
 for d in abilities ambience footsteps ghost interact night_ui phase ui vote_ui; do
   mkdir -p "$DST/audio/sfx/$d"

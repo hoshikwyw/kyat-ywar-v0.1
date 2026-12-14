@@ -64,6 +64,7 @@ var _caught_tonight: Array = []
 var _push_t := 0.0
 var village: Node          # set by village.gd (for player positions and teleports)
 var abilities: Abilities   # set by village.gd (milestone 6)
+var objectives: Objectives # set by village.gd (milestone 10)
 
 
 func _ready() -> void:
@@ -152,6 +153,8 @@ func start_match() -> Variant:
 	night_no = 0
 	vote_no = 0
 	abilities.reset(ids)
+	if objectives:
+		objectives.reset()
 	_set_phase(Phase.ROLES, "The van stops. Six strangers, one village. One of you is not who they seem.")
 	village.gather_everyone()
 	return ""
@@ -228,9 +231,12 @@ func _start_night() -> void:
 	hold = {}
 	abilities.on_night()
 	village.set_night.rpc(true)
+	if objectives:
+		objectives.on_night()
 	# The dusk photo: in full on the first night, short on later ones.
 	_story_to_all([_shot("MATCH_START", 5.0 if night_no == 1 else 2.5)])
-	_set_phase(Phase.NIGHT, ["Night {0}. The lanterns flicker.", night_no])
+	var dark: bool = objectives != null and objectives.dark_tonight
+	_set_phase(Phase.NIGHT, ["Night {0}. The lanterns stay dark.", night_no] if dark else ["Night {0}. The lanterns flicker.", night_no])
 
 
 func _dawn() -> void:
@@ -249,6 +255,9 @@ func _dawn() -> void:
 			seq.append(_shot("MATCH_CAUGHT", 4.0, player_name(id), "", char_of(id)))
 		seq.append(_shot("MATCH_MORNING_B", 4.0, names))
 		_story_to_all(seq)
+	var tasks: Variant = objectives.on_dawn() if objectives else ""
+	if not (tasks is String and tasks.is_empty()):
+		text = ["{0}\n{1}", _nested(text), tasks]
 	_set_phase(Phase.DAY, text)
 	_check_win()
 
@@ -364,12 +373,21 @@ func request_catch(target: int) -> void:
 		_toast_to(ghost, reason)
 		return
 	abilities.on_catch_attempt(ghost, target)
+	if objectives:
+		objectives.add_trace(village.player_pos(ghost), "catch")
 	if abilities.use_protection(target):       # May Thu's first-aid kit
 		print("MATCH catch blocked by the kit: %s" % player_name(target))
 		abilities._fx.rpc("ab_maythu_steady_hands_block", village.player_pos(target), target)
 		_cooldown = CATCH_COOLDOWN
 		_toast_to(ghost, ["Your grip slips off {0}. Something protected them.", player_name(target)])
 		_toast_to(target, "Something grabbed at you and slipped off. The first-aid kit held!")
+		return
+	if objectives and objectives.use_lantern(target):     # milestone 10: a lantern breaks the grab
+		print("MATCH catch blocked by a lantern: %s" % player_name(target))
+		abilities._fx.rpc("int_lantern_off", village.player_pos(target), target)
+		_cooldown = CATCH_COOLDOWN
+		_toast_to(ghost, ["A lantern flares in {0}'s hands. Your grip breaks.", player_name(target)])
+		_toast_to(target, "Something grabbed you. Your lantern flared and broke its grip! (The lantern is used up.)")
 		return
 	hold = {"ghost": ghost, "target": target, "t": 0.0, "struggle": 0.0}
 	print("MATCH catch started: %s grabs %s" % [player_name(ghost), player_name(target)])
