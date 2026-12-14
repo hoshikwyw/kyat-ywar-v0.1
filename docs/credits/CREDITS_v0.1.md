@@ -68,8 +68,9 @@ How it's used: the credits screen (`art/2d/ui/credits/`) scrolls these sections 
 > [V2Fun, if used for character models]
 
 ### Fonts / ဖောင့်များ
-> [FONT NAME, e.g. Noto Sans Myanmar or Padauk], licensed under the SIL Open Font License 1.1
-> [Latin font name, licence]
+> Noto Sans Myanmar, copyright 2022 The Noto Project Authors, licensed under the SIL Open Font License 1.1
+> Noto Sans, copyright 2022 The Noto Project Authors, licensed under the SIL Open Font License 1.1
+> (Chosen in milestone 7; the licence texts ship with the game: game/assets/fonts/OFL-*.txt, and the licenses folder of the Windows build.)
 
 ### Closing line (over the final group photo)
 > ဒီရွာကို မမေ့ကြပါနဲ့။

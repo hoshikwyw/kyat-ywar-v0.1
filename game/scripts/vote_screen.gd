@@ -32,6 +32,7 @@ var failed_label: Label
 var selected := 0
 var _key := ""
 var _stamped := 0
+var _revealed := -1        # the vote whose result sounds have played
 
 
 func setup(match_node: Match) -> void:
@@ -84,9 +85,11 @@ func _ready() -> void:
 	failed_label = _plate_label(failed_banner, 20, Color(0.98, 0.94, 0.85))
 
 	vote_btn = _button("btn_vote", Vector2(642, 562))
+	vote_btn.set_meta("sound", "vote_cast")
 	vote_btn.pressed.connect(_on_vote)
 	vote_label = _plate_label(vote_btn, 18, Color(0.24, 0.17, 0.1))
 	skip_btn = _button("btn_skip", Vector2(657, 632))
+	skip_btn.set_meta("sound", "vote_cast")
 	skip_btn.pressed.connect(_on_skip)
 	skip_label = _plate_label(skip_btn, 16, Color(0.3, 0.24, 0.17))
 
@@ -121,6 +124,7 @@ func _refresh() -> void:
 	if not visible:
 		selected = 0
 		_stamped = 0
+		_revealed = -1
 		return
 	var me := m.me()
 	var key := "%d|%d|%s|%s|%s|%s|%d" % [m.phase, m.vote_no, str(Net.players.keys()), str(m.voted.keys()),
@@ -197,6 +201,9 @@ func _refresh() -> void:
 			failed = false
 			_stamp(m.last_banished)
 	failed_banner.visible = failed
+	if m.phase == Match.Phase.RESULT and _revealed != m.vote_no:
+		_revealed = m.vote_no
+		_reveal_sounds()
 	failed_label.text = tr("The vote failed")
 
 
@@ -219,6 +226,8 @@ func _make_card(id: int) -> Dictionary:
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(portrait)
 	var frame := TextureButton.new()
+	frame.set_meta("sound", "vote_select")
+	frame.set_meta("hover_sound", "vote_hover_tick")
 	frame.size = Vector2(176, 216)
 	frame.pressed.connect(_on_pick.bind(id))
 	box.add_child(frame)
@@ -302,6 +311,22 @@ func _stamp(id: int) -> void:
 	tw.tween_property(s, "modulate:a", 1.0, 0.15)
 	var mat: ShaderMaterial = cards[id].mat
 	create_tween().tween_method(func(v): mat.set_shader_parameter("fade", v), 0.0, 0.55, 2.5)
+
+
+## The result: one flip per vote, then the stamp and the role, or the failed vote.
+func _reveal_sounds() -> void:
+	var n := m.last_votes.size()
+	for i in n:
+		get_tree().create_timer(0.15 * i).timeout.connect(func(): Sound.ui("vote_reveal_flip", -4.0))
+	var after := 0.15 * n + 0.4
+	var who := m.last_banished
+	if who == 0:
+		get_tree().create_timer(after).timeout.connect(func(): Sound.ui("vote_failed"))
+		return
+	var role: String = m.shown_roles.get(who, "traveler")
+	Sound.ui("vote_banished_stamp")     # with the stamp landing
+	get_tree().create_timer(after + 1.2).timeout.connect(func():
+		Sound.ui("vote_role_reveal_ghost" if role == "ghost" else "vote_role_reveal_traveler"))
 
 
 func _on_pick(id: int) -> void:

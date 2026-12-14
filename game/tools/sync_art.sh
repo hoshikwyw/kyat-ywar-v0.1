@@ -36,6 +36,16 @@ done
 find "$ART/ui/vote" -maxdepth 1 -name '*.png' ! -name '*@2x.png' ! -name '*_1920.png' \
   ! -name 'vote_screen_mockup.png' ! -name 'vote_bg_tile.png' -exec cp {} "$DST/ui/vote/" \;
 find "$ART/ui/night_hud" -maxdepth 1 -name 'ability_*.png' ! -name '*@2x.png' -exec cp {} "$DST/ui/abilities/" \;
+# Milestone 8: the app icon (window and exe; Godot makes the .ico sizes) and the logo (menu, boot splash).
+mkdir -p "$DST/ui/menu"
+cp "$ART/ui/main_menu/icon_256.png" "$ART/ui/main_menu/logo_kyat_ywar.png" "$DST/ui/menu/"
+# Milestone 8: sound effects and music (the OGG game files; masters stay in audio/).
+for d in abilities ambience footsteps ghost interact night_ui phase ui vote_ui; do
+  mkdir -p "$DST/audio/sfx/$d"
+  cp "$ROOT"/audio/sfx/$d/*.ogg "$DST/audio/sfx/$d/"
+done
+mkdir -p "$DST/audio/music"
+cp "$ROOT"/audio/music/*.ogg "$DST/audio/music/"
 # Story subtitles (keys,my,en): the game imports this as a translation.
 mkdir -p "$ROOT/game/locale"
 cp "$ART/story/story_subtitles.csv" "$ROOT/game/locale/story.csv"

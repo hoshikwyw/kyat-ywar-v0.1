@@ -65,6 +65,12 @@ const LIGHT_SCALE := 1.5
 
 var _auto_t := 0.0
 static var _frames_cache := {}
+## Milestone 8: footsteps. The village sets this: Callable(pos) -> [surface, dark]
+## (surface = dirt, grass, mud, brick; dark = in a dark zone, where steps carry further).
+static var surface_at: Callable
+var _step_t := 0.0
+## Milestone 8: how much of this traveler the local player can see (vision mask).
+var seen := 1.0
 
 
 ## The synchronizer must exist before the traveler enters the tree, so the
@@ -128,6 +134,8 @@ func _ready() -> void:
 		add_child(_led)
 
 	autopilot = is_local() and "--autowalk" in OS.get_cmdline_user_args()
+	if is_local() and "--nolight" in OS.get_cmdline_user_args():   # testing the vision mask
+		light_on = false
 	_apply_variant()
 
 
@@ -231,6 +239,7 @@ func _physics_process(delta: float) -> void:
 		l.texture_scale = LIGHT_SCALE * _light_k
 		l.energy = 1.15 * flicker
 	_update_led(delta)
+	_footsteps(delta)
 	if not is_local():
 		_follow_network(delta)
 		return
@@ -317,3 +326,33 @@ func _play(force := false) -> void:
 	# Keep the prop layer on the same frame as the body.
 	if prop.animation == body.animation:
 		prop.set_frame_and_progress(body.frame, body.frame_progress)
+
+
+## One footstep sound every 0.43 s walking, 0.3 s running, on the ground
+## under the feet. Everyone hears everyone's steps (also in the dark, where
+## you can't see who it is); dark zones carry them further.
+func _footsteps(delta: float) -> void:
+	if not visible or ghost_form or not (anim == "walk" or anim == "run"):
+		_step_t = 0.12
+		return
+	_step_t -= delta
+	if _step_t > 0.0:
+		return
+	var running := anim == "run"
+	_step_t = 0.3 if running else 0.43
+	var info: Array = surface_at.call(position) if surface_at.is_valid() else ["dirt", false]
+	var surface: String = info[0]
+	var name := "fs_" + surface
+	var db := -4.0 if running else -8.0
+	if surface == "dirt":
+		if running:
+			name = "fs_dirt_run"
+		elif char_id == "zaw" or char_id == "daw_khin_mya":
+			name = "fs_dirt_slipper"
+	if char_id == "kaung" and not running:
+		db -= 5.0          # light feet
+	var reach := 700.0
+	if info[1]:
+		db += 3.5
+		reach = 1000.0
+	Sound.at(name, position, db, reach, 0.06)

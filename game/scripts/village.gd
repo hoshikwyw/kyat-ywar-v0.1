@@ -96,6 +96,13 @@ var chat: Chat
 var vote_screen: VoteScreen
 var story: StoryPlayer
 var abilities: Abilities
+var sound_director: SoundDirector
+## Milestone 8 vision mask: who the local player can see right now (Player -> bool).
+var _see := {}
+var _vis_t := 0.0
+## Beyond your own light you still see a lit traveler (torch on) or anyone
+## under a lantern, up to this far, if nothing blocks the line of sight.
+const SEE_FAR := 1100.0
 var _spectate_i := 0
 var _transform_t := -1.0       # >= 0 while the ghost is transforming
 const TRANSFORM_TIME := 2.0
@@ -180,6 +187,11 @@ func _ready() -> void:
 	add_child(story)
 	match_node.story.connect(story.play)
 	menu.story_requested.connect(story.play_intro)
+	Player.surface_at = surface_at
+	sound_director = SoundDirector.new()
+	sound_director.name = "SoundDirector"
+	add_child(sound_director)
+	sound_director.setup(self)
 	Lang.changed.connect(_on_language)
 	match_node.changed.connect(_on_match_changed)
 	Net.players_changed.connect(_on_players_changed)
@@ -431,6 +443,7 @@ func _process(delta: float) -> void:
 		if fog.position.x > MAP.x * T + 300:
 			fog.position.x = -300
 	_update_match_view(delta)
+	_fade_vision(delta)
 	if player == null or not is_instance_valid(player):
 		player = null
 		return
@@ -1040,6 +1053,7 @@ func _on_role_set(role: String) -> void:
 func show_fx(kind: String, pos: Vector2, who: int) -> void:
 	match kind:
 		"flash":
+			Sound.at("ab_htet_flash_burst", pos, 0.0, 1400.0)
 			var fx := Node2D.new()
 			fx.position = pos
 			world.add_child(fx)
@@ -1051,10 +1065,13 @@ func show_fx(kind: String, pos: Vector2, who: int) -> void:
 			if player and is_instance_valid(player) and player.position.distance_to(pos) < 700.0:
 				match_ui.white_flash()
 		"taps":
+			Sound.at("ab_zaw_knuckle_tap_double", pos, 0.0, 500.0)
 			var p := _node(who)
 			if p and p.visible:
 				_float_text(p, "tap tap", 0.9)
 		"ring":
+			Sound.at("ab_kaung_ringtone_lure", pos, 0.0, 1500.0)
+			get_tree().create_timer(4.2).timeout.connect(func(): Sound.at("ab_kaung_ringtone_lure", pos, -1.0, 1500.0))
 			var fx := Node2D.new()
 			fx.position = pos
 			world.add_child(fx)
@@ -1076,6 +1093,9 @@ func show_fx(kind: String, pos: Vector2, who: int) -> void:
 			tw.tween_property(ls[0], "energy", 1.4, 0.4)
 			tw.parallel().tween_property(ls[1], "energy", 1.4, 0.4)
 			get_tree().create_timer(Abilities.RING_TIME).timeout.connect(fx.queue_free)
+		_:
+			# Any other kind is a sound name, heard by whoever is near (milestone 8).
+			Sound.at(kind, pos, 0.0, 700.0)
 
 
 ## A speech bubble over a living player who said something in the day.
@@ -1201,6 +1221,7 @@ var _bot_t := 0.0
 
 func _physics_process(delta: float) -> void:
 	var args := OS.get_cmdline_user_args()
+	_update_vision(delta)
 	if Net.is_host() and Net.online and not match_node.running() and match_node.phase == Match.Phase.LOBBY:
 		for a in args:
 			if a.begins_with("--autostart=") and Net.players.size() >= int(a.substr(12)):
@@ -1245,3 +1266,67 @@ func _physics_process(delta: float) -> void:
 			abilities.request_use.rpc_id(1, player.tell_on)
 
 
+
+
+# --- milestone 8: footsteps and the vision mask ----------------------------------------------
+
+## The ground under a point, for footsteps: [surface, dark zone].
+func surface_at(pos: Vector2) -> Array:
+	var zone := zone_at(pos)
+	var dark: bool = LOCATIONS[zone].dark
+	if zone == 7:
+		return ["mud", dark]
+	if not _on_path(pos / T):
+		return ["grass", dark]
+	if zone == 4 or zone == 6:
+		return ["brick", dark]     # the Record Office steps, the Well surround
+	return ["dirt", dark]
+
+
+## At night you only see other travelers inside your own light, or lit ones
+## (torch on, or under a lantern) further off, and only with nothing in the
+## way. The lost see everyone. The client hides them; the host still sends
+## every position (fine for friends, see the 2D plan §3).
+func _update_vision(delta: float) -> void:
+	_vis_t -= delta
+	if _vis_t > 0.0:
+		return
+	_vis_t = 1.0 / 15.0
+	var me_p := player
+	var m := match_node
+	var all := me_p == null or not is_instance_valid(me_p) or not night \
+		or (m.running() and not m.is_alive(multiplayer.get_unique_id()))
+	for p in _players():
+		_see[p] = all or p == me_p or _can_see(me_p, p)
+
+
+func _can_see(v: Player, t: Player) -> bool:
+	var d := v.position.distance_to(t.position)
+	var own := 384.0 * v.light_radius * 0.85         # the hand light's radius (512 px texture x 1.5)
+	if v.ghost_form:
+		own = 420.0                                  # the ghost sees in the dark
+	elif not v.light_on:
+		own = 170.0
+	if d > own:
+		if d > SEE_FAR:
+			return false
+		var lit := t.light_on and not t.ghost_form
+		if not lit:
+			for i in range(0, lamp_lights.size(), 2):
+				if lamp_lights[i].position.distance_to(t.position) < 300.0:
+					lit = true
+					break
+		if not lit:
+			return false
+	var q := PhysicsRayQueryParameters2D.create(v.position + Vector2(0, -6), t.position + Vector2(0, -6), 1)
+	return get_world_2d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func _fade_vision(delta: float) -> void:
+	for p in _players():
+		var target := 1.0 if _see.get(p, true) else 0.0
+		p.seen = move_toward(p.seen, target, delta * 5.0)
+		p.modulate.a = p.seen
+	for p in _see.keys():
+		if not is_instance_valid(p):
+			_see.erase(p)

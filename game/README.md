@@ -8,6 +8,22 @@ The first-release 2D game. The 3D track is separate and unchanged (see `../VERSI
 - **Open in the Godot editor:** double-click `edit.cmd`.
 - Godot 4.8 was installed with `winget install GodotEngine.GodotEngine`. The scripts look for it in the winget folder, then on `PATH`.
 
+## Milestone 8: playtest build
+
+Everything needed to hand the game to friends and family. The other half of the milestone (fixes from what they find) comes after the first sessions; see `../docs/2d/PLAYTEST_GUIDE.md`.
+
+- **Sound** (`scripts/sound.gd`, autoload "Sound"; `scripts/sound_director.gd`): the synthesised music and sound effects from `audio/` (copied by `tools/sync_art.sh`). Buses Music, SFX, Ambience and UI.
+  - Music follows the moment: menu, lobby, intro, the three night stems (tension when the ghost is out in its own form, chase when it is near you or a catch happens near you), day, the 30 s vote countdown, the lost, both endings.
+  - Ambience by place and time: village night or day, the river, bamboo wind at the Forest Edge, a drone in dark zones; lanterns flicker close by.
+  - Positional sounds: footsteps on dirt, grass, mud and brick (slippers for Zaw and Daw Khin Mya, quieter for Kaung, louder in dark zones), the ghost transforming, its presence and drips, the grab, hold, break-free and caught stings, the abilities (others nearby hear them too).
+  - A heartbeat when the ghost (in its own form) comes close; ticks in the last 10 s of night and day; vote screen sounds; button clicks.
+- **Vision mask** (2D plan §3): at night you only see other travelers inside your light, or further off (up to about 17 tiles) when their light is on or they stand under a lantern, and only with nothing in the way. **L** (light off) is how you hide. The ghost in its own form sees further in the dark. The lost see everyone.
+- **Menu:** the logo, **Settings** (volumes, fullscreen, open the log folder, the version) and **How to play** (rules and keys, English and Burmese). The window, exe icon and boot splash use the menu art.
+- **Windows build:** `export_presets.cfg` (one exe with the game inside) and `bash tools/build_windows.sh`, which writes `../builds/KyatYwar-<version>-windows.zip` with `tools/playtest/READ_ME_FIRST.txt` (testers' instructions, Burmese and English) and the font licences. Needs the Godot 4.8 export templates once: in the editor, **Editor > Manage Export Templates > Download and Install**.
+- **Logs:** the first log line is the build version (`config/version` in `project.godot`; raise it for each build you send).
+
+Test options: `--mute` (no sound), `--menu-page=settings|help`, `--nolight` (start with the light off; for testing the vision mask).
+
 ## Milestone 7: story and UI
 
 - **Burmese and English:** the menu has a **Language** switch (English / မြန်မာ), saved in `user://settings.cfg`. First launch picks Burmese if Windows is set to Myanmar. All text goes through `locale/ui.csv` (keys are the English text; the `my` column is the Burmese) and `locale/story.csv` (copied from `art/2d/story/story_subtitles.csv` by `tools/sync_art.sh`). Messages sent over the network are keys plus arguments, so each player reads them in their own language. **The Burmese UI text is a first draft: it needs a native speaker review.**
@@ -140,6 +156,10 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 | `scripts/lang.gd` | Autoload "Lang": language setting, fonts, translating network messages |
 | `scripts/story_player.gd` | Full-screen story images with subtitles and the photo prints |
 | `scripts/vote_screen.gd` | The painted vote screen |
+| `scripts/sound.gd` | Autoload "Sound": buses, volumes, music, ambience, one-shot and positional sounds |
+| `scripts/sound_director.gd` | Picks music and ambience, plays match event sounds |
+| `export_presets.cfg`, `tools/build_windows.sh` | The Windows playtest build |
+| `tools/playtest/` | The readme that goes into the build zip |
 | `shaders/` | Photo fade for lost portraits |
 | `locale/` | UI and story translations (CSV; Godot builds the .translation files) |
 | `scripts/test_village.gd` | Milestone 2 test map |
@@ -163,3 +183,5 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 
 - 6: done (above). Later: the other ability options and four tells, once clues, objectives and the art exist.
 - 7: done (above). Later: a native review of the Burmese UI text.
+- 8: playtest build done (above); next, the playtest sessions and the fixes they turn up.
+- 9: itch.io release.

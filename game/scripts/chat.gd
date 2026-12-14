@@ -13,6 +13,8 @@ extends CanvasLayer
 ## - On the vote screen the chat moves to the right-hand panel of the album page.
 
 signal said(from: int, entry: Dictionary)
+## Milestone 8: every chat line this computer gets (for the message sound).
+signal received(entry: Dictionary)
 
 const MAX_LINES := 8
 const MAX_LEN := 160
@@ -324,6 +326,7 @@ func _add(entry: Dictionary) -> void:
 	while entries.size() > MAX_LINES:
 		entries.pop_front()
 	_render()
+	received.emit(entry)
 	if entry.has("from") and not entry.get("lost", false):
 		said.emit(entry.from, entry)
 

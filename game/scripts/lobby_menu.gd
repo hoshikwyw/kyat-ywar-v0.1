@@ -17,6 +17,9 @@ var leave_button: Button
 var start_box: VBoxContainer
 var lang_pick: OptionButton
 var _status_msg: Variant = ""
+var main_page: VBoxContainer
+var settings_page: VBoxContainer
+var help_page: VBoxContainer
 
 
 func _ready() -> void:
@@ -40,13 +43,20 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel", style)
 	center.add_child(panel)
 
+	var pages := VBoxContainer.new()
+	panel.add_child(pages)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	box.custom_minimum_size = Vector2(460, 0)
-	panel.add_child(box)
-	box.add_child(_label("Kyat Ywar", 30))
-	box.add_child(_label("ကျတ်ရွာ", 24, Color(0.95, 0.85, 0.6)))
-	box.add_child(_label("Local multiplayer test (2–6 players)", 15, Color(0.8, 0.75, 0.65)))
+	pages.add_child(box)
+	main_page = box
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/ui/menu/logo_kyat_ywar.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(460, 150)
+	box.add_child(logo)
+	box.add_child(_label("Playtest build: 3–6 players", 15, Color(0.8, 0.75, 0.65)))
 
 	lang_pick = OptionButton.new()
 	lang_pick.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -62,6 +72,18 @@ func _ready() -> void:
 	var top_row := _row("Language", lang_pick)
 	top_row.add_child(story_btn)
 	box.add_child(top_row)
+	var more_row := HBoxContainer.new()
+	var settings_btn := Button.new()
+	settings_btn.text = "Settings"
+	settings_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	settings_btn.pressed.connect(_show_page.bind("settings"))
+	var help_btn := Button.new()
+	help_btn.text = "How to play"
+	help_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	help_btn.pressed.connect(_show_page.bind("help"))
+	more_row.add_child(settings_btn)
+	more_row.add_child(help_btn)
+	box.add_child(more_row)
 
 	start_box = VBoxContainer.new()
 	start_box.add_theme_constant_override("separation", 10)
@@ -111,6 +133,17 @@ func _ready() -> void:
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(status)
 
+	settings_page = _build_settings()
+	pages.add_child(settings_page)
+	help_page = _build_help()
+	pages.add_child(help_page)
+	_show_page("main")
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--menu-page="):       # screenshots and tests
+			_show_page(a.substr(12))
+	if Lang.setting("display", "fullscreen", false) and DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and (Net.online or Net.solo):
@@ -127,6 +160,10 @@ func show_status(text: Variant) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and status != null:
 		status.text = Lang.msg(_status_msg)
+		if help_page:
+			for l in help_page.find_children("*", "Label", true, false):
+				if l.has_meta("key"):
+					l.text = "•  " + tr(l.get_meta("key"))
 
 
 func on_session_started() -> void:
@@ -194,3 +231,106 @@ func _row(title: String, control: Control) -> HBoxContainer:
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(control)
 	return row
+
+
+# --- milestone 8: settings and how to play --------------------------------------------------
+
+func _show_page(which: String) -> void:
+	main_page.visible = which == "main"
+	settings_page.visible = which == "settings"
+	help_page.visible = which == "help"
+
+
+func _back_button() -> Button:
+	var b := Button.new()
+	b.text = "Back"
+	b.set_meta("sound", "ui_back_cancel")
+	b.pressed.connect(_show_page.bind("main"))
+	return b
+
+
+func _build_settings() -> VBoxContainer:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 10)
+	page.custom_minimum_size = Vector2(460, 0)
+	page.add_child(_label("Settings", 26))
+	for pair in [["Master", "All sound"], ["Music", "Music"], ["SFX", "Game sounds"],
+			["Ambience", "Surroundings"], ["UI", "Menu sounds"]]:
+		var bus: String = pair[0]
+		var slider := HSlider.new()
+		slider.min_value = 0.0
+		slider.max_value = 1.0
+		slider.step = 0.05
+		slider.value = Sound.volumes[bus]
+		slider.custom_minimum_size = Vector2(220, 24)
+		slider.value_changed.connect(func(v): Sound.set_volume(bus, v))
+		if bus == "SFX":
+			slider.drag_ended.connect(func(_c): Sound.ui("fs_dirt", 0.0, "SFX"))
+		var row := _row(pair[1], slider)
+		row.get_child(0).custom_minimum_size = Vector2(150, 0)
+		page.add_child(row)
+	var full := CheckBox.new()
+	full.text = "Fullscreen (F11)"
+	full.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN \
+		or Lang.setting("display", "fullscreen", false)
+	full.toggled.connect(func(on):
+		Lang.save_setting("display", "fullscreen", on)
+		if DisplayServer.get_name() != "headless":
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED))
+	page.add_child(full)
+	var logs := Button.new()
+	logs.text = "Open the log folder (for bug reports)"
+	logs.pressed.connect(func(): OS.shell_open(ProjectSettings.globalize_path("user://logs")))
+	page.add_child(logs)
+	var version := Label.new()
+	version.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	version.text = "Kyat Ywar %s" % ProjectSettings.get_setting("application/config/version", "")
+	version.add_theme_font_size_override("font_size", 13)
+	version.add_theme_color_override("font_color", Color(0.7, 0.65, 0.55))
+	page.add_child(version)
+	page.add_child(_back_button())
+	return page
+
+
+func _build_help() -> VBoxContainer:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 8)
+	page.custom_minimum_size = Vector2(640, 0)
+	page.add_child(_label("How to play", 26))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(660, 500)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 8)
+	scroll.add_child(body)
+	var sections := [
+		["Rules", [
+			"One of you is the ghost, wearing a traveler's face. The rest are travelers.",
+			"Travelers win by voting the ghost out. The ghost wins when there are as many ghosts as travelers, or when the third vote fails.",
+			"Night: the ghost transforms (T) and grabs (E). It can take one traveler per night.",
+			"Grabbed? Mash SPACE to struggle. Anyone close by can press E to pull you free.",
+			"At night you only see others inside your light, or from further off when their light is on or they stand under a lantern. Press L to turn your light off and hide.",
+			"Each face has an ability (Q) and a passive. The ghost can use its face's ability too, and may fake it.",
+			"Day: talk in the chat (Enter) or with quick chat (1–9), then vote to send someone away, or skip.",
+		]],
+		["Controls", [
+			"WASD or arrows: move  ·  Shift: run  ·  L: light on/off  ·  M: map",
+			"E: grab or pull free  ·  SPACE: struggle  ·  Q: ability",
+			"Ghost only: T transform  ·  G copy the face's small habits",
+			"Enter: chat  ·  1–9: quick chat  ·  Tab: watch the next player (when lost)  ·  F11: fullscreen  ·  Esc: menu",
+			"Host: F5 starts the match when 3–6 players are in.",
+		]],
+	]
+	for s in sections:
+		body.add_child(_label(s[0], 18, Color(0.95, 0.85, 0.6)))
+		for line in s[1]:
+			var l := _label("•  " + line, 14)
+			l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			l.set_meta("key", line)
+			l.text = "•  " + tr(line)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size = Vector2(630, 0)
+			body.add_child(l)
+	page.add_child(_back_button())
+	return page

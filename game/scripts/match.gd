@@ -366,6 +366,7 @@ func request_catch(target: int) -> void:
 	abilities.on_catch_attempt(ghost, target)
 	if abilities.use_protection(target):       # May Thu's first-aid kit
 		print("MATCH catch blocked by the kit: %s" % player_name(target))
+		abilities._fx.rpc("ab_maythu_steady_hands_block", village.player_pos(target), target)
 		_cooldown = CATCH_COOLDOWN
 		_toast_to(ghost, ["Your grip slips off {0}. Something protected them.", player_name(target)])
 		_toast_to(target, "Something grabbed at you and slipped off. The first-aid kit held!")

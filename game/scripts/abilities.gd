@@ -278,10 +278,16 @@ func request_use(tell: bool) -> void:
 	var pos: Vector2 = village.player_pos(who)
 	match ch:
 		"htet": _flash(who, pos)
-		"may_thu": _kit(who, pos, ghost)
+		"may_thu":
+			_fx.rpc("ab_maythu_steady_hands_revive", pos, who)
+			_kit(who, pos, ghost)
 		"zaw": _second_wind(who, tell)
-		"su_lae": _sweep(who, pos)
-		"daw_khin_mya": _listen(who, pos)
+		"su_lae":
+			_fx.rpc("ab_sulae_signal_sweep", pos, who)
+			_sweep(who, pos)
+		"daw_khin_mya":
+			_fx.rpc("ab_dkm_listen_swell", pos, who)
+			_listen(who, pos)
 		"kaung": _ring(who, pos)
 	_push()
 

@@ -24,6 +24,9 @@ var first_launch := true
 
 
 func _ready() -> void:
+	# First line of every log (bug reports): which build this is.
+	print("Kyat Ywar %s (Godot %s, %s)" % [ProjectSettings.get_setting("application/config/version", "?"),
+		Engine.get_version_info().string, OS.get_name()])
 	var latin: FontFile = load("res://assets/fonts/NotoSans.ttf")
 	var myanmar: FontFile = load("res://assets/fonts/NotoSansMyanmar.ttf")
 	latin.fallbacks = [myanmar]
@@ -61,9 +64,21 @@ func mark_intro_seen() -> void:
 
 
 func _save(key: String, value: Variant) -> void:
+	save_setting("game", key, value)
+
+
+## Any saved setting (user://settings.cfg).
+func setting(section: String, key: String, default: Variant) -> Variant:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS) != OK:
+		return default
+	return cfg.get_value(section, key, default)
+
+
+func save_setting(section: String, key: String, value: Variant) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS)
-	cfg.set_value("game", key, value)
+	cfg.set_value(section, key, value)
 	cfg.save(SETTINGS)
 
 

@@ -114,6 +114,11 @@ func is_playing() -> bool:
 	return visible
 
 
+## The id of the image on screen ("" when none).
+func current_id() -> String:
+	return str(_shot.get("id", ""))
+
+
 func play_intro() -> void:
 	var seq := []
 	for id in INTRO:
