@@ -87,6 +87,9 @@ var cam: Camera2D
 var overview_cam: Camera2D
 var labels: Node2D
 var current_loc := 0
+var spawner: MultiplayerSpawner
+var menu: LobbyMenu
+var player_list: Label
 var _fog_t := 0.0
 
 
@@ -113,23 +116,21 @@ func _ready() -> void:
 	_place_fog()
 	_build_labels()
 
-	player = Player.new()
-	player.name = "Htet"
-	player.position = SPAWN * T
-	for a in args:
-		if a.begins_with("--at="):           # test option: start at location N
-			var id := int(a.substr(5))
-			if LOCATIONS.has(id):
-				player.position = START_SPOTS.get(id, LOCATIONS[id].centre) * T
-	world.add_child(player)
+	spawner = MultiplayerSpawner.new()
+	spawner.name = "PlayerSpawner"
+	add_child(spawner)
+	spawner.spawn_path = spawner.get_path_to(world)
+	spawner.spawn_function = _spawn_player
+
 	cam = Camera2D.new()
+	cam.position = SPAWN * T
 	cam.limit_right = MAP.x * T
 	cam.limit_bottom = MAP.y * T
 	cam.limit_left = 0
 	cam.limit_top = 0
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 6.0
-	player.add_child(cam)
+	add_child(cam)
 	overview_cam = Camera2D.new()
 	overview_cam.position = Vector2(MAP) * T / 2.0
 	overview_cam.zoom = Vector2.ONE * 0.18
@@ -141,24 +142,162 @@ func _ready() -> void:
 	night = not ("--day" in args)
 	_apply_time()
 	cam.make_current()
+
+	menu = LobbyMenu.new()
+	add_child(menu)
+	Net.players_changed.connect(_on_players_changed)
+	Net.session_started.connect(_on_session_started)
+	Net.session_failed.connect(menu.show_status)
+	Net.session_ended.connect(_on_session_ended)
+
 	if "--overview" in args:
 		_set_overview(true)
 	if "--checkmap" in args:
+		menu.visible = false
 		_check_map()
+		return
+	_start_from_args(args)
+
+
+## Command-line start, for testing several copies on one computer:
+##   --host [--bind=127.0.0.1]   --join=ADDRESS   --solo
+##   --name=NAME   --char=htet|may_thu|zaw|su_lae|daw_khin_mya|kaung
+## --at=N, --autowalk and --day without --host/--join start a solo session.
+func _start_from_args(args: PackedStringArray) -> void:
+	var bind := "*"
+	var join := ""
+	for a in args:
+		if a.begins_with("--name="):
+			Net.my_name = a.substr(7)
+		elif a.begins_with("--char="):
+			Net.my_char = a.substr(7)
+		elif a.begins_with("--bind="):
+			bind = a.substr(7)
+		elif a.begins_with("--join="):
+			join = a.substr(7)
+	if "--host" in args:
+		Net.host(Net.PORT, bind)
+	elif not join.is_empty():
+		Net.join(join)
+	elif "--solo" in args or "--autowalk" in args or "--day" in args or Array(args).any(func(a): return a.begins_with("--at=")):
+		Net.start_solo()
+
+
+# --- players --------------------------------------------------------------------
+
+## The host (or solo game) spawns one traveler per player; the spawner copies
+## them to every client, including players who join later.
+func _on_players_changed() -> void:
+	_update_player_list()
+	if not Net.is_host():
+		return
+	for id in Net.players:
+		if not world.has_node("P%d" % id):
+			var info: Dictionary = Net.players[id]
+			spawner.spawn({"id": id, "char": info.char, "name": info.name, "pos": _spawn_pos(info.slot)})
+			if Net.online and id != 1:
+				set_night.rpc_id(id, night)
+	for p in _players():
+		if not Net.players.has(p.get_multiplayer_authority()):
+			p.queue_free()
+
+
+func _spawn_pos(slot: int) -> Vector2:
+	if Net.solo:
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--at=") and START_SPOTS.has(int(a.substr(5))):
+				return START_SPOTS[int(a.substr(5))] * T
+	return (SPAWN + Vector2.from_angle(slot * TAU / 6.0 - PI / 2.0) * 2.6) * T
+
+
+## Runs on every computer when a traveler is spawned.
+func _spawn_player(data: Dictionary) -> Node:
+	var p := Player.new()
+	p.name = "P%d" % data.id
+	p.char_id = data.char
+	p.display_name = data.name if Net.online else ""
+	p.position = data.pos
+	p.sync_pos = data.pos
+	p.night = night
+	p.set_multiplayer_authority(data.id, true)   # the traveler and its Sync child
+	p.ready.connect(_on_player_ready.bind(p), CONNECT_ONE_SHOT)
+	return p
+
+
+func _on_player_ready(p: Player) -> void:
+	p.add_to_group("players")
+	if p.is_local():
+		player = p
+		cam.position = p.position
+		cam.reset_smoothing()
+		current_loc = 0
+	_update_player_list()
+
+
+func _players() -> Array:
+	return get_tree().get_nodes_in_group("players")
+
+
+func _on_session_started() -> void:
+	menu.on_session_started()
+	_update_player_list()
+
+
+func _on_session_ended(reason: String) -> void:
+	player = null
+	for p in _players():
+		p.queue_free()
+	menu.on_session_ended(reason)
+	_update_player_list()
+
+
+func _update_player_list() -> void:
+	if player_list == null:
+		return
+	if not (Net.online or Net.solo):
+		player_list.get_parent().visible = false
+		return
+	player_list.get_parent().visible = Net.online
+	var lines := ["Players %d / %d   (%s)" % [Net.players.size(), Net.MAX_PLAYERS,
+		"you are the host" if Net.is_host() else "connected"]]
+	var ids := Net.players.keys()
+	ids.sort()
+	for id in ids:
+		var info: Dictionary = Net.players[id]
+		lines.append("%s%s  ·  %s" % ["▶ " if id == multiplayer.get_unique_id() else "   ",
+			info.name, Net.CHARACTER_NAMES.get(info.char, info.char)])
+	player_list.text = "\n".join(lines)
 
 
 # --- input / time --------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_time"):
-		night = not night
-		_apply_time()
+		if not Net.is_host():
+			_flash("Only the host can change day and night.")
+		elif Net.online:
+			set_night.rpc(not night)
+		else:
+			set_night(not night)
 	elif event.is_action_pressed("toggle_light"):
-		player.toggle_light()
+		if player:
+			player.toggle_light()
 	elif event.is_action_pressed("toggle_map"):
 		_set_overview(not overview_cam.is_current())
 	elif event.is_action_pressed("fullscreen"):
 		Controls.toggle_fullscreen()
+
+
+## The host decides day and night for everyone.
+@rpc("authority", "call_local", "reliable")
+func set_night(value: bool) -> void:
+	night = value
+	_apply_time()
+
+
+func _flash(text: String) -> void:
+	hud.text = text
+	get_tree().create_timer(2.0).timeout.connect(_update_hud)
 
 
 func _set_overview(on: bool) -> void:
@@ -171,7 +310,8 @@ func _set_overview(on: bool) -> void:
 
 func _apply_time() -> void:
 	ambient.color = Lighting.NIGHT_AMBIENT if night else Lighting.DAY_AMBIENT
-	player.set_night(night)
+	for p in _players():
+		p.set_night(night)
 	for l in lamp_lights:
 		l.enabled = night
 	for f in fogs:
@@ -183,10 +323,20 @@ func _update_hud() -> void:
 	var loc: Dictionary = LOCATIONS.get(current_loc, {"name": "-", "dark": false})
 	hud.text = "%d · %s%s   |   %s\n" % [current_loc, loc.name, "  (dark)" if loc.dark else "",
 		"NIGHT" if night else "DAY"] \
-		+ "Move: WASD / arrows   Run: Shift   Day/night: N   Light: L   Map: M   Fullscreen: F11"
+		+ "Move: WASD / arrows   Run: Shift   Day/night: N (host)   Light: L   Map: M   Menu: Esc"
 
 
 func _process(delta: float) -> void:
+	_fog_t += delta
+	for i in fogs.size():
+		var fog := fogs[i]
+		fog.position.x += (sin(_fog_t * 0.2 + i) * 6.0 + 5.0) * delta
+		if fog.position.x > MAP.x * T + 300:
+			fog.position.x = -300
+	if player == null or not is_instance_valid(player):
+		player = null
+		return
+	cam.position = player.position     # the camera follows the local traveler
 	var p := player.global_position
 	for f in fades:
 		var target := 0.3 if (f.rect as Rect2).has_point(p) else 1.0
@@ -197,12 +347,6 @@ func _process(delta: float) -> void:
 		current_loc = loc
 		player.light_radius = 0.62 if LOCATIONS[loc].dark else 1.0
 		_update_hud()
-	_fog_t += delta
-	for i in fogs.size():
-		var fog := fogs[i]
-		fog.position.x += (sin(_fog_t * 0.2 + i) * 6.0 + 5.0) * delta
-		if fog.position.x > MAP.x * T + 300:
-			fog.position.x = -300
 
 
 # --- locations -------------------------------------------------------------------
@@ -592,6 +736,21 @@ func _build_hud() -> void:
 	hud.add_theme_font_size_override("font_size", 15)
 	panel.add_child(hud)
 
+	var list_panel := PanelContainer.new()
+	list_panel.add_theme_stylebox_override("panel", style)
+	list_panel.anchor_left = 1.0
+	list_panel.anchor_right = 1.0
+	list_panel.offset_left = -330
+	list_panel.offset_right = -12
+	list_panel.offset_top = 12
+	list_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	list_panel.visible = false
+	layer.add_child(list_panel)
+	player_list = Label.new()
+	player_list.add_theme_color_override("font_color", Color(0.95, 0.9, 0.8))
+	player_list.add_theme_font_size_override("font_size", 14)
+	list_panel.add_child(player_list)
+
 
 # --- map check -----------------------------------------------------------------------
 
@@ -605,7 +764,7 @@ func _check_map() -> void:
 	var circle := CircleShape2D.new()
 	circle.radius = 14.0
 	q.shape = circle
-	q.exclude = [player.get_rid()]
+	q.collision_mask = 1          # the world only, not players
 	var step := 32
 	var gw := MAP.x * T / step
 	var gh := MAP.y * T / step

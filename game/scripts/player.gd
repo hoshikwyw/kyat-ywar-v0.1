@@ -4,6 +4,12 @@ extends CharacterBody2D
 ## Builds its body and prop animations from the sprite-kit strips in
 ## res://assets/characters/<id>/<day|night>/ (160x192 frames, 10 fps,
 ## idle/walk/run x down/up/left/right). 8-direction movement, 4-direction art.
+##
+## Multiplayer: the peer that owns this traveler (its multiplayer authority)
+## reads input and moves it; a MultiplayerSynchronizer shares sync_pos, facing,
+## anim and light_on with everyone else, who draw it smoothed.
+## Players are on collision layer 2 and only collide with the world (layer 1),
+## so travelers can walk through each other.
 
 const FRAME := Vector2i(160, 192)
 const FPS := 10.0
@@ -18,6 +24,10 @@ var night := true
 var light_on := true
 var facing := "down"
 var anim := "idle"
+## Shown above the head in multiplayer.
+var display_name := ""
+## Position shared over the network (the owner writes it, others follow it).
+var sync_pos := Vector2.ZERO
 ## Scripted walk for testing and screenshots (start the game with: -- --autowalk).
 var autopilot := false
 
@@ -33,8 +43,27 @@ var _auto_t := 0.0
 static var _frames_cache := {}
 
 
+## The synchronizer must exist before the traveler enters the tree, so the
+## spawner can set its authority (set_multiplayer_authority(id, true)).
+func _init() -> void:
+	var sync := MultiplayerSynchronizer.new()
+	sync.name = "Sync"
+	var cfg := SceneReplicationConfig.new()
+	for prop_name in [":sync_pos", ":facing", ":anim", ":light_on"]:
+		cfg.add_property(NodePath(prop_name))
+		cfg.property_set_spawn(NodePath(prop_name), true)
+		if prop_name != ":sync_pos":
+			cfg.property_set_replication_mode(NodePath(prop_name), SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+	sync.replication_config = cfg
+	sync.replication_interval = 1.0 / 30.0
+	add_child(sync)
+
+
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	collision_layer = 2
+	collision_mask = 1
+	sync_pos = position
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = 14.0
@@ -49,8 +78,28 @@ func _ready() -> void:
 	# Hand-held light (phone torch / lamp), carried at chest height.
 	lights = Lighting.add_light(self, Vector2(0, -70), LIGHT_SCALE, 1.15, Color(1.0, 0.9, 0.75))
 
-	autopilot = "--autowalk" in OS.get_cmdline_user_args()
+	if not display_name.is_empty():
+		var tag := Label.new()
+		tag.text = display_name
+		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tag.size = Vector2(200, 20)
+		tag.position = Vector2(-100, -178)
+		tag.add_theme_font_size_override("font_size", 14)
+		tag.add_theme_color_override("font_color", Color(1, 0.95, 0.85))
+		tag.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.05))
+		tag.add_theme_constant_override("outline_size", 5)
+		tag.light_mask = Lighting.PROP_LAYER   # readable in light, hidden in the dark
+		tag.z_index = 1           # under roofs and canopies, so tags never give away a hiding spot
+		add_child(tag)
+
+
+	autopilot = is_local() and "--autowalk" in OS.get_cmdline_user_args()
 	_apply_variant()
+
+
+## True on the computer that controls this traveler.
+func is_local() -> bool:
+	return is_multiplayer_authority()
 
 
 func set_night(value: bool) -> void:
@@ -59,8 +108,9 @@ func set_night(value: bool) -> void:
 
 
 func toggle_light() -> void:
-	light_on = not light_on
-	_update_light()
+	if is_local():
+		light_on = not light_on
+		_update_light()
 
 
 func _update_light() -> void:
@@ -132,6 +182,9 @@ func _physics_process(delta: float) -> void:
 	_light_k = move_toward(_light_k, light_radius, delta * 0.8)
 	for l in lights:
 		l.texture_scale = LIGHT_SCALE * _light_k
+	if not is_local():
+		_follow_network(delta)
+		return
 	var input := _read_input(delta)
 	var running := Input.is_action_pressed("run") or (autopilot and fmod(_auto_t, 12.0) > 8.0)
 	velocity = input * (run_speed if running else walk_speed)
@@ -145,6 +198,20 @@ func _physics_process(delta: float) -> void:
 		anim = "run" if running else "walk"
 	else:
 		anim = "idle"
+	sync_pos = position
+	_play()
+
+
+## Remote travelers: glide to the shared position, show the shared state.
+var _last_light := true
+func _follow_network(delta: float) -> void:
+	if position.distance_to(sync_pos) > 256.0:
+		position = sync_pos          # too far behind (or just spawned): jump
+	else:
+		position = position.lerp(sync_pos, clampf(delta * 14.0, 0.0, 1.0))
+	if light_on != _last_light:
+		_last_light = light_on
+		_update_light()
 	_play()
 
 

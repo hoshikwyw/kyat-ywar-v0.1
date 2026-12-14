@@ -8,7 +8,28 @@ The first-release 2D game. The 3D track is separate and unchanged (see `../VERSI
 - **Open in the Godot editor:** double-click `edit.cmd`.
 - Godot 4.8 was installed with `winget install GodotEngine.GodotEngine`. The scripts look for it in the winget folder, then on `PATH`.
 
-## Current state: milestone 3 (the full village map)
+## Current state: milestone 4 (local multiplayer, 2–6 players)
+
+The game opens with a menu over the village: **Host a game**, **Join** (type the host's address), or **Walk around alone**. Pick a name and a traveler (or "any free traveler").
+
+- **One player hosts**, up to 5 more join: over the same Wi-Fi/LAN, or from anywhere through a free VPN (Tailscale or ZeroTier) as the release plan says. The game uses **UDP port 7777**.
+- **First time hosting:** Windows Firewall asks whether Godot may use the network. Allow it on **private networks**, or friends can't connect.
+- After hosting, the menu lists this computer's addresses for friends to type (a Tailscale address starts with 100.). Press **Esc** to close or reopen the menu; it also has **Leave the game**.
+- **The host keeps the session:** the player list, who plays which traveler (each traveler only once), and day/night (only the host's **N** works; late joiners get the current time).
+- **Each player moves their own traveler**, and the others see it smoothed (about 30 updates a second). Travelers can walk through each other.
+- **Name tags** are only readable in light, and sit under roofs and canopies, so they never reveal a hidden player.
+- **Top-right:** the player list (▶ marks you).
+
+**Test several copies on one computer** (console exe, each in its own terminal):
+```
+Godot_v4.8-stable_win64_console.exe --path . -- --host --bind=127.0.0.1 --name=Aye --char=htet
+Godot_v4.8-stable_win64_console.exe --path . -- --join=127.0.0.1 --name=Bo --char=su_lae --autowalk
+```
+Options: `--host` `--bind=IP` `--join=ADDRESS` `--solo` `--name=NAME` `--char=ID` (htet, may_thu, zaw, su_lae, daw_khin_mya, kaung).
+
+Not in yet: roles, the ghost, the vision mask (other players only drawn inside your light and line of sight), chat. Those come with milestone 5 (core loop).
+
+## The village map (milestone 3)
 
 `scenes/village.tscn` (the main scene) is the whole village: one compact map (56×60 tiles) with all 8 locations, laid out like the paper prototype map.
 
@@ -50,6 +71,8 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 | `scripts/lighting.gd` | Night ambient colours and the light pairs (see below) |
 | `scripts/village.gd` | The village map: locations, zones, paths, river, barriers, dressing, fog, HUD, map check |
 | `scripts/controls.gd` | Input actions shared by all scenes |
+| `scripts/net.gd` | Autoload "Net": host/join, player list, traveler assignment |
+| `scripts/lobby_menu.gd` | Start menu: name, traveler, host, join, solo, leave |
 | `scripts/test_village.gd` | Milestone 2 test map |
 | `assets/` | Copies of the art the game uses. **Don't edit here**: edit in `art/2d`, then run `bash tools/sync_art.sh` |
 
@@ -69,5 +92,4 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 
 ## Next (plan milestones)
 
-- 4: local multiplayer (host + clients, 2–6 players).
 - 5: core loop (night, day, vote, catching, win checks).

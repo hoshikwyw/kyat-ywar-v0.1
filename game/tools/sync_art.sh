@@ -13,7 +13,7 @@ copy_char() { # id  folder
   cp "$src"/sheets_1x/body/*-strip.png "$src"/sheets_1x/prop/*-strip.png "$DST/characters/$id/day/"
   cp "$src"/night/sheets_1x/body/*-strip.png "$src"/night/sheets_1x/prop/*-strip.png "$DST/characters/$id/night/"
 }
-copy_char htet test_htet
+for c in htet may_thu zaw su_lae daw_khin_mya kaung; do copy_char "$c" "test_$c"; done
 
 mkdir -p "$DST/tileset/ground" "$DST/tileset/terrain" "$DST/tileset/props" "$DST/tileset/effects"
 # All 1x tileset files (the @2x copies stay in art/2d).
