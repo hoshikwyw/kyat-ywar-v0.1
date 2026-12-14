@@ -60,6 +60,58 @@ const SPECS := {
 		"collide_ellipses": [[64, 66, 50, 16]],
 		"occluder_polys": [[14, 78, 40, 30, 100, 34, 116, 78]],
 	},
+	"teashop": {
+		"body": "teashop_body", "size": [512, 384], "top": "teashop_roof",
+		"collide_rects": [[26, 344, 9, 20], [250, 344, 9, 20], [478, 344, 9, 20],
+			[76, 210, 68, 40], [216, 240, 68, 40], [366, 210, 68, 40],
+			[290, 96, 170, 56], [24, 120, 464, 30]],
+		"occluder_rects": [[24, 40, 464, 112]],
+		"fade_rect": [24, 140, 464, 230],
+	},
+	# Record office and old building: solid for now (closed doors). Interiors
+	# will be separate rooms reached through the doors (later milestone).
+	"record_office": {
+		"body": "record_office_body", "size": [320, 352], "top": "record_office_roof",
+		"collide_rects": [[14, 250, 292, 92]],
+		"occluder_rects": [[14, 176, 292, 164]],
+	},
+	"old_building": {
+		"body": "old_building_body", "size": [512, 576], "top": "old_building_roof",
+		"collide_rects": [[28, 470, 456, 90]],
+		"occluder_rects": [[28, 150, 456, 410]],
+	},
+	"old_building_stairs": {"body": "old_building_stairs", "size": [128, 192]},
+	"toddy_palm": {
+		"body": "toddy_palm_trunk", "size": [96, 400], "top": "toddy_palm_crown",
+		"top_size": [240, 208], "top_centre": [48, 26],
+		"collide_ellipses": [[48, 390, 12, 6]],
+		"occluder_rects": [[42, 20, 12, 370]],
+	},
+	"fence": {"body": "fence_bamboo_straight", "size": [64, 64], "collide_rects": [[0, 40, 64, 10]]},
+	"fence_broken": {"body": "fence_bamboo_broken", "size": [64, 64], "collide_rects": [[8, 50, 8, 12]]},
+	"low_wall": {
+		"body": "low_wall_straight", "size": [64, 64],
+		"collide_rects": [[0, 30, 64, 30]], "occluder_rects": [[0, 30, 64, 30]],
+	},
+	"rock_4": {"body": "rock_4", "size": [64, 64], "collide_ellipses": [[32, 46, 18, 8]]},
+	"reeds_1": {"body": "reeds_1", "size": [64, 96]},
+	"reeds_2": {"body": "reeds_2", "size": [64, 96]},
+	"reeds_3": {"body": "reeds_3", "size": [64, 96]},
+	"boat": {"body": "boat_small", "size": [288, 128], "collide_ellipses": [[144, 67, 130, 34]]},
+	"van": {
+		"body": "van", "size": [448, 256],
+		"collide_polys": [[60, 222, 435, 222, 395, 156, 20, 156]],
+		"occluder_polys": [[60, 222, 435, 222, 395, 156, 20, 156]],
+	},
+	"loudspeaker_pole": {
+		"body": "loudspeaker_pole", "size": [128, 500],
+		"collide_ellipses": [[64, 488, 10, 5]],
+		"occluder_rects": [[57, 30, 15, 460]],
+	},
+	"sign": {
+		"body": "village_sign_broken", "size": [160, 208],
+		"collide_rects": [[30, 186, 10, 14], [118, 186, 10, 14]],
+	},
 }
 
 
@@ -88,6 +140,10 @@ static func build(kind: String, pos: Vector2, world: Node2D, tops: Node2D) -> Di
 		cs.shape = shape
 		cs.position = Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0) - origin
 		node.add_child(cs)
+	for p in s.get("collide_polys", []):
+		var cpp := CollisionPolygon2D.new()
+		cpp.polygon = _poly(p, origin)
+		node.add_child(cpp)
 	for e in s.get("collide_ellipses", []):
 		var cp := CollisionPolygon2D.new()
 		cp.polygon = _ellipse(e, origin)

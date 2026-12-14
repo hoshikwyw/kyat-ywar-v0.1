@@ -24,6 +24,10 @@ var autopilot := false
 var body: AnimatedSprite2D
 var prop: AnimatedSprite2D
 var lights: Array[PointLight2D] = []
+## 1.0 = normal light radius; dark zones (River Path, Forest Edge) lower it.
+var light_radius := 1.0
+var _light_k := 1.0
+const LIGHT_SCALE := 1.5
 
 var _auto_t := 0.0
 static var _frames_cache := {}
@@ -43,7 +47,7 @@ func _ready() -> void:
 	add_child(prop)  # props (camera, bag, lamp) draw over the body
 
 	# Hand-held light (phone torch / lamp), carried at chest height.
-	lights = Lighting.add_light(self, Vector2(0, -70), 1.5, 1.15, Color(1.0, 0.9, 0.75))
+	lights = Lighting.add_light(self, Vector2(0, -70), LIGHT_SCALE, 1.15, Color(1.0, 0.9, 0.75))
 
 	autopilot = "--autowalk" in OS.get_cmdline_user_args()
 	_apply_variant()
@@ -125,6 +129,9 @@ func _feet_row(sf: SpriteFrames) -> float:
 
 
 func _physics_process(delta: float) -> void:
+	_light_k = move_toward(_light_k, light_radius, delta * 0.8)
+	for l in lights:
+		l.texture_scale = LIGHT_SCALE * _light_k
 	var input := _read_input(delta)
 	var running := Input.is_action_pressed("run") or (autopilot and fmod(_auto_t, 12.0) > 8.0)
 	velocity = input * (run_speed if running else walk_speed)
