@@ -41,6 +41,17 @@ var tag: Label
 ## Test bots steer with this instead of the keyboard.
 var steer := Vector2.ZERO
 var _shown_ghost := false
+## Milestone 6. Seconds of Zaw's Second wind left (local, set by the host).
+var boost_t := 0.0
+const BOOST := 1.6
+## Set by the match each frame: shaken travelers' lights flicker.
+var shaken := false
+## The face's small habits (Kaung's blinking camera light, Zaw's two taps).
+## Always on for travelers; a ghost wearing the face has to switch it on (G).
+## Synced, because everyone sees it.
+var tell_on := true
+var _led: ColorRect
+var _led_t := 0.0
 ## Scripted walk for testing and screenshots (start the game with: -- --autowalk).
 var autopilot := false
 
@@ -62,7 +73,7 @@ func _init() -> void:
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "Sync"
 	var cfg := SceneReplicationConfig.new()
-	for prop_name in [":sync_pos", ":facing", ":anim", ":light_on", ":ghost_form"]:
+	for prop_name in [":sync_pos", ":facing", ":anim", ":light_on", ":ghost_form", ":tell_on"]:
 		cfg.add_property(NodePath(prop_name))
 		cfg.property_set_spawn(NodePath(prop_name), true)
 		if prop_name != ":sync_pos":
@@ -105,6 +116,16 @@ func _ready() -> void:
 		tag.z_index = 1           # under roofs and canopies, so tags never give away a hiding spot
 		add_child(tag)
 
+	if char_id == "kaung":
+		# The action camera's recording light on his bag strap. Unshaded: a
+		# small red dot that shows even in the dark.
+		_led = ColorRect.new()
+		_led.size = Vector2(3, 3)
+		_led.color = Color(1.0, 0.12, 0.08)
+		var mat := CanvasItemMaterial.new()
+		mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		_led.material = mat
+		add_child(_led)
 
 	autopilot = is_local() and "--autowalk" in OS.get_cmdline_user_args()
 	_apply_variant()
@@ -202,8 +223,14 @@ func _feet_row(sf: SpriteFrames) -> float:
 
 func _physics_process(delta: float) -> void:
 	_light_k = move_toward(_light_k, light_radius, delta * 0.8)
+	# Shaken: the light flickers (everyone sees it; it never shows a team).
+	var flicker := 1.0
+	if shaken and randf() < 0.25:
+		flicker = randf_range(0.15, 0.8)
 	for l in lights:
 		l.texture_scale = LIGHT_SCALE * _light_k
+		l.energy = 1.15 * flicker
+	_update_led(delta)
 	if not is_local():
 		_follow_network(delta)
 		return
@@ -212,7 +239,10 @@ func _physics_process(delta: float) -> void:
 		_update_light()
 	var input := Vector2.ZERO if frozen else _read_input(delta)
 	var running := Input.is_action_pressed("run") or (autopilot and fmod(_auto_t, 12.0) > 8.0)
-	velocity = input * (run_speed if running else walk_speed)
+	boost_t = maxf(0.0, boost_t - delta)
+	if boost_t > 0.0:
+		running = true
+	velocity = input * (run_speed * (BOOST if boost_t > 0.0 else 1.0) if running else walk_speed)
 	move_and_slide()
 
 	if input.length() > 0.1:
@@ -243,6 +273,17 @@ func _follow_network(delta: float) -> void:
 		_last_light = light_on
 		_update_light()
 	_play()
+
+
+## Kaung's camera light: blinks when the habit is on (a real Kaung), steady
+## when a ghost wearing his face hasn't switched it on.
+func _update_led(delta: float) -> void:
+	if _led == null:
+		return
+	_led_t += delta
+	var spots := {"down": Vector2(8, -105), "left": Vector2(-5, -105), "right": Vector2(3, -105)}
+	_led.visible = not ghost_form and spots.has(facing) and (not tell_on or fmod(_led_t, 1.2) < 0.6)
+	_led.position = spots.get(facing, Vector2.ZERO) + Vector2(body.position.x, 0)
 
 
 func _read_input(delta: float) -> Vector2:

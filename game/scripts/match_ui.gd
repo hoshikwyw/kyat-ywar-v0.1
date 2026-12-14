@@ -17,12 +17,19 @@ var vote_box: VBoxContainer
 var end_label: Label
 var _toast_t := 0.0
 var _vote_key := ""
+var ab: Abilities
+var ability_label: Label
+var notes_panel: PanelContainer
+var notes_label: Label
+var white: ColorRect
 
 
-func setup(match_node: Match) -> void:
+func setup(match_node: Match, abilities: Abilities) -> void:
 	m = match_node
+	ab = abilities
 	m.changed.connect(_refresh)
 	m.toast.connect(show_toast)
+	ab.note_added.connect(_on_note)
 
 
 func _ready() -> void:
@@ -59,12 +66,76 @@ func _ready() -> void:
 	vote_panel.add_child(vote_box)
 
 	end_label = _label(15, Vector2(0, 230), Control.PRESET_CENTER_TOP, Color(0.95, 0.9, 0.8))
+
+	# Milestone 6: the ability line (bottom right), Htet's field notes, the flash.
+	ability_label = Label.new()
+	ability_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	ability_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	ability_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ability_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ability_label.position += Vector2(-16, -16)
+	ability_label.add_theme_font_size_override("font_size", 15)
+	ability_label.add_theme_color_override("font_color", Color(0.75, 0.9, 1.0))
+	ability_label.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.08))
+	ability_label.add_theme_constant_override("outline_size", 6)
+	add_child(ability_label)
+
+	notes_panel = PanelContainer.new()
+	notes_panel.add_theme_stylebox_override("panel", _panel_style())
+	notes_panel.position = Vector2(12, 110)
+	notes_panel.custom_minimum_size = Vector2(330, 0)
+	notes_panel.visible = false
+	add_child(notes_panel)
+	notes_label = _text("", 13)
+	notes_label.custom_minimum_size = Vector2(300, 0)
+	notes_panel.add_child(notes_label)
+
+	white = ColorRect.new()
+	white.set_anchors_preset(Control.PRESET_FULL_RECT)
+	white.color = Color(1, 1, 0.97, 0.0)
+	white.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(white)
 	_refresh()
 
 
 func show_toast(text: String) -> void:
 	toast_label.text = text
-	_toast_t = 7.0
+	_toast_t = 7.0 + text.length() / 40.0     # long messages stay longer
+
+
+## Htet's camera flash, seen up close.
+func white_flash() -> void:
+	white.color.a = 0.85
+	create_tween().tween_property(white, "color:a", 0.0, 0.6)
+
+
+func _on_note(text: String) -> void:
+	if not text.is_empty():
+		show_toast("Field notes: " + text)
+	notes_label.text = "Field notes\n" + "\n".join(ab.notes)
+
+
+func _update_ability() -> void:
+	var me := m.me()
+	var t := ""
+	if m.running() and m.is_alive(me) and m.phase != Match.Phase.ROLES:
+		var info := Abilities.info_for(ab.char_of(me))
+		if not info.is_empty():
+			t = ab.charge_text(me)
+			if ab.is_shaken(me):
+				t = "You are shaken (%d s)\n" % ceili(ab.shaken[me]) + t
+			if ab.is_blinded(me):
+				t = "Blinded!\n" + t
+			if m.my_role == "ghost":
+				t += "\nG: habits %s" % ("ON (you look real)" if _ghost_habits() else "OFF")
+	ability_label.text = t
+	notes_panel.visible = not ab.notes.is_empty() and m.running() \
+		and (m.phase == Match.Phase.DAY or m.phase == Match.Phase.VOTE or m.phase == Match.Phase.RESULT)
+
+
+func _ghost_habits() -> bool:
+	var p := m.village.player as Player if m.village else null
+	return p != null and p.tell_on
 
 
 func _process(delta: float) -> void:
@@ -83,6 +154,7 @@ func _process(delta: float) -> void:
 		phase_label.text = "%s   %d:%02d" % [what, mins, secs]
 	_update_hold()
 	_update_hints()
+	_update_ability()
 
 
 func _refresh() -> void:
@@ -133,9 +205,9 @@ func _update_hints() -> void:
 		t = "You are one of the lost.  Tab: watch another player.  Enter: talk with the lost."
 	elif m.phase == Match.Phase.NIGHT:
 		if m.my_role == "ghost":
-			t = "T: transform    E: catch (in ghost form, next to a traveler)"
+			t = "T: transform    E: catch (in ghost form, next to a traveler)    Q: your face's ability"
 		else:
-			t = "Stay close to others.  E: pull a held traveler free."
+			t = "Stay close to others.  E: pull a held traveler free.  Q: your ability"
 	elif m.phase == Match.Phase.DAY:
 		t = "Talk it over.  Enter: chat"
 	elif m.phase == Match.Phase.VOTE:

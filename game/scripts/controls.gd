@@ -11,6 +11,7 @@ static func setup() -> void:
 		"fullscreen": [KEY_F11], "toggle_map": [KEY_M],
 		"interact": [KEY_E], "struggle": [KEY_SPACE], "transform": [KEY_T],
 		"start_match": [KEY_F5], "spectate_next": [KEY_TAB],
+		"ability": [KEY_Q], "habit": [KEY_G],
 	}
 	for action in keys:
 		if InputMap.has_action(action):

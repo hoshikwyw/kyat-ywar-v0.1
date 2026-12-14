@@ -93,6 +93,7 @@ var player_list: Label
 var match_node: Match
 var match_ui: MatchUI
 var chat: Chat
+var abilities: Abilities
 var _spectate_i := 0
 var _transform_t := -1.0       # >= 0 while the ghost is transforming
 const TRANSFORM_TIME := 2.0
@@ -155,8 +156,15 @@ func _ready() -> void:
 	match_node.name = "Match"
 	match_node.village = self
 	add_child(match_node)
+	abilities = Abilities.new()
+	abilities.name = "Abilities"
+	abilities.m = match_node
+	abilities.village = self
+	match_node.abilities = abilities
+	add_child(abilities)
+	match_node.role_set.connect(_on_role_set)
 	match_ui = MatchUI.new()
-	match_ui.setup(match_node)
+	match_ui.setup(match_node, abilities)
 	add_child(match_ui)
 	chat = Chat.new()
 	chat.name = "Chat"
@@ -216,6 +224,7 @@ func _on_players_changed() -> void:
 			if Net.online and id != 1:
 				set_night.rpc_id(id, night)
 				match_node.send_state_to(id)
+				abilities.send_state_to(id)
 	for p in _players():
 		if not Net.players.has(p.get_multiplayer_authority()):
 			p.queue_free()
@@ -283,9 +292,26 @@ func _update_player_list() -> void:
 	ids.sort()
 	for id in ids:
 		var info: Dictionary = Net.players[id]
-		lines.append("%s%s  ·  %s" % ["▶ " if id == multiplayer.get_unique_id() else "   ",
-			info.name, Net.CHARACTER_NAMES.get(info.char, info.char)])
+		lines.append("%s%s  ·  %s%s" % ["▶ " if id == multiplayer.get_unique_id() else "   ",
+			info.name, Net.CHARACTER_NAMES.get(info.char, info.char), _condition(id)])
 	player_list.text = "\n".join(lines)
+
+
+## May Thu's passive (Triage awareness): conditions in the player list.
+## Only on May Thu's computer, and only during a match.
+var _list_key := ""
+func _condition(id: int) -> String:
+	var m := match_node
+	if m == null or not m.running() or abilities.char_of(multiplayer.get_unique_id()) != "may_thu" \
+			or not m.is_alive(multiplayer.get_unique_id()):
+		return ""
+	if not m.is_alive(id):
+		return "   [lost]"
+	if not m.hold.is_empty() and m.hold.target == id:
+		return "   [BEING TAKEN]"
+	if abilities.is_shaken(id):
+		return "   [shaken]"
+	return "   [ok]"
 
 
 # --- input / time --------------------------------------------------------------
@@ -350,7 +376,28 @@ func _update_hud() -> void:
 	hud.text = "%d · %s%s" % [current_loc, loc.name, "  (dark)" if loc.dark else ""] \
 		+ ("" if running else "   ·   %s" % ("night" if night else "day")) \
 		+ "\nWASD move · Shift run · L light · M map · Esc menu" \
-		+ ("" if running or not Net.is_host() else " · N day/night")
+		+ ("" if running or not Net.is_host() else " · N day/night") \
+		+ _route_sense()
+
+
+## Zaw's passive (Route sense): which way the connected locations are, from
+## where he stands. Most useful in the dark zones and the fog.
+var _route_text := ""
+func _route_sense() -> String:
+	if player == null or not is_instance_valid(player) or player.char_id != "zaw" or player.ghost_form:
+		return ""
+	var arrows := ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"]
+	var parts := []
+	for c in CONNECTIONS:
+		if current_loc in c:
+			var other: int = c[1] if c[0] == current_loc else c[0]
+			var off: Vector2 = LOCATIONS[other].centre * T - player.position
+			parts.append("%s %s" % [arrows[wrapi(roundi(off.angle() / (PI / 4.0)), 0, 8)], LOCATIONS[other].name])
+	return "" if parts.is_empty() else "\nRoute sense:  " + "   ".join(parts)
+
+
+func location_name(pos: Vector2) -> String:
+	return LOCATIONS.get(zone_at(pos), {"name": "?"}).name
 
 
 func _process(delta: float) -> void:
@@ -374,6 +421,10 @@ func _process(delta: float) -> void:
 	if loc != current_loc:
 		current_loc = loc
 		player.light_radius = 0.62 if LOCATIONS[loc].dark else 1.0
+		_update_hud()
+	var rs := _route_sense()
+	if rs != _route_text:
+		_route_text = rs
 		_update_hud()
 
 
@@ -943,7 +994,83 @@ func _match_input(event: InputEvent) -> bool:
 	if event.is_action_pressed("struggle") and not m.hold.is_empty() and m.hold.target == me:
 		m.struggle.rpc_id(1)
 		return true
+	if event.is_action_pressed("ability"):
+		abilities.request_use.rpc_id(1, player.tell_on)
+		return true
+	if event.is_action_pressed("habit") and m.my_role == "ghost":
+		player.tell_on = not player.tell_on
+		match_ui.show_toast(("You copy %s's small habits now." if player.tell_on else
+			"You stop copying %s's small habits.") % m.face_name(me))
+		return true
 	return false
+
+
+## A new role: travelers always have their face's habits; a ghost starts without
+## them (the subtle tell) until it presses G.
+func _on_role_set(role: String) -> void:
+	if player and is_instance_valid(player):
+		player.tell_on = role != "ghost"
+
+
+## Ability effects everyone can see (sent by the host).
+func show_fx(kind: String, pos: Vector2, who: int) -> void:
+	match kind:
+		"flash":
+			var fx := Node2D.new()
+			fx.position = pos
+			world.add_child(fx)
+			var ls := Lighting.add_light(fx, Vector2(0, -70), 7.0, 4.0, Color(1, 1, 0.95))
+			var tw := fx.create_tween()
+			for l in ls:
+				tw.parallel().tween_property(l, "energy", 0.0, 0.7).set_ease(Tween.EASE_IN)
+			tw.tween_callback(fx.queue_free)
+			if player and is_instance_valid(player) and player.position.distance_to(pos) < 700.0:
+				match_ui.white_flash()
+		"taps":
+			var p := _node(who)
+			if p and p.visible:
+				_float_text(p, "tap tap", 0.9)
+		"ring":
+			var fx := Node2D.new()
+			fx.position = pos
+			world.add_child(fx)
+			var ls := Lighting.add_light(fx, Vector2(0, -10), 0.6, 1.4, Color(0.6, 0.85, 1.0))
+			var label := Label.new()
+			label.text = "♪ ring ring ♪"
+			label.position = Vector2(-60, -60)
+			label.size = Vector2(120, 20)
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			label.add_theme_color_override("font_color", Color(0.75, 0.9, 1.0))
+			label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.1))
+			label.add_theme_constant_override("outline_size", 5)
+			label.material = CanvasItemMaterial.new()
+			(label.material as CanvasItemMaterial).light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			fx.add_child(label)
+			var tw := fx.create_tween().set_loops(int(Abilities.RING_TIME / 0.8))
+			tw.tween_property(ls[0], "energy", 0.2, 0.4)
+			tw.parallel().tween_property(ls[1], "energy", 0.2, 0.4)
+			tw.tween_property(ls[0], "energy", 1.4, 0.4)
+			tw.parallel().tween_property(ls[1], "energy", 1.4, 0.4)
+			get_tree().create_timer(Abilities.RING_TIME).timeout.connect(fx.queue_free)
+
+
+func _float_text(p: Node2D, text: String, seconds: float) -> void:
+	var label := Label.new()
+	label.text = text
+	label.position = Vector2(-50, -200)
+	label.size = Vector2(100, 20)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
+	label.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.05))
+	label.add_theme_constant_override("outline_size", 4)
+	label.light_mask = Lighting.PROP_LAYER
+	label.z_index = 1
+	p.add_child(label)
+	var tw := label.create_tween()
+	tw.tween_property(label, "position:y", -225.0, seconds)
+	tw.parallel().tween_property(label, "modulate:a", 0.0, seconds)
+	tw.tween_callback(label.queue_free)
 
 
 func _nearest_traveler(max_d: float) -> int:
@@ -969,6 +1096,12 @@ func _update_match_view(delta: float) -> void:
 		var gone := m.running() and not m.is_alive(id)
 		p.visible = not gone
 		p.held = not m.hold.is_empty() and (m.hold.target == id or m.hold.ghost == id)
+		p.shaken = m.running() and abilities.is_shaken(id)
+	if abilities.char_of(me) == "may_thu":       # keep the triage list fresh
+		var key := "%s|%s|%s" % [str(m.alive), str(m.hold), str(abilities.shaken.keys())]
+		if key != _list_key:
+			_list_key = key
+			_update_player_list()
 	if player == null or not is_instance_valid(player):
 		return
 	if _transform_t >= 0.0:
@@ -1022,6 +1155,7 @@ func _physics_process(delta: float) -> void:
 	if m.my_role == "ghost":
 		if not player.ghost_form:
 			if _transform_t < 0.0:
+				abilities.request_use.rpc_id(1, player.tell_on)   # the face's trick first
 				_transform_t = 0.0
 			return
 		var target := _nearest_traveler(INF)
@@ -1037,3 +1171,7 @@ func _physics_process(delta: float) -> void:
 		player.steer = Vector2.from_angle(_bot_t * 0.5 + me % 7).normalized() * 0.6
 		if not m.hold.is_empty() and m.hold.target == me and randf() < 0.12:
 			m.struggle.rpc_id(1)
+		# Abilities now and then (the host refuses when on cooldown or used up).
+		var held_htet: bool = player.char_id == "htet" and not m.hold.is_empty() and m.hold.target == me
+		if randf() < (0.05 if held_htet else 0.003):
+			abilities.request_use.rpc_id(1, player.tell_on)

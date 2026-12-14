@@ -8,7 +8,30 @@ The first-release 2D game. The 3D track is separate and unchanged (see `../VERSI
 - **Open in the Godot editor:** double-click `edit.cmd`.
 - Godot 4.8 was installed with `winget install GodotEngine.GodotEngine`. The scripts look for it in the winget folder, then on `PATH`.
 
-## Current state: milestone 5 (the core game loop)
+## Milestone 6: character abilities
+
+Every face has one active ability (**Q**) and one passive, from `docs/ABILITIES_COMPARISON_v0.1.md` (decided 2026-12-11). The design gives three active options per character (one chosen per match); this milestone builds the option that works with what the game has now. The bottom-right line shows your ability and its cooldown.
+
+| Face | Q (active) | Limit | Passive |
+|---|---|---|---|
+| Htet Aung | **Flash**: frees anyone being held near him (himself too) and blinds a ghost close by for 3 s (can't move or grab) | once per match | **Field notes**: catches, grabs and escapes he sees are logged with night, time and place (shown as a panel in the day) |
+| May Thu Kyaw | **First-aid kit**: the nearest traveler (or herself) is protected; the next catch attempt on them fails | once per match, day or night | **Triage awareness**: her player list shows ok / shaken / BEING TAKEN / lost |
+| Zaw Min Htike | **Second wind**: 4 s sprint at 1.6× running speed | once per night | **Route sense**: the HUD shows which way the connected locations are |
+| Su Lae Yee | **Signal sweep**: direction and strength of the latest interference (a transformation, a grab or a ringtone) within the last 60 s | 45 s cooldown | Quick fix (no repair objectives yet) |
+| Daw Khin Mya | **Listen**: direction of the nearest footsteps (walking or running) or a ghost's whisper | 30 s cooldown | Old script (no records yet) |
+| Kaung Khant | **Ringtone**: his phone rings 260 px ahead of him for 8 s; everyone nearby gets the direction, and anyone can see the glow | 40 s cooldown | **Light feet**: Listen can't hear him walking (running, yes) |
+
+**Shaken** (from `docs/GAMEPLAY_RULES.md`): 20 s after breaking free, or after seeing a catch within about 9 tiles. Struggling is 30% weaker, a rescue needs two presses of **E**, and the light flickers (everyone can see it; it never shows a team).
+
+**The ghost wears a face** (overview §6): the ghost uses its face's ability, but only in its face, never in ghost form. Info abilities (sweep, listen) give the ghost real results; it lies about them. The fake: a **ghost-May Thu's kit protects no one**, but the messages look the same. Small habits (the subtle tells) are off for a ghost until it presses **G**:
+- Kaung's action-camera light blinks for a real Kaung; for a ghost-Kaung it stays steady;
+- a real Zaw taps twice ("tap tap") before Second wind; a ghost-Zaw doesn't.
+
+The other four tells (Htet's film advance, May Thu's watch, Su Lae's meter, Daw Khin Mya's glasses) need new animation frames; they come with the art pass.
+
+Test option `--log-toasts` (host) prints every private message, ability results included. **It shows secrets**: testing only. Bots now use their abilities too.
+
+## Milestone 5: the core game loop
 
 A full match, following `docs/GAMEPLAY_RULES.md`. The host presses **F5** when 3–6 players are in.
 
@@ -32,7 +55,7 @@ Godot_v4.8-stable_win64_console.exe --headless --path . -- --join=127.0.0.1 --na
 ```
 The host prints every step as `MATCH ...` lines.
 
-Not in yet (milestone 6 and later): character abilities and the ghost's fake versions, objectives and lanterns, witnesses and the "shaken" status, the vision mask (others only drawn inside your light and line of sight), quick-chat phrases, Burmese text, story images between phases.
+Not in yet: objectives and lanterns, the other two ability options per face, the vision mask (others only drawn inside your light and line of sight), quick-chat phrases, Burmese text, story images between phases.
 
 ## Multiplayer (milestone 4)
 
@@ -99,7 +122,8 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 | `scripts/net.gd` | Autoload "Net": host/join, player list, traveler assignment |
 | `scripts/lobby_menu.gd` | Start menu: name, traveler, host, join, solo, leave |
 | `scripts/match.gd` | The core loop on the host: roles, phases, catching, votes, win checks |
-| `scripts/match_ui.gd` | Phase and timer, announcements, catch meter, hints, vote panel, end screen |
+| `scripts/abilities.gd` | Milestone 6: each face's ability and passive, shaken, the ghost's fakes |
+| `scripts/match_ui.gd` | Phase and timer, announcements, catch meter, hints, vote panel, end screen, ability line, field notes |
 | `scripts/chat.gd` | Text chat; the lost have their own channel |
 | `scripts/test_village.gd` | Milestone 2 test map |
 | `assets/` | Copies of the art the game uses. **Don't edit here**: edit in `art/2d`, then run `bash tools/sync_art.sh` |
@@ -120,5 +144,5 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 
 ## Next (plan milestones)
 
-- 6: all six characters: abilities, ghost-takes-a-face tells and fakes.
+- 6: done (above). Later: the other ability options and four tells, once clues, objectives and the art exist.
 - 7: story and UI: portraits, vote screen art, intro images, Burmese and English text.

@@ -16,6 +16,7 @@ extends Node
 
 signal changed                       # public state changed
 signal toast(text: String)          # a private message for this player
+signal role_set(role: String)       # this computer got its secret role
 
 enum Phase { LOBBY, ROLES, NIGHT, DAY, VOTE, RESULT, END }
 const PHASE_NAMES := ["Lobby", "Roles", "Night", "Day", "Vote", "Result", "Match over"]
@@ -55,6 +56,7 @@ var _cooldown := 0.0
 var _caught_tonight: Array = []
 var _push_t := 0.0
 var village: Node          # set by village.gd (for player positions and teleports)
+var abilities: Abilities   # set by village.gd (milestone 6)
 
 
 func _ready() -> void:
@@ -88,6 +90,8 @@ func can_move(id: int) -> bool:
 	if phase == Phase.VOTE or phase == Phase.RESULT or phase == Phase.ROLES:
 		return false
 	if not hold.is_empty() and (hold.ghost == id or hold.target == id):
+		return false
+	if abilities and abilities.is_blinded(id):
 		return false
 	return true
 
@@ -133,6 +137,7 @@ func start_match() -> String:
 	winner = ""
 	night_no = 0
 	vote_no = 0
+	abilities.reset(ids)
 	_set_phase(Phase.ROLES, "The van stops. Six strangers, one village. One of you is not who they seem.")
 	village.gather_everyone()
 	return ""
@@ -148,10 +153,13 @@ func _send_role(id: int, role: String) -> void:
 @rpc("authority", "reliable")
 func _recv_role(role: String) -> void:
 	my_role = role
+	role_set.emit(role)
+	var info := Abilities.info_for(Net.players.get(me(), {}).get("char", ""))
+	var ability := "" if info.is_empty() else "\nQ: %s. %s" % [info.name, info.desc]
 	if role == "ghost":
-		toast.emit("You are the GHOST, wearing %s's face. At night press T to transform, then hold E near a traveler to catch them. Lie in the day." % face_name(me()))
+		toast.emit("You are the GHOST, wearing %s's face. At night press T to transform, then E near a traveler to catch them. Lie in the day.%s\n(G: copy %s's small habits, so you look real.)" % [face_name(me()), ability, face_name(me())])
 	else:
-		toast.emit("You are a TRAVELER. Stay together at night, watch who disappears, and vote out the ghost.")
+		toast.emit("You are a TRAVELER. Stay together at night, watch who disappears, and vote out the ghost.%s" % ability)
 	changed.emit()
 
 
@@ -211,12 +219,14 @@ func _start_night() -> void:
 	_caught_tonight.clear()
 	_cooldown = 0.0
 	hold = {}
+	abilities.on_night()
 	village.set_night.rpc(true)
 	_set_phase(Phase.NIGHT, "Night %d. The lanterns flicker." % night_no)
 
 
 func _dawn() -> void:
 	hold = {}
+	abilities.on_day()
 	village.set_night.rpc(false)
 	village.morning.rpc()               # everyone back to the Square, ghosts back in their faces
 	var text := "Morning. Everyone is still here." if _caught_tonight.is_empty() else \
@@ -320,6 +330,13 @@ func request_catch(target: int) -> void:
 	if not reason.is_empty():
 		_toast_to(ghost, reason)
 		return
+	abilities.on_catch_attempt(ghost, target)
+	if abilities.use_protection(target):       # May Thu's first-aid kit
+		print("MATCH catch blocked by the kit: %s" % player_name(target))
+		_cooldown = CATCH_COOLDOWN
+		_toast_to(ghost, "Your grip slips off %s. Something protected them." % player_name(target))
+		_toast_to(target, "Something grabbed at you and slipped off. The first-aid kit held!")
+		return
 	hold = {"ghost": ghost, "target": target, "t": 0.0, "struggle": 0.0}
 	print("MATCH catch started: %s grabs %s" % [player_name(ghost), player_name(target)])
 	_toast_to(target, "Something has hold of you! Mash SPACE to struggle!")
@@ -337,6 +354,8 @@ func _catch_problem(ghost: int, target: int) -> String:
 		return "You have already taken someone tonight."
 	if _cooldown > 0.0:
 		return "Wait %d s before grabbing again." % ceili(_cooldown)
+	if abilities.is_blinded(ghost):
+		return "You can't see. Wait a moment."
 	if not hold.is_empty():
 		return "Already holding someone."
 	if not is_alive(target) or _roles.get(target, "") != "traveler":
@@ -353,7 +372,8 @@ func struggle() -> void:
 		return
 	# About 9–10 presses a second breaks free near the end of the 2 s hold;
 	# slower mashing needs a teammate. A little luck in each press.
-	hold.struggle += (0.025 + 0.03 * hold.t) * randf_range(0.6, 1.4)
+	# Shaken travelers struggle weaker.
+	hold.struggle += (0.025 + 0.03 * hold.t) * randf_range(0.6, 1.4) * abilities.struggle_factor(hold.target)
 	if hold.struggle >= 1.0:
 		_break_hold("%s broke free!" % player_name(hold.target))
 
@@ -368,6 +388,8 @@ func rescue() -> void:
 		return
 	if village.player_pos(who).distance_to(village.player_pos(hold.target)) > RESCUE_RANGE:
 		return
+	if not abilities.rescue_allowed(who):     # shaken: press twice
+		return
 	_break_hold("%s pulled %s free!" % [player_name(who), player_name(hold.target)])
 
 
@@ -375,8 +397,10 @@ func _break_hold(text: String) -> void:
 	print("MATCH catch broken: " + text)
 	for id in [hold.ghost, hold.target]:
 		_toast_to(id, text)
+	var target: int = hold.target
 	hold = {}
 	_cooldown = CATCH_COOLDOWN
+	abilities.on_hold_broken(target)
 	_push()
 
 
@@ -390,6 +414,7 @@ func _complete_catch() -> void:
 	print("MATCH caught: %s" % player_name(target))
 	_toast_to(target, "You were taken by the night. You are one of the lost now: watch, and talk with the other lost.")
 	_toast_to(ghost, "You took %s. No more catches tonight." % player_name(target))
+	abilities.on_caught(target, ghost)
 	_push()
 	_check_win()
 
@@ -419,6 +444,8 @@ func _sender() -> int:
 
 
 func _toast_to(id: int, text: String) -> void:
+	if "--log-toasts" in OS.get_cmdline_user_args():     # testing only: shows secrets
+		print("MATCH toast to %s: %s" % [player_name(id), text])
 	if id == me():
 		toast.emit(text)
 	elif Net.players.has(id):
