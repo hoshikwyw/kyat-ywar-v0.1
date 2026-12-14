@@ -1,0 +1,4 @@
+# Godot 4 editor cache and exports. Keep the *.import files (Godot needs them).
+.godot/
+/build/
+*.tmp
