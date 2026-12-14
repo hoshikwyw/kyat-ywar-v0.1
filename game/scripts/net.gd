@@ -19,10 +19,12 @@ const CHARACTER_NAMES := {
 	"su_lae": "Su Lae Yee", "daw_khin_mya": "Daw Khin Mya", "kaung": "Kaung Khant",
 }
 
-## peer id -> {"name": String, "char": String, "slot": int}
+## peer id -> {"name": String, "char": String, "slot": int, "opt": int}
+## ("opt", milestone 11: which of the face's three abilities, 0–2)
 var players := {}
 var my_name := "Player"
 var my_char := ""          # preferred traveler id, or "" for any
+var my_opt := 0            # milestone 11: preferred ability option (0–2)
 var online := false        # true when hosting or connected
 var solo := false
 ## False while a match is running: new players wait for the next match.
@@ -45,7 +47,7 @@ func host(port := PORT, bind_ip := "*") -> Error:
 	multiplayer.multiplayer_peer = peer
 	online = true
 	players.clear()
-	_add_player(1, my_name, my_char)
+	_add_player(1, my_name, my_char, my_opt)
 	session_started.emit()
 	return OK
 
@@ -63,7 +65,7 @@ func join(address: String, port := PORT) -> Error:
 func start_solo() -> void:
 	solo = true
 	players.clear()
-	_add_player(1, my_name, my_char)
+	_add_player(1, my_name, my_char, my_opt)
 	session_started.emit()
 
 
@@ -96,7 +98,7 @@ func _reset() -> void:
 
 func _on_connected() -> void:
 	online = true
-	_register.rpc_id(1, my_name, my_char)
+	_register.rpc_id(1, my_name, my_char, my_opt)
 	session_started.emit()
 
 
@@ -119,17 +121,17 @@ func _on_peer_disconnected(id: int) -> void:
 
 
 @rpc("any_peer", "reliable")
-func _register(player_name: String, pref: String) -> void:
+func _register(player_name: String, pref: String, opt := 0) -> void:
 	if not multiplayer.is_server():
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if players.size() >= MAX_PLAYERS or not accepting:
 		multiplayer.multiplayer_peer.disconnect_peer(id)
 		return
-	_add_player(id, player_name, pref)
+	_add_player(id, player_name, pref, opt)
 
 
-func _add_player(id: int, player_name: String, pref: String) -> void:
+func _add_player(id: int, player_name: String, pref: String, opt := 0) -> void:
 	var used := []
 	var slots := []
 	for p in players.values():
@@ -147,7 +149,7 @@ func _add_player(id: int, player_name: String, pref: String) -> void:
 	player_name = player_name.strip_edges().left(16)
 	if player_name.is_empty():
 		player_name = "Player %d" % (slot + 1)
-	players[id] = {"name": player_name, "char": ch, "slot": slot}
+	players[id] = {"name": player_name, "char": ch, "slot": slot, "opt": clampi(opt, 0, 2)}
 	if online:
 		_sync_players.rpc(players)
 	else:
@@ -158,3 +160,21 @@ func _add_player(id: int, player_name: String, pref: String) -> void:
 func _sync_players(list: Dictionary) -> void:
 	players = list
 	players_changed.emit()
+
+
+## Milestone 11: a player picks one of their face's three abilities before the
+## match (in the village, Q). The host refuses while a match runs.
+@rpc("any_peer", "call_local", "reliable")
+func request_option(opt: int) -> void:
+	if not is_host():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if id == 0:
+		id = 1
+	if not accepting or not players.has(id):
+		return
+	players[id].opt = clampi(opt, 0, 2)
+	if online:
+		_sync_players.rpc(players)
+	else:
+		players_changed.emit()

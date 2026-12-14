@@ -237,16 +237,20 @@ func _on_language() -> void:
 
 ## Command-line start, for testing several copies on one computer:
 ##   --host [--bind=127.0.0.1]   --join=ADDRESS   --solo
-##   --name=NAME   --char=htet|may_thu|zaw|su_lae|daw_khin_mya|kaung
+##   --name=NAME   --char=htet|may_thu|zaw|su_lae|daw_khin_mya|kaung   --ability=1|2|3
 ## --at=N, --autowalk and --day without --host/--join start a solo session.
 func _start_from_args(args: PackedStringArray) -> void:
 	var bind := "*"
 	var join := ""
+	if "--bot" in args:
+		Net.my_opt = RandomNumberGenerator.new().randi() % 3       # (own generator: the map seeds the global one) test bots try every ability (unless --ability=N)
 	for a in args:
 		if a.begins_with("--name="):
 			Net.my_name = a.substr(7)
 		elif a.begins_with("--char="):
 			Net.my_char = a.substr(7)
+		elif a.begins_with("--ability="):        # milestone 11: 1, 2 or 3
+			Net.my_opt = clampi(a.substr(10).to_int() - 1, 0, 2)
 		elif a.begins_with("--bind="):
 			bind = a.substr(7)
 		elif a.begins_with("--join="):
@@ -410,6 +414,78 @@ func set_lamps(on: bool) -> void:
 		l.enabled = on and night
 
 
+## Milestone 11 (Su Lae's Restore): one lamp, by its index in lamp_lights
+## (each lamp is a pair of lights, so the index is even).
+@rpc("authority", "call_local", "reliable")
+func set_lamp(i: int, on: bool) -> void:
+	for k in [i, i + 1]:
+		if k >= 0 and k < lamp_lights.size():
+			lamp_lights[k].enabled = on and night
+
+
+## The nearest lamp within `max_d` of `pos`, or -1.
+func nearest_lamp(pos: Vector2, max_d: float) -> int:
+	var best := -1
+	for i in range(0, lamp_lights.size(), 2):
+		var d := lamp_lights[i].global_position.distance_to(pos)
+		if d <= max_d:
+			max_d = d
+			best = i
+	return best
+
+
+## Milestone 11 (Kaung's Vault): open ground a traveler can stand on, inside the map.
+func open_ground(pos: Vector2) -> bool:
+	if pos.x < 2 * T or pos.y < 2 * T or pos.x > (MAP.x - 2) * T or pos.y > (MAP.y - 2) * T:
+		return false
+	var q := PhysicsShapeQueryParameters2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = 16.0
+	q.shape = circle
+	q.collision_mask = 1
+	q.transform = Transform2D(0, pos)
+	return get_world_2d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## Milestone 11 (Zaw's Shortcut): a chalk mark on the ground for `life` seconds.
+func show_mark(pos: Vector2, life: float) -> void:
+	var mark := Polygon2D.new()
+	mark.polygon = PackedVector2Array([Vector2(-7, -2), Vector2(0, -6), Vector2(7, -2), Vector2(0, 2)])
+	mark.color = Color(0.92, 0.95, 1.0, 0.8)
+	mark.position = pos
+	mark.z_index = -1
+	var mat := CanvasItemMaterial.new()
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED   # chalk catches what little light there is
+	mark.material = mat
+	world.add_child(mark)
+	var tw := mark.create_tween()
+	tw.tween_interval(life - 3.0)
+	tw.tween_property(mark, "modulate:a", 0.0, 3.0)
+	tw.tween_callback(mark.queue_free)
+
+
+## Milestone 11 (Su Lae's Jam): a small blinking jammer for `seconds`.
+func show_jammer(pos: Vector2, seconds: float) -> void:
+	var fx := Node2D.new()
+	fx.position = pos
+	world.add_child(fx)
+	var dot := ColorRect.new()
+	dot.size = Vector2(6, 6)
+	dot.position = Vector2(-3, -10)
+	dot.color = Color(1.0, 0.25, 0.15)
+	var mat := CanvasItemMaterial.new()
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	dot.material = mat
+	fx.add_child(dot)
+	var ls := Lighting.add_light(fx, Vector2(0, -8), 0.35, 0.8, Color(1.0, 0.3, 0.2))
+	var tw := fx.create_tween().set_loops(int(seconds / 0.8))
+	tw.tween_property(dot, "modulate:a", 0.2, 0.4)
+	tw.parallel().tween_property(ls[0], "energy", 0.1, 0.4)
+	tw.tween_property(dot, "modulate:a", 1.0, 0.4)
+	tw.parallel().tween_property(ls[0], "energy", 0.8, 0.4)
+	get_tree().create_timer(seconds).timeout.connect(fx.queue_free)
+
+
 func _flash(text: String) -> void:
 	hud.text = tr(text)
 	get_tree().create_timer(2.0).timeout.connect(_update_hud)
@@ -489,6 +565,8 @@ func _process(delta: float) -> void:
 	# Dark zones shrink the hand light; a lantern (milestone 10) helps.
 	player.light_radius = (0.85 if objectives.lantern_count(multiplayer.get_unique_id()) > 0 else 0.62) \
 		if LOCATIONS[current_loc].dark else 1.0
+	if abilities.is_bright(multiplayer.get_unique_id()):     # milestone 11: Su Lae's Restore
+		player.light_radius *= 1.25
 	var rs := _route_sense()
 	if rs != _route_text:
 		_route_text = rs
@@ -1049,6 +1127,12 @@ func _match_input(event: InputEvent) -> bool:
 			if not (err is String and err.is_empty()):
 				match_ui.show_toast(err)
 		return true
+	if event.is_action_pressed("ability") and not m.running() and (Net.online or Net.solo):
+		# Milestone 11: before the match, Q picks one of the face's three abilities.
+		var opt := (abilities.opt_of(me) + 1) % 3
+		Net.request_option.rpc_id(1, opt)
+		Sound.ui("ui_button_click", -4.0)
+		return true
 	if not m.running():
 		return false
 	if event.is_action_pressed("spectate_next") and not m.is_alive(me):
@@ -1142,6 +1226,43 @@ func show_fx(kind: String, pos: Vector2, who: int) -> void:
 			tw.tween_property(ls[0], "energy", 1.4, 0.4)
 			tw.parallel().tween_property(ls[1], "energy", 1.4, 0.4)
 			get_tree().create_timer(Abilities.RING_TIME).timeout.connect(fx.queue_free)
+		"film":            # milestone 11: Htet winds his film on after a shot
+			var p := _node(who)
+			if p and p.visible:
+				p.film_wind()
+		"headlights":      # Zaw's torch: a bright patch that follows where he faces
+			Sound.at("ab_zaw_headlights_burst", pos, 0.0, 1200.0)
+			var p := _node(who)
+			if p == null:
+				return
+			var fx := Node2D.new()
+			p.add_child(fx)
+			var ls := Lighting.add_light(fx, Vector2.ZERO, 3.2, 2.2, Color(1.0, 0.97, 0.85))
+			var upd := func():
+				if is_instance_valid(fx) and is_instance_valid(p):
+					fx.position = Abilities._facing_vec(p.facing) * Abilities.BEAM_RANGE * 0.55 + Vector2(0, -40)
+			upd.call()
+			var tw := fx.create_tween().set_loops(int(Abilities.BEAM_TIME / 0.05))
+			tw.tween_callback(upd).set_delay(0.05)
+			get_tree().create_timer(Abilities.BEAM_TIME).timeout.connect(func():
+				if is_instance_valid(fx):
+					var t2 := fx.create_tween()
+					for l in ls:
+						t2.parallel().tween_property(l, "energy", 0.0, 0.3)
+					t2.tween_callback(fx.queue_free))
+		"aura":            # Daw Khin Mya's Calming presence: a soft warm glow around her
+			Sound.at("ab_dkm_listen_swell", pos, -6.0, 600.0)
+			var p := _node(who)
+			if p == null:
+				return
+			var fx := Node2D.new()
+			p.add_child(fx)
+			var ls := Lighting.add_light(fx, Vector2(0, -30), 1.4, 0.5, Color(1.0, 0.8, 0.55))
+			var tw := fx.create_tween()
+			tw.tween_interval(Abilities.CALMING_TIME - 1.0)
+			for l in ls:
+				tw.parallel().tween_property(l, "energy", 0.0, 1.0).set_delay(Abilities.CALMING_TIME - 1.0)
+			tw.tween_callback(fx.queue_free)
 		_:
 			# Any other kind is a sound name, heard by whoever is near (milestone 8).
 			Sound.at(kind, pos, 0.0, 700.0)
@@ -1178,6 +1299,8 @@ func _show_bubble(from: int, entry: Dictionary) -> void:
 	label.size = Vector2(width, 0)
 	bubble.add_child(label)
 	p.add_child(bubble)
+	if p.char_id == "daw_khin_mya" and p.tell_on:
+		_glasses_off(p)
 	await get_tree().process_frame
 	if not is_instance_valid(bubble):
 		return
@@ -1189,6 +1312,38 @@ func _show_bubble(from: int, entry: Dictionary) -> void:
 	tw.tween_interval(5.0)
 	tw.tween_property(bubble, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(bubble.queue_free)
+
+
+## Daw Khin Mya's habit (milestone 11): she takes her reading glasses off to
+## speak and holds them at her chest. A ghost wearing her face keeps them on.
+func _glasses_off(p: Player) -> void:
+	var old := p.get_node_or_null("Glasses")
+	if old:
+		old.free()
+	Sound.at("ab_dkm_glasses_fold", p.position, -8.0, 500.0)
+	var g := Node2D.new()
+	g.name = "Glasses"
+	g.position = Vector2(4, -86)
+	g.z_index = 1
+	for x in [-5.0, 5.0]:
+		var lens := Line2D.new()
+		lens.width = 1.5
+		lens.default_color = Color(0.85, 0.85, 0.9)
+		var pts := PackedVector2Array()
+		for k in 13:
+			pts.append(Vector2(x, 0) + Vector2.from_angle(k * TAU / 12.0) * Vector2(4, 3))
+		lens.points = pts
+		g.add_child(lens)
+	var bridge := Line2D.new()
+	bridge.width = 1.5
+	bridge.default_color = Color(0.85, 0.85, 0.9)
+	bridge.points = PackedVector2Array([Vector2(-1, -1), Vector2(1, -1)])
+	g.add_child(bridge)
+	p.add_child(g)
+	get_tree().create_timer(5.0).timeout.connect(func():
+		if is_instance_valid(g):
+			Sound.at("ab_dkm_glasses_unfold", p.position, -8.0, 500.0)
+			g.queue_free())
 
 
 func _float_text(p: Node2D, text: String, seconds: float) -> void:
@@ -1234,6 +1389,7 @@ func _update_match_view(delta: float) -> void:
 		p.visible = not gone
 		p.held = not m.hold.is_empty() and (m.hold.target == id or m.hold.ghost == id)
 		p.shaken = m.running() and abilities.is_shaken(id)
+		p.ducking = m.running() and abilities.is_ducking(id)
 	if abilities.char_of(me) == "may_thu":       # keep the triage list fresh
 		var key := "%s|%s|%s" % [str(m.alive), str(m.hold), str(abilities.shaken.keys())]
 		if key != _list_key:
@@ -1245,11 +1401,18 @@ func _update_match_view(delta: float) -> void:
 		_transform_t += delta
 		if m.phase != Match.Phase.NIGHT or not m.is_alive(me):
 			_transform_t = -1.0
+		elif abilities.jammed_at(player.position):     # milestone 11: Su Lae's Jam
+			_transform_t = -1.0
+			match_ui.show_toast("Something here jams the change. Move away from the humming.")
 		elif _transform_t >= TRANSFORM_TIME:
 			_transform_t = -1.0
 			player.ghost_form = not player.ghost_form
 	player.frozen = (m.running() and not m.can_move(me)) or _transform_t >= 0.0 \
-		or (chat != null and chat.is_typing()) or menu.visible or objectives.is_working(me)
+		or (chat != null and chat.is_typing()) or menu.visible or objectives.is_working(me) \
+		or (m.running() and abilities.is_ducking(me))
+	player.speed_k = abilities.speed_factor(me, player.position, player.ghost_form) if m.running() else 1.0
+	if player.ducking and player.light_on:      # Duck: the light goes out
+		player.toggle_light()
 
 
 ## Where the camera looks: yourself, or (when lost) the living player you watch.
@@ -1288,6 +1451,8 @@ func _physics_process(delta: float) -> void:
 		var options: Array = m.living().filter(func(id): return id != me)
 		options.append(0)
 		m.cast_vote.rpc_id(1, options.pick_random())
+	if m.phase == Match.Phase.DAY and abilities.key_of(me) == "develop" and randf() < 0.01:
+		abilities.request_use.rpc_id(1, player.tell_on)     # milestone 11: show the photo
 	if m.phase != Match.Phase.NIGHT:
 		return
 	if m.my_role == "ghost":
@@ -1311,7 +1476,9 @@ func _physics_process(delta: float) -> void:
 			m.struggle.rpc_id(1)
 		# Abilities now and then (the host refuses when on cooldown or used up).
 		var held_htet: bool = player.char_id == "htet" and not m.hold.is_empty() and m.hold.target == me
-		if randf() < (0.05 if held_htet else 0.003):
+		var steady: bool = abilities.key_of(me) == "steady" and not m.hold.is_empty() and m.hold.target != me \
+			and player.position.distance_to(player_pos(m.hold.target)) < Abilities.STEADY_RANGE
+		if randf() < (0.05 if held_htet or steady else 0.003):
 			abilities.request_use.rpc_id(1, player.tell_on)
 
 
@@ -1351,6 +1518,12 @@ func _update_vision(delta: float) -> void:
 
 func _can_see(v: Player, t: Player) -> bool:
 	var d := v.position.distance_to(t.position)
+	# Milestone 11: Kaung ducking is only seen up close; a ghost in Zaw's headlights by all.
+	var tid := t.get_multiplayer_authority()
+	if abilities.is_ducking(tid) and d > Abilities.DUCK_SEEN:
+		return false
+	if abilities.is_revealed(tid) and d <= SEE_FAR:
+		return true
 	var own := 384.0 * v.light_radius * 0.85         # the hand light's radius (512 px texture x 1.5)
 	if v.ghost_form:
 		own = 420.0                                  # the ghost sees in the dark

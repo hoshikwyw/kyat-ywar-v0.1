@@ -8,6 +8,34 @@ The first-release 2D game. The 3D track is separate and unchanged (see `../VERSI
 - **Open in the Godot editor:** double-click `edit.cmd`.
 - Godot 4.8 was installed with `winget install GodotEngine.GodotEngine`. The scripts look for it in the winget folder, then on `PATH`.
 
+## Milestone 11: ability options and tells
+
+**Picking an ability:** every face now has all three active options from its character file (`../docs/characters/`). Before the match (and after one ends), press **Q** in the village to cycle through them; the box at the bottom right shows the one you have. The pick is stored with the player (`Net.players[id].opt`) and locked while a match runs. The host log lists everyone's pick (`MATCH ability pick`). Test option: `--ability=1|2|3` (bots pick at random without it).
+
+| Face | Option 2 | Option 3 |
+|---|---|---|
+| Htet Aung | **Before & After** (2 photos a night): Q takes a Before photo; Q again within about 4 tiles of the same spot takes the After. His notes get who came, who left, a dark shape if one appeared, and how many new marks are on the ground. | **Develop**: at night Q takes one photo of who is within about 6 tiles (a ghost in ghost form shows as "a dark shape right behind" the nearest person). In the day Q develops it: everyone gets it as a message and a note. Develop once per match. |
+| May Thu Kyaw | **Steady hands** (twice per match): pulls a held traveler free from up to 220 px (rescue by E is 120 px), even when she is shaken; the freed traveler isn't shaken. | **Calm** (25 s cooldown): the nearest shaken traveler within 150 px, or herself, stops being shaken. |
+| Zaw Min Htike | **Shortcut** (once per night): for 15 s he leaves chalk marks as he walks; the marks last 45 s, and anyone on them moves 1.35× faster. | **Headlights** (once per night): a bright beam ahead of him for 4 s. A ghost in ghost form inside it (about 6.5 tiles, ±35°) moves at half speed, is seen by everyone, and lets go of anyone it holds. |
+| Su Lae Yee | **Restore** (once per night): on a dark night the nearest village lamp within 5 tiles burns for 90 s; on a lit night her own light reaches 1.25× further for 90 s. | **Jam** (once per night): a blinking jammer for 30 s. Within about 4 tiles nobody can transform (either way; a transform in progress stops), and a ghost in ghost form moves at 0.75×. |
+| Daw Khin Mya | **Recall** (45 s cooldown): who stood within about 4 tiles of her a minute ago ("and something cold" for a ghost in ghost form). It goes into her notes. | **Calming presence** (50 s cooldown): for 20 s, travelers within 220 px stop being shaken, can't become shaken, and struggle 1.3× harder. A warm glow shows around her. |
+| Kaung Khant | **Vault** (20 s cooldown): hops 110–170 px the way he faces, over a fence, wall or roof edge, if there is open ground to land on. | **Duck** (30 s cooldown): crouches for up to 12 s; his light goes out, he can't move, and others only see him within 70 px. Q again stands up; a grab ends it. |
+
+**Ghost versions** (a ghost uses its face's option, never in ghost form). Results that only the user sees are real; the ghost lies about them. Effects others can check have a fake:
+- Steady hands, Calming presence and Jam do nothing (the jammer still blinks and hums);
+- a ghost-Zaw's chalk marks slow people down (0.8×) instead of speeding them up;
+- a ghost-Htet's developed photo always has a dark shape right behind the person closest to him.
+
+**The four new tells** (a real traveler always has them; a ghost wearing the face only after pressing **G**):
+- **Htet** winds his film on ("click-whirr", with a sound) every 25–45 s at night and after each camera shot;
+- **May Thu** checks her watch every 25–45 s; it shows the time (and beeps) for a real May Thu, "--:--" for a ghost;
+- **Su Lae**'s signal meter (three small green bars at her hand) flickers with noise; a ghost's lies flat;
+- **Daw Khin Mya** takes her glasses off when she speaks (they appear at her chest, with a fold sound); a ghost keeps them on.
+
+These are drawn shapes and labels over the test sprites, not new animation frames; the art pass can replace them.
+
+Other changes: you can't use an ability while something has hold of you (except Htet's Flash); `--log-toasts` also prints notes (`MATCH note to ...`); the How to play page has lines on picking and on habits; version 0.11.0.
+
 ## Milestone 10: objectives and clues
 
 Night work for the travelers, and evidence for the day (`scripts/objectives.gd`, HUD art in `assets/ui/night_hud/`).
@@ -88,9 +116,9 @@ Every face has one active ability (**Q**) and one passive, from `docs/ABILITIES_
 
 **The ghost wears a face** (overview §6): the ghost uses its face's ability, but only in its face, never in ghost form. Info abilities (sweep, listen) give the ghost real results; it lies about them. The fake: a **ghost-May Thu's kit protects no one**, but the messages look the same. Small habits (the subtle tells) are off for a ghost until it presses **G**:
 - Kaung's action-camera light blinks for a real Kaung; for a ghost-Kaung it stays steady;
-- a real Zaw taps twice ("tap tap") before Second wind; a ghost-Zaw doesn't.
+- a real Zaw taps twice ("tap tap") before his ability (since milestone 11: any of the three); a ghost-Zaw doesn't.
 
-The other four tells (Htet's film advance, May Thu's watch, Su Lae's meter, Daw Khin Mya's glasses) need new animation frames; they come with the art pass.
+Milestone 11 added the two other options per face and the other four tells (see above).
 
 Test option `--log-toasts` (host) prints every private message, ability results included. **It shows secrets**: testing only. Bots now use their abilities too.
 
@@ -185,7 +213,7 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 | `scripts/net.gd` | Autoload "Net": host/join, player list, traveler assignment |
 | `scripts/lobby_menu.gd` | Start menu: name, traveler, host, join, solo, leave |
 | `scripts/match.gd` | The core loop on the host: roles, phases, catching, votes, win checks |
-| `scripts/abilities.gd` | Milestone 6: each face's ability and passive, shaken, the ghost's fakes |
+| `scripts/abilities.gd` | Milestones 6 and 11: each face's three ability options and passive, shaken, the ghost's fakes |
 | `scripts/objectives.gd` | Milestone 10: night objectives, lanterns, traces and searching, with their HUD |
 | `scripts/match_ui.gd` | Phase and timer, announcements, catch meter, hints, role card, end banner, ability icon, field notes |
 | `scripts/chat.gd` | Text chat and quick-chat phrases; the lost have their own channel |
@@ -219,8 +247,9 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 
 ## Next (plan milestones)
 
-- 6: done (above). Later: the other ability options and four tells, once clues, objectives and the art exist.
+- 6: done (above). The other ability options and the four tells came in milestone 11.
 - 7: done (above). Later: a native review of the Burmese UI text.
 - 8: playtest build done (above); next, the playtest sessions and the fixes they turn up.
 - 9: prepared (above). Publish when the release checklist is done.
+- 11: ability options and tells done (above). Later: tune the numbers after playtests; real animation frames for the tells with the art pass.
 - 10: objectives and clues done (above). Later: real interiors for the Record Office and Old Building objectives, and tuning the times after the playtests.

@@ -61,7 +61,7 @@ Tell testers these are known, so the feedback goes to the rest:
 
 - The Record Office and Old Building interiors are closed (their objectives are done at the door).
 - Objectives, lanterns and trace searching are new (milestone 10). Their timings and numbers are first guesses, so ask testers whether nights felt too busy or too empty.
-- Each face has one of its three ability options; four of the six small habits (tells) aren't animated yet.
+- All three ability options per face and all six small habits (tells) are in (milestone 11), but four of the habits are simple drawn marks over the test art, and the numbers are first guesses. Ask testers which abilities felt useless or too strong, and whether anyone spotted a ghost by its habits.
 - A player who disconnects can't rejoin a running match; if the host leaves, the session ends.
 - The Burmese UI text and the music's Myanmar flavour still need a native review.
 - The art is the sprite-kit test art.

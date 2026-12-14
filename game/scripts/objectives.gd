@@ -142,6 +142,15 @@ func add_trace(pos: Vector2, cause: String) -> void:
 	_traces.append({"pos": pos, "night": m.night_no, "at": at, "cause": cause, "len": m.durations.get(Match.Phase.NIGHT, 180.0)})
 
 
+## Host: how many unfound traces lie within `r` of `pos` (Htet's photos, milestone 11).
+func traces_near(pos: Vector2, r: float) -> int:
+	var n := 0
+	for t in _traces:
+		if (t.pos as Vector2).distance_to(pos) <= r:
+			n += 1
+	return n
+
+
 ## A lantern breaks a grab by itself. Returns true if one was used.
 func use_lantern(target: int) -> bool:
 	if lanterns.get(target, 0) <= 0:

@@ -338,6 +338,8 @@ func _build_help() -> VBoxContainer:
 			"Hold E anywhere else to search for traces: scuffed ground where someone was grabbed, wet marks where the ghost changed form. What you find goes into your notes.",
 			"At night you only see others inside your light, or from further off when their light is on or they stand under a lantern. Press L to turn your light off and hide.",
 			"Each face has an ability (Q) and a passive. The ghost can use its face's ability too, and may fake it.",
+			"Before the match, press Q in the village to pick one of your face's three abilities.",
+			"Every face has small habits: Htet winds his film, May Thu checks her watch, Zaw taps twice, Su Lae's meter flickers, Daw Khin Mya takes off her glasses to speak, Kaung's camera light blinks. A ghost lacks them unless it copies them (G).",
 			"Day: talk in the chat (Enter) or with quick chat (1–9), then vote to send someone away, or skip.",
 		]],
 		["Controls", [

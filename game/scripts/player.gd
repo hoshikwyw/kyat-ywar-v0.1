@@ -52,6 +52,16 @@ var shaken := false
 var tell_on := true
 var _led: ColorRect
 var _led_t := 0.0
+## Milestone 11: the other habits (Htet's film, May Thu's watch, Su Lae's meter),
+## an ability speed factor (set by the village for your own traveler), Kaung's
+## Duck (set for everyone) and Vault.
+var speed_k := 1.0
+var ducking := false
+var _habit_t := 0.0
+var _watch: Label
+var _meter: Node2D
+var _meter_t := 0.0
+var _vaulting := false
 ## Scripted walk for testing and screenshots (start the game with: -- --autowalk).
 var autopilot := false
 
@@ -132,6 +142,8 @@ func _ready() -> void:
 		mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 		_led.material = mat
 		add_child(_led)
+	_build_habits()
+	_habit_t = randf_range(8.0, 30.0)
 
 	autopilot = is_local() and "--autowalk" in OS.get_cmdline_user_args()
 	if is_local() and "--nolight" in OS.get_cmdline_user_args():   # testing the vision mask
@@ -239,6 +251,9 @@ func _physics_process(delta: float) -> void:
 		l.texture_scale = LIGHT_SCALE * _light_k
 		l.energy = 1.15 * flicker
 	_update_led(delta)
+	_update_habits(delta)
+	body.scale.y = move_toward(body.scale.y, 0.78 if ducking else 1.0, delta * 3.0)
+	prop.scale.y = body.scale.y
 	_footsteps(delta)
 	if not is_local():
 		_follow_network(delta)
@@ -246,12 +261,16 @@ func _physics_process(delta: float) -> void:
 	if ghost_form != _shown_ghost:
 		_apply_variant()
 		_update_light()
+	if _vaulting:
+		sync_pos = position
+		_play()
+		return
 	var input := Vector2.ZERO if frozen else _read_input(delta)
 	var running := Input.is_action_pressed("run") or (autopilot and fmod(_auto_t, 12.0) > 8.0)
 	boost_t = maxf(0.0, boost_t - delta)
 	if boost_t > 0.0:
 		running = true
-	velocity = input * (run_speed * (BOOST if boost_t > 0.0 else 1.0) if running else walk_speed)
+	velocity = input * (run_speed * (BOOST if boost_t > 0.0 else 1.0) if running else walk_speed) * speed_k
 	move_and_slide()
 
 	if input.length() > 0.1:
@@ -319,6 +338,7 @@ func _play(force := false) -> void:
 	# Shake while held by the ghost.
 	body.position.x = randf_range(-3.0, 3.0) if (held and not ghost_form) else 0.0
 	prop.position.x = body.position.x
+	prop.position.y = body.position.y
 	if force or body.animation != want:
 		body.play(want)
 		if prop.sprite_frames and prop.sprite_frames.has_animation(want):
@@ -356,3 +376,119 @@ func _footsteps(delta: float) -> void:
 		db += 3.5
 		reach = 1000.0
 	Sound.at(name, position, db, reach, 0.06)
+
+
+# --- milestone 11: habits (the subtle tells) and Vault ----------------------------------------
+
+## Habits everyone can notice. A real traveler always has them; a ghost wearing
+## the face only when it copies them (G, tell_on). See each character file's
+## "If a ghost wears this face":
+## - Htet winds his film on every half minute or so (a ghost's camera never needs it).
+## - May Thu checks her watch now and then (a ghost's watch shows no time).
+## - Su Lae's signal meter flickers with noise (a ghost's lies flat).
+## - Daw Khin Mya takes her glasses off to speak (village.gd, speech bubbles).
+func _build_habits() -> void:
+	var mat := CanvasItemMaterial.new()
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	if char_id == "may_thu":
+		_watch = Label.new()
+		_watch.size = Vector2(44, 14)
+		_watch.position = Vector2(-40, -96)
+		_watch.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_watch.add_theme_font_size_override("font_size", 10)
+		_watch.add_theme_color_override("font_color", Color(0.55, 1.0, 0.7))
+		_watch.add_theme_color_override("font_outline_color", Color(0.02, 0.05, 0.03))
+		_watch.add_theme_constant_override("outline_size", 4)
+		_watch.material = mat
+		_watch.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_watch.visible = false
+		_watch.z_index = 1
+		add_child(_watch)
+	elif char_id == "su_lae":
+		_meter = Node2D.new()
+		_meter.position = Vector2(13, -84)
+		_meter.z_index = 1
+		for i in 3:
+			var bar := ColorRect.new()
+			bar.size = Vector2(2, 2)
+			bar.position = Vector2(i * 3, -2)
+			bar.color = Color(0.5, 1.0, 0.55)
+			bar.material = mat
+			_meter.add_child(bar)
+		add_child(_meter)
+
+
+func _habit_ok() -> bool:
+	return night and not ghost_form and visible and seen > 0.5
+
+
+func _update_habits(delta: float) -> void:
+	if _meter:
+		_meter.visible = _habit_ok()
+		_meter_t -= delta
+		if _meter_t <= 0.0:
+			_meter_t = 0.15
+			for bar in _meter.get_children():
+				var h := randi_range(1, 7) if tell_on else 1      # noise, or a flat line
+				bar.size.y = h
+				bar.position.y = -h
+	if char_id != "htet" and char_id != "may_thu":
+		return
+	_habit_t -= delta
+	if _habit_t > 0.0:
+		return
+	_habit_t = randf_range(25.0, 45.0)
+	if not _habit_ok():
+		return
+	if char_id == "htet":
+		if tell_on:
+			film_wind()
+	elif _watch:
+		var t := Time.get_time_dict_from_system()
+		_watch.text = "%02d:%02d" % [t.hour, t.minute] if tell_on else "--:--"
+		_watch.visible = true
+		if tell_on:
+			Sound.at("ab_maythu_watch_beep_01", position, -10.0, 350.0)
+		get_tree().create_timer(1.8).timeout.connect(func(): if is_instance_valid(_watch): _watch.visible = false)
+
+
+## Htet winds the film on (after a shot, and now and then).
+func film_wind() -> void:
+	Sound.at("ab_htet_film_advance", position, -6.0, 450.0)
+	_float("click-whirr")
+
+
+func _float(text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.position = Vector2(-50, -150)
+	label.size = Vector2(100, 16)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 11)
+	label.add_theme_color_override("font_color", Color(0.95, 0.92, 0.85))
+	label.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.05))
+	label.add_theme_constant_override("outline_size", 4)
+	label.light_mask = Lighting.PROP_LAYER
+	label.z_index = 1
+	add_child(label)
+	var tw := label.create_tween()
+	tw.tween_property(label, "position:y", -170.0, 1.2)
+	tw.parallel().tween_property(label, "modulate:a", 0.0, 1.2)
+	tw.tween_callback(label.queue_free)
+
+
+## Kaung's Vault (own traveler): a short hop to `to`, over whatever is in between.
+func vault_to(to: Vector2) -> void:
+	if _vaulting:
+		return
+	_vaulting = true
+	collision_mask = 0
+	var tw := create_tween()
+	tw.tween_property(self, "position", to, 0.4).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(body, "position:y", -36.0, 0.2).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(body, "position:y", 0.0, 0.2).set_delay(0.2).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func():
+		collision_mask = 1
+		_vaulting = false
+		sync_pos = position)

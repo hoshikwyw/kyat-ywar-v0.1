@@ -6,11 +6,6 @@ extends CanvasLayer
 ## (vote_screen.gd). Text is in the player's language (Lang, milestone 7).
 
 const UI := "res://assets/ui/"
-const ABILITY_ICONS := {
-	"htet": "ability_htet_flash", "may_thu": "ability_may_thu_first_aid_kit",
-	"zaw": "ability_zaw_second_wind", "su_lae": "ability_su_lae_signal_sweep",
-	"daw_khin_mya": "ability_daw_khin_mya_listen", "kaung": "ability_kaung_ringtone",
-}
 const PASSIVE_ICONS := {
 	"htet": "ability_htet_passive_field_notes", "may_thu": "ability_may_thu_passive_triage",
 	"zaw": "ability_zaw_passive_route_sense", "su_lae": "ability_su_lae_passive_quick_fix",
@@ -41,6 +36,7 @@ var ability_box: Control
 var ability_icon: TextureRect
 var ability_mask: TextureRect
 var ability_label: Label
+var pick_label: Label
 
 # end banner
 var end_banner: NinePatchRect
@@ -171,6 +167,17 @@ func _build_ability_box() -> void:
 	ability_label.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.08))
 	ability_label.add_theme_constant_override("outline_size", 6)
 	ability_box.add_child(ability_label)
+	pick_label = Label.new()
+	pick_label.position = Vector2(-440, -118)
+	pick_label.size = Vector2(524, 110)
+	pick_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	pick_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	pick_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pick_label.add_theme_font_size_override("font_size", 14)
+	pick_label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.78))
+	pick_label.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.08))
+	pick_label.add_theme_constant_override("outline_size", 6)
+	ability_box.add_child(pick_label)
 
 
 func _build_end_banner() -> void:
@@ -284,7 +291,7 @@ func _refresh_role_card() -> void:
 	else:
 		lines.append(Lang.msg(["You are {0}.", m.face_name(me)]))
 		lines.append(tr("Stay together at night, watch who disappears, and vote out the ghost."))
-	var info := Abilities.info_for(m.char_of(me))
+	var info := ab.ability_of(me)
 	if not info.is_empty():
 		lines.append("")
 		lines.append(Lang.msg(["Q: {0}. {1}", "#" + info.name, "#" + info.desc]))
@@ -332,15 +339,22 @@ func _update_hints() -> void:
 
 func _update_ability() -> void:
 	var me := m.me()
-	var show := m.running() and m.is_alive(me) and m.phase != Match.Phase.ROLES \
-		and m.phase != Match.Phase.VOTE and m.phase != Match.Phase.RESULT
-	var ch := m.char_of(me)
-	show = show and ABILITY_ICONS.has(ch)
-	ability_box.visible = show
+	var info := ab.ability_of(me)
 	notes_panel.visible = not ab.notes.is_empty() and m.running() and m.phase == Match.Phase.DAY
-	if not show:
+	# Milestone 11: before the match, the box shows the picked ability (Q changes it).
+	var picking := not m.running() and (Net.online or Net.solo) and not info.is_empty()
+	var show := m.running() and m.is_alive(me) and m.phase != Match.Phase.ROLES \
+		and m.phase != Match.Phase.VOTE and m.phase != Match.Phase.RESULT and not info.is_empty()
+	ability_box.visible = show or picking
+	if not (show or picking):
 		return
-	ability_icon.texture = _tex("abilities/%s.png" % ABILITY_ICONS[ch])
+	ability_icon.texture = _tex("abilities/%s.png" % info.icon)
+	pick_label.visible = picking
+	if picking:
+		ability_mask.visible = false
+		ability_label.text = ""
+		pick_label.text = Lang.msg(["Ability {0} of 3: {1}   (Q: change)", ab.opt_of(me) + 1, "#" + info.name]) + "\n" + tr(info.desc)
+		return
 	var f := ab.cooldown_fraction(me)
 	ability_mask.visible = f > 0.0
 	ability_mask.modulate.a = 0.35 + 0.5 * f
