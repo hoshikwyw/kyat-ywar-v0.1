@@ -20,7 +20,7 @@ extends Node
 ## Like the match, everything is decided on the host; clients send requests.
 
 signal changed
-signal note_added(text: String)
+signal note_added(text: Variant)
 
 const INFO := {
 	"htet": {
@@ -78,7 +78,7 @@ var blinded := {}      # peer id -> seconds left (Flash on a ghost)
 var charges := {}      # peer id -> [uses left (-1 = unlimited), cooldown left]
 
 # --- private ---
-var notes: Array[String] = []     # Htet's field notes (only on Htet's computer)
+var notes: Array = []     # Htet's field notes, Lang messages (only on Htet's computer)
 
 # --- host only ---
 var _protected := {}   # peer id -> true: the next catch attempt fails
@@ -104,16 +104,26 @@ func is_blinded(id: int) -> bool:
 	return blinded.get(id, 0.0) > 0.0
 
 
-func charge_text(id: int) -> String:
+## The ability line under the icon (a Lang message).
+func charge_text(id: int) -> Variant:
 	var info := info_for(char_of(id))
 	if info.is_empty():
 		return ""
 	var c: Array = charges.get(id, [info.uses, 0.0])
 	if c[1] > 0.0:
-		return "%s in %d s" % [info.name, ceili(c[1])]
+		return ["{0} in {1} s", "#" + info.name, ceili(c[1])]
 	if c[0] == 0:
-		return "%s used%s" % [info.name, " tonight" if info.per == "night" else ""]
-	return "Q: %s%s" % [info.name, " (1 left)" if c[0] == 1 else ""]
+		return ["{0}: used tonight", "#" + info.name] if info.per == "night" else ["{0}: used", "#" + info.name]
+	return ["Q: {0} (1 left)", "#" + info.name] if c[0] == 1 else ["Q: {0}", "#" + info.name]
+
+
+## 0 = ready, 1 = just used (for the cooldown mask over the icon).
+func cooldown_fraction(id: int) -> float:
+	var info := info_for(char_of(id))
+	var c: Array = charges.get(id, [info.get("uses", -1), 0.0])
+	if c[0] == 0:
+		return 1.0
+	return clampf(c[1] / maxf(1.0, info.get("cooldown", 1.0)), 0.0, 1.0)
 
 
 func _process(delta: float) -> void:
@@ -176,13 +186,13 @@ func on_catch_attempt(ghost: int, target: int) -> void:
 	_rescue_try.clear()
 	var pos: Vector2 = village.player_pos(target)
 	_events.append({"pos": village.player_pos(ghost), "time": _now(), "by": ghost})
-	_note_witnesses(pos, "%s was grabbed by something" % m.player_name(target), [ghost, target])
+	_note_witnesses(pos, ["{0} was grabbed by something", m.player_name(target)], [ghost, target])
 
 
 func on_hold_broken(target: int) -> void:
 	_rescue_try.clear()
 	_shake(target)
-	_note_witnesses(village.player_pos(target), "%s broke free" % m.player_name(target), [target])
+	_note_witnesses(village.player_pos(target), ["{0} broke free", m.player_name(target)], [target])
 	_push()
 
 
@@ -191,7 +201,7 @@ func on_caught(target: int, ghost: int) -> void:
 	for id in m.living():
 		if id != ghost and not village.is_ghost_form(id) and village.player_pos(id).distance_to(pos) <= WITNESS_RANGE:
 			_shake(id)
-	_note_witnesses(pos, "%s was taken" % m.player_name(target), [ghost])
+	_note_witnesses(pos, ["{0} was taken", m.player_name(target)], [ghost])
 	_push()
 
 
@@ -223,15 +233,15 @@ func _watch_transformations() -> void:
 
 
 ## Htet's passive: a note for every catch he can see.
-func _note_witnesses(pos: Vector2, what: String, skip: Array) -> void:
+func _note_witnesses(pos: Vector2, what: Variant, skip: Array) -> void:
 	for id in m.living():
 		if id in skip or char_of(id) != "htet" or village.is_ghost_form(id):
 			continue
 		if village.player_pos(id).distance_to(pos) > WITNESS_RANGE:
 			continue
 		var elapsed: float = m.durations.get(Match.Phase.NIGHT, 180.0) - m.time_left
-		var text := "Night %d, %d:%02d in · %s: %s." % [m.night_no, int(elapsed) / 60, int(elapsed) % 60,
-			village.location_name(pos), what]
+		var text := ["Night {0}, {1} in · {2}: {3}.", m.night_no, "%d:%02d" % [int(elapsed) / 60, int(elapsed) % 60],
+			"#" + village.location_name(pos), what]
 		if id == m.me():
 			_recv_note(text)
 		else:
@@ -253,8 +263,8 @@ func request_use(tell: bool) -> void:
 	var who := m._sender()
 	var ch := char_of(who)
 	var info := info_for(ch)
-	var problem := _use_problem(who, info)
-	if not problem.is_empty():
+	var problem: Variant = _use_problem(who, info)
+	if not (problem is String and problem.is_empty()):
 		m._toast_to(who, problem)
 		return
 	var ghost: bool = m._roles.get(who, "") == "ghost"
@@ -276,7 +286,7 @@ func request_use(tell: bool) -> void:
 	_push()
 
 
-func _use_problem(who: int, info: Dictionary) -> String:
+func _use_problem(who: int, info: Dictionary) -> Variant:
 	if info.is_empty():
 		return "This face has no ability."
 	if not m.running() or not m.is_alive(who):
@@ -285,12 +295,12 @@ func _use_problem(who: int, info: Dictionary) -> String:
 		return "In ghost form you have no face, and no face's tricks."
 	var day_ok: bool = char_of(who) == "may_thu" and m.phase == Match.Phase.DAY
 	if m.phase != Match.Phase.NIGHT and not day_ok:
-		return "%s only works at night." % info.name
+		return ["{0} only works at night.", "#" + info.name]
 	var c: Array = charges.get(who, [info.uses, 0.0])
 	if c[1] > 0.0:
-		return "%s is ready in %d s." % [info.name, ceili(c[1])]
+		return ["{0} is ready in {1} s.", "#" + info.name, ceili(c[1])]
 	if c[0] == 0:
-		return "%s is used up%s." % [info.name, " for tonight" if info.per == "night" else ""]
+		return ["{0} is used up for tonight.", "#" + info.name] if info.per == "night" else ["{0} is used up.", "#" + info.name]
 	return ""
 
 
@@ -299,7 +309,7 @@ func _flash(who: int, pos: Vector2) -> void:
 	var h: Dictionary = m.hold
 	if not h.is_empty() and (h.target == who or village.player_pos(h.target).distance_to(pos) <= FLASH_RANGE):
 		blinded[h.ghost] = BLIND_TIME
-		m._break_hold("A camera flash! %s is free." % m.player_name(h.target))
+		m._break_hold(["A camera flash! {0} is free.", m.player_name(h.target)])
 	for id in m.living():
 		if id != who and village.is_ghost_form(id) and village.player_pos(id).distance_to(pos) <= FLASH_BLIND_RANGE:
 			blinded[id] = BLIND_TIME
@@ -321,8 +331,8 @@ func _kit(who: int, pos: Vector2, ghost: bool) -> void:
 	if target == who:
 		m._toast_to(who, "You patch yourself up. The next grab on you should fail.")
 	else:
-		m._toast_to(who, "You patch up %s. The next grab on them should fail." % m.player_name(target))
-		m._toast_to(target, "%s patches you up. You feel safer." % m.player_name(who))
+		m._toast_to(who, ["You patch up {0}. The next grab on them should fail.", m.player_name(target)])
+		m._toast_to(target, ["{0} patches you up. You feel safer.", m.player_name(who)])
 
 
 func _second_wind(who: int, tell: bool) -> void:
@@ -347,8 +357,8 @@ func _sweep(who: int, pos: Vector2) -> void:
 		m._toast_to(who, "Signal sweep: the meter stays quiet. No interference nearby.")
 		return
 	var off: Vector2 = best.pos - pos
-	m._toast_to(who, "Signal sweep: interference to the %s, %s (%d s ago)." % [
-		_compass(off), "strong, close by" if off.length() < 600.0 else "weak, far off", int(now - best.time)])
+	m._toast_to(who, ["Signal sweep: interference to the {0}, {1} ({2} s ago).", _compass(off),
+		"#strong, close by" if off.length() < 600.0 else "#weak, far off", int(now - best.time)])
 
 
 func _listen(who: int, pos: Vector2) -> void:
@@ -372,8 +382,8 @@ func _listen(who: int, pos: Vector2) -> void:
 		m._toast_to(who, "Listen: only the wind. Nothing moves nearby.")
 		return
 	var off: Vector2 = village.player_pos(best) - pos
-	m._toast_to(who, "Listen: %s to the %s, %s." % ["a whisper" if whisper else "footsteps",
-		_compass(off), "close" if best_d < 500.0 else "far off"])
+	m._toast_to(who, ["Listen: {0} to the {1}, {2}.", "#a whisper" if whisper else "#footsteps",
+		_compass(off), "#close" if best_d < 500.0 else "#far off"])
 
 
 func _ring(who: int, pos: Vector2) -> void:
@@ -389,14 +399,14 @@ func _ring(who: int, pos: Vector2) -> void:
 			continue
 		var off: Vector2 = at - village.player_pos(id)
 		if off.length() <= RING_RANGE:
-			m._toast_to(id, "A phone is ringing to the %s%s." % [_compass(off), ", close by" if off.length() < 500.0 else ""])
+			m._toast_to(id, ["A phone is ringing to the {0}, close by.", _compass(off)] if off.length() < 500.0
+				else ["A phone is ringing to the {0}.", _compass(off)])
 
 
+## A direction word, as a message argument.
 static func _compass(v: Vector2) -> String:
-	if v.length() < 1.0:
-		return "right here"
 	var names := ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"]
-	return names[wrapi(roundi(v.angle() / (PI / 4.0)), 0, 8)]
+	return "#" + names[wrapi(roundi(v.angle() / (PI / 4.0)), 0, 8)]
 
 
 # --- client side ------------------------------------------------------------------------
@@ -413,7 +423,7 @@ func _fx(kind: String, pos: Vector2, who: int) -> void:
 
 
 @rpc("authority", "reliable")
-func _recv_note(text: String) -> void:
+func _recv_note(text: Variant) -> void:
 	notes.append(text)
 	note_added.emit(text)
 

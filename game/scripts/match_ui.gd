@@ -1,10 +1,24 @@
 class_name MatchUI
 extends CanvasLayer
 ## On-screen match information: phase and timer, banner, private messages,
-## the catch meter, key hints, the vote panel and the end-of-match roles.
-## English only for now (Burmese needs a Myanmar font; not added yet).
+## the catch meter, key hints, the role card, the ability icon, Htet's field
+## notes and the end-of-match banner and roles. The vote has its own screen
+## (vote_screen.gd). Text is in the player's language (Lang, milestone 7).
+
+const UI := "res://assets/ui/"
+const ABILITY_ICONS := {
+	"htet": "ability_htet_flash", "may_thu": "ability_may_thu_first_aid_kit",
+	"zaw": "ability_zaw_second_wind", "su_lae": "ability_su_lae_signal_sweep",
+	"daw_khin_mya": "ability_daw_khin_mya_listen", "kaung": "ability_kaung_ringtone",
+}
+const PASSIVE_ICONS := {
+	"htet": "ability_htet_passive_field_notes", "may_thu": "ability_may_thu_passive_triage",
+	"zaw": "ability_zaw_passive_route_sense", "su_lae": "ability_su_lae_passive_quick_fix",
+	"daw_khin_mya": "ability_daw_khin_mya_passive_old_script", "kaung": "ability_kaung_passive_light_feet",
+}
 
 var m: Match
+var ab: Abilities
 var phase_label: Label
 var banner_label: Label
 var toast_label: Label
@@ -12,13 +26,26 @@ var hint_label: Label
 var role_label: Label
 var hold_bar: ProgressBar
 var hold_label: Label
-var vote_panel: PanelContainer
-var vote_box: VBoxContainer
 var end_label: Label
 var _toast_t := 0.0
-var _vote_key := ""
-var ab: Abilities
+var _toast_msg: Variant = ""
+
+# role card
+var role_card: Control
+var role_card_tex: TextureRect
+var role_card_title: Label
+var role_card_text: Label
+
+# ability icon
+var ability_box: Control
+var ability_icon: TextureRect
+var ability_mask: TextureRect
 var ability_label: Label
+
+# end banner
+var end_banner: NinePatchRect
+var end_banner_label: Label
+
 var notes_panel: PanelContainer
 var notes_label: Label
 var white: ColorRect
@@ -29,17 +56,19 @@ func setup(match_node: Match, abilities: Abilities) -> void:
 	ab = abilities
 	m.changed.connect(_refresh)
 	m.toast.connect(show_toast)
+	m.role_set.connect(func(_r): _refresh())
 	ab.note_added.connect(_on_note)
+	Lang.changed.connect(_on_language)
 
 
 func _ready() -> void:
 	layer = 10
 	phase_label = _label(22, Vector2(0, 10), Control.PRESET_CENTER_TOP)
-	role_label = _label(14, Vector2(0, 42), Control.PRESET_CENTER_TOP, Color(0.85, 0.8, 0.7))
-	banner_label = _label(20, Vector2(0, 120), Control.PRESET_CENTER_TOP)
+	role_label = _label(14, Vector2(0, 44), Control.PRESET_CENTER_TOP, Color(0.85, 0.8, 0.7))
+	banner_label = _label(20, Vector2(0, 116), Control.PRESET_CENTER_TOP)
 	banner_label.custom_minimum_size = Vector2(820, 0)
 	banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	toast_label = _label(17, Vector2(0, -150), Control.PRESET_CENTER_BOTTOM, Color(1, 0.85, 0.55))
+	toast_label = _label(17, Vector2(0, -160), Control.PRESET_CENTER_BOTTOM, Color(1, 0.85, 0.55))
 	toast_label.custom_minimum_size = Vector2(760, 0)
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint_label = _label(15, Vector2(0, -40), Control.PRESET_CENTER_BOTTOM, Color(0.9, 0.9, 0.85))
@@ -47,38 +76,17 @@ func _ready() -> void:
 	hold_bar = ProgressBar.new()
 	hold_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	hold_bar.custom_minimum_size = Vector2(360, 18)
-	hold_bar.position = Vector2(-180, -110)
+	hold_bar.position = Vector2(-180, -112)
 	hold_bar.max_value = 1.0
 	hold_bar.show_percentage = false
 	hold_bar.visible = false
 	add_child(hold_bar)
-	hold_label = _label(15, Vector2(0, -135), Control.PRESET_CENTER_BOTTOM, Color(1, 0.6, 0.5))
+	hold_label = _label(15, Vector2(0, -140), Control.PRESET_CENTER_BOTTOM, Color(1, 0.6, 0.5))
 
-	vote_panel = PanelContainer.new()
-	vote_panel.add_theme_stylebox_override("panel", _panel_style())
-	vote_panel.set_anchors_preset(Control.PRESET_CENTER)
-	vote_panel.position = Vector2(-190, -150)
-	vote_panel.custom_minimum_size = Vector2(380, 0)
-	vote_panel.visible = false
-	add_child(vote_panel)
-	vote_box = VBoxContainer.new()
-	vote_box.add_theme_constant_override("separation", 6)
-	vote_panel.add_child(vote_box)
-
-	end_label = _label(15, Vector2(0, 230), Control.PRESET_CENTER_TOP, Color(0.95, 0.9, 0.8))
-
-	# Milestone 6: the ability line (bottom right), Htet's field notes, the flash.
-	ability_label = Label.new()
-	ability_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	ability_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	ability_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	ability_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	ability_label.position += Vector2(-16, -16)
-	ability_label.add_theme_font_size_override("font_size", 15)
-	ability_label.add_theme_color_override("font_color", Color(0.75, 0.9, 1.0))
-	ability_label.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.08))
-	ability_label.add_theme_constant_override("outline_size", 6)
-	add_child(ability_label)
+	end_label = _label(15, Vector2(0, 250), Control.PRESET_CENTER_TOP, Color(0.95, 0.9, 0.8))
+	_build_end_banner()
+	_build_ability_box()
+	_build_role_card()
 
 	notes_panel = PanelContainer.new()
 	notes_panel.add_theme_stylebox_override("panel", _panel_style())
@@ -98,9 +106,101 @@ func _ready() -> void:
 	_refresh()
 
 
-func show_toast(text: String) -> void:
-	toast_label.text = text
-	_toast_t = 7.0 + text.length() / 40.0     # long messages stay longer
+# --- building ------------------------------------------------------------------------
+
+func _build_role_card() -> void:
+	role_card = Control.new()
+	role_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	role_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	role_card.visible = false
+	add_child(role_card)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	role_card.add_child(shade)
+	# The card art is 192x272 with empty text bars; shown at 1.5x, with the
+	# text beside it so long Burmese lines have room.
+	role_card_tex = TextureRect.new()
+	role_card_tex.position = Vector2(250, 150)
+	role_card_tex.size = Vector2(288, 408)
+	role_card_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	role_card_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	role_card.add_child(role_card_tex)
+	role_card_title = Label.new()
+	role_card_title.position = Vector2(580, 170)
+	role_card_title.size = Vector2(460, 50)
+	role_card_title.add_theme_font_size_override("font_size", 30)
+	role_card_title.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03))
+	role_card_title.add_theme_constant_override("outline_size", 6)
+	role_card.add_child(role_card_title)
+	role_card_text = Label.new()
+	role_card_text.position = Vector2(580, 236)
+	role_card_text.size = Vector2(460, 320)
+	role_card_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	role_card_text.add_theme_font_size_override("font_size", 16)
+	role_card_text.add_theme_color_override("font_color", Color(0.95, 0.9, 0.8))
+	role_card_text.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03))
+	role_card_text.add_theme_constant_override("outline_size", 4)
+	role_card.add_child(role_card_text)
+
+
+func _build_ability_box() -> void:
+	ability_box = Control.new()
+	ability_box.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	ability_box.position = Vector2(-96, -132)
+	ability_box.visible = false
+	add_child(ability_box)
+	var frame := TextureRect.new()
+	frame.texture = _tex("abilities/ability_frame.png")
+	frame.position = Vector2(8, 0)
+	ability_box.add_child(frame)
+	ability_icon = TextureRect.new()
+	ability_icon.position = Vector2(12, 4)
+	ability_box.add_child(ability_icon)
+	ability_mask = TextureRect.new()
+	ability_mask.texture = _tex("abilities/ability_cooldown_mask.png")
+	ability_mask.position = Vector2(8, 0)
+	ability_box.add_child(ability_mask)
+	ability_label = Label.new()
+	ability_label.position = Vector2(-280, 72)
+	ability_label.size = Vector2(364, 40)
+	ability_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ability_label.add_theme_font_size_override("font_size", 14)
+	ability_label.add_theme_color_override("font_color", Color(0.75, 0.9, 1.0))
+	ability_label.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.08))
+	ability_label.add_theme_constant_override("outline_size", 6)
+	ability_box.add_child(ability_label)
+
+
+func _build_end_banner() -> void:
+	end_banner = NinePatchRect.new()
+	end_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	end_banner.position = Vector2(-330, 150)
+	end_banner.size = Vector2(660, 96)
+	end_banner.patch_margin_left = 48
+	end_banner.patch_margin_right = 48
+	end_banner.visible = false
+	add_child(end_banner)
+	end_banner_label = Label.new()
+	end_banner_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	end_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	end_banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	end_banner_label.position.y = -6
+	end_banner_label.add_theme_font_size_override("font_size", 28)
+	end_banner_label.add_theme_color_override("font_color", Color(0.98, 0.94, 0.85))
+	end_banner_label.add_theme_color_override("font_outline_color", Color(0.2, 0.08, 0.05))
+	end_banner_label.add_theme_constant_override("outline_size", 6)
+	end_banner.add_child(end_banner_label)
+
+
+# --- updates -----------------------------------------------------------------------------
+
+func show_toast(text: Variant) -> void:
+	_toast_msg = text
+	var shown := Lang.msg(text)
+	toast_label.text = shown
+	_toast_t = 7.0 + shown.length() / 40.0     # long messages stay longer
 
 
 ## Htet's camera flash, seen up close.
@@ -109,33 +209,21 @@ func white_flash() -> void:
 	create_tween().tween_property(white, "color:a", 0.0, 0.6)
 
 
-func _on_note(text: String) -> void:
-	if not text.is_empty():
-		show_toast("Field notes: " + text)
-	notes_label.text = "Field notes\n" + "\n".join(ab.notes)
+func _on_note(text: Variant) -> void:
+	if not (text is String and text.is_empty()):
+		show_toast(["Field notes: {0}", text])
+	_refresh_notes()
 
 
-func _update_ability() -> void:
-	var me := m.me()
-	var t := ""
-	if m.running() and m.is_alive(me) and m.phase != Match.Phase.ROLES:
-		var info := Abilities.info_for(ab.char_of(me))
-		if not info.is_empty():
-			t = ab.charge_text(me)
-			if ab.is_shaken(me):
-				t = "You are shaken (%d s)\n" % ceili(ab.shaken[me]) + t
-			if ab.is_blinded(me):
-				t = "Blinded!\n" + t
-			if m.my_role == "ghost":
-				t += "\nG: habits %s" % ("ON (you look real)" if _ghost_habits() else "OFF")
-	ability_label.text = t
-	notes_panel.visible = not ab.notes.is_empty() and m.running() \
-		and (m.phase == Match.Phase.DAY or m.phase == Match.Phase.VOTE or m.phase == Match.Phase.RESULT)
+func _refresh_notes() -> void:
+	notes_label.text = tr("Field notes") + "\n" + "\n".join(ab.notes.map(Lang.msg))
 
 
-func _ghost_habits() -> bool:
-	var p := m.village.player as Player if m.village else null
-	return p != null and p.tell_on
+func _on_language() -> void:
+	if _toast_t > 0.0:
+		toast_label.text = Lang.msg(_toast_msg)
+	_refresh_notes()
+	_refresh()
 
 
 func _process(delta: float) -> void:
@@ -146,15 +234,16 @@ func _process(delta: float) -> void:
 	if m.running():
 		var mins := int(m.time_left) / 60
 		var secs := int(m.time_left) % 60
-		var what: String = Match.PHASE_NAMES[m.phase]
+		var what := tr(Match.PHASE_NAMES[m.phase])
 		if m.phase == Match.Phase.NIGHT:
-			what = "Night %d" % m.night_no
+			what = Lang.msg(["Night {0}", m.night_no])
 		elif m.phase == Match.Phase.VOTE or m.phase == Match.Phase.RESULT:
-			what = "Vote %d of %d" % [maxi(1, m.vote_no + (1 if m.phase == Match.Phase.VOTE else 0)), Match.MAX_VOTES]
+			what = Lang.msg(["Vote {0} of {1}", maxi(1, m.vote_no + (1 if m.phase == Match.Phase.VOTE else 0)), Match.MAX_VOTES])
 		phase_label.text = "%s   %d:%02d" % [what, mins, secs]
 	_update_hold()
 	_update_hints()
 	_update_ability()
+	role_card.visible = m.phase == Match.Phase.ROLES and not m.my_role.is_empty()
 
 
 func _refresh() -> void:
@@ -162,18 +251,48 @@ func _refresh() -> void:
 		return
 	if not m.running() and m.phase != Match.Phase.END:
 		phase_label.text = ""
-		banner_label.text = ""
 	elif m.phase == Match.Phase.END:
-		phase_label.text = "Match over"
-	banner_label.text = m.banner
+		phase_label.text = tr("Match over")
+	# The vote screen shows the vote's own text; the banner is for the map.
+	var on_vote := m.phase == Match.Phase.VOTE or m.phase == Match.Phase.RESULT
+	banner_label.text = "" if on_vote or m.phase == Match.Phase.LOBBY or m.phase == Match.Phase.ROLES else Lang.msg(m.banner)
 	var me := m.me()
 	if m.my_role.is_empty() or m.phase == Match.Phase.LOBBY:
 		role_label.text = ""
 	else:
-		role_label.text = ("You are the GHOST (wearing %s's face)" % m.face_name(me) if m.my_role == "ghost"
-			else "You are a TRAVELER (%s)" % m.face_name(me)) + ("   ·   you are one of the lost" if not m.is_alive(me) and m.running() else "")
-	_refresh_vote()
+		var r := Lang.msg(["You are the GHOST (wearing {0}'s face)", m.face_name(me)]) if m.my_role == "ghost" \
+			else Lang.msg(["You are a TRAVELER ({0})", m.face_name(me)])
+		if not m.is_alive(me) and m.running():
+			r += "   ·   " + tr("you are one of the lost")
+		role_label.text = r
+	_refresh_role_card()
 	_refresh_end()
+
+
+func _refresh_role_card() -> void:
+	if m.my_role.is_empty():
+		return
+	var me := m.me()
+	var ghost := m.my_role == "ghost"
+	role_card_tex.texture = _tex("vote/role_card_ghost.png" if ghost else "vote/role_card_traveler.png")
+	role_card_title.text = tr("You are the GHOST") if ghost else tr("You are a TRAVELER")
+	role_card_title.add_theme_color_override("font_color", Color(0.9, 0.45, 0.4) if ghost else Color(0.98, 0.9, 0.7))
+	var lines: Array[String] = []
+	if ghost:
+		lines.append(Lang.msg(["You wear {0}'s face. No one else knows.", m.face_name(me)]))
+		lines.append(tr("At night press T to transform, then E next to a traveler to catch them. One catch a night. In the day, lie."))
+	else:
+		lines.append(Lang.msg(["You are {0}.", m.face_name(me)]))
+		lines.append(tr("Stay together at night, watch who disappears, and vote out the ghost."))
+	var info := Abilities.info_for(m.char_of(me))
+	if not info.is_empty():
+		lines.append("")
+		lines.append(Lang.msg(["Q: {0}. {1}", "#" + info.name, "#" + info.desc]))
+		lines.append(tr(info.passive))
+	if ghost:
+		lines.append("")
+		lines.append(Lang.msg(["G: copy {0}'s small habits, so you look real.", m.face_name(me)]))
+	role_card_text.text = "\n".join(lines)
 
 
 func _update_hold() -> void:
@@ -186,88 +305,85 @@ func _update_hold() -> void:
 	hold_bar.visible = true
 	hold_bar.value = h.t / Match.HOLD_TIME
 	if h.target == me:
-		hold_label.text = "You are being taken! Mash SPACE  (struggle %d%%)" % int(h.struggle * 100)
+		hold_label.text = Lang.msg(["You are being taken! Mash SPACE  (struggle {0}%)", int(h.struggle * 100)])
 	elif h.ghost == me:
-		hold_label.text = "Holding %s..." % m.player_name(h.target)
+		hold_label.text = Lang.msg(["Holding {0}...", m.player_name(h.target)])
 	else:
-		hold_label.text = "Someone is being taken nearby!"
+		hold_label.text = tr("Someone is being taken nearby!")
 
 
 func _update_hints() -> void:
 	var me := m.me()
-	var t := ""
+	var t: Variant = ""
 	if not m.running():
 		if Net.online and Net.is_host():
-			t = "F5: start the match (%d players, need %d+)" % [Net.players.size(), Match.MIN_PLAYERS]
+			t = ["F5: start the match ({0} players, need {1}+)", Net.players.size(), Match.MIN_PLAYERS]
 		elif Net.online:
 			t = "Waiting for the host to start the match."
 	elif not m.is_alive(me):
 		t = "You are one of the lost.  Tab: watch another player.  Enter: talk with the lost."
 	elif m.phase == Match.Phase.NIGHT:
-		if m.my_role == "ghost":
-			t = "T: transform    E: catch (in ghost form, next to a traveler)    Q: your face's ability"
-		else:
-			t = "Stay close to others.  E: pull a held traveler free.  Q: your ability"
+		t = "T: transform    E: catch (in ghost form, next to a traveler)    Q: your face's ability" \
+			if m.my_role == "ghost" else "Stay close to others.  E: pull a held traveler free.  Q: your ability"
 	elif m.phase == Match.Phase.DAY:
-		t = "Talk it over.  Enter: chat"
-	elif m.phase == Match.Phase.VOTE:
-		t = "Vote below.  Enter: chat"
-	hint_label.text = t
+		t = "Talk it over.  Enter: chat  ·  1–9: quick chat"
+	hint_label.text = Lang.msg(t)
 
 
-func _refresh_vote() -> void:
+func _update_ability() -> void:
 	var me := m.me()
-	var show := m.phase == Match.Phase.VOTE and m.is_alive(me)
-	vote_panel.visible = show or (m.phase == Match.Phase.RESULT and not m.last_votes.is_empty())
-	var key := "%d|%d|%s|%s" % [m.phase, m.vote_no, str(m.voted.keys()), str(m.last_votes)]
-	if key == _vote_key:
-		return
-	_vote_key = key
-	for c in vote_box.get_children():
-		c.queue_free()
-	if m.phase == Match.Phase.RESULT:
-		vote_box.add_child(_text("How everyone voted:", 16))
-		for voter in m.last_votes:
-			var target: int = m.last_votes[voter]
-			vote_box.add_child(_text("%s  →  %s" % [m.player_name(voter),
-				"skip" if target == 0 else m.player_name(target)], 14))
-		return
+	var show := m.running() and m.is_alive(me) and m.phase != Match.Phase.ROLES \
+		and m.phase != Match.Phase.VOTE and m.phase != Match.Phase.RESULT
+	var ch := m.char_of(me)
+	show = show and ABILITY_ICONS.has(ch)
+	ability_box.visible = show
+	notes_panel.visible = not ab.notes.is_empty() and m.running() and m.phase == Match.Phase.DAY
 	if not show:
 		return
-	vote_box.add_child(_text("Who is the ghost?  (%d of %d have voted)" % [m.voted.size(), m.living().size()], 16))
-	var done: bool = m.voted.has(me)
-	for id in m.living():
-		if id == me:
-			continue
-		var b := Button.new()
-		b.text = "%s  (%s)" % [m.player_name(id), m.face_name(id)]
-		b.disabled = done
-		b.pressed.connect(func(): m.cast_vote.rpc_id(1, id))
-		vote_box.add_child(b)
-	var skip := Button.new()
-	skip.text = "Skip"
-	skip.disabled = done
-	skip.pressed.connect(func(): m.cast_vote.rpc_id(1, 0))
-	vote_box.add_child(skip)
-	if done:
-		vote_box.add_child(_text("Your vote is in. Votes are shown when everyone has voted.", 13))
+	ability_icon.texture = _tex("abilities/%s.png" % ABILITY_ICONS[ch])
+	var f := ab.cooldown_fraction(me)
+	ability_mask.visible = f > 0.0
+	ability_mask.modulate.a = 0.35 + 0.5 * f
+	var t := Lang.msg(ab.charge_text(me))
+	if ab.is_shaken(me):
+		t = Lang.msg(["You are shaken ({0} s)", ceili(ab.shaken[me])]) + "\n" + t
+	if ab.is_blinded(me):
+		t = tr("Blinded!") + "\n" + t
+	if m.my_role == "ghost":
+		t += "\n" + (tr("G: habits ON (you look real)") if _ghost_habits() else tr("G: habits OFF"))
+	ability_label.text = t
+
+
+func _ghost_habits() -> bool:
+	var p: Player = m.village.player if m.village else null
+	return p != null and is_instance_valid(p) and p.tell_on
 
 
 func _refresh_end() -> void:
-	if m.shown_roles.is_empty():
+	var over := m.phase == Match.Phase.END and not m.winner.is_empty()
+	end_banner.visible = over
+	if over:
+		var ghost_won := m.winner == "ghost"
+		end_banner.texture = _tex("vote/banner_ghost_wins.png" if ghost_won else "vote/banner_travelers_win.png")
+		end_banner_label.text = tr("THE GHOST WINS") if ghost_won else tr("TRAVELERS WIN")
+	if m.shown_roles.is_empty() or m.phase != Match.Phase.END:
 		end_label.text = ""
 		return
-	var lines := []
-	if m.phase == Match.Phase.END:
-		lines.append("Who was who:")
+	var lines := [tr("Who was who:")]
 	for id in m.shown_roles:
-		lines.append("%s (%s): %s%s" % [m.player_name(id), m.face_name(id),
-			"the GHOST" if m.shown_roles[id] == "ghost" else "a traveler",
-			"" if m.is_alive(id) or m.phase == Match.Phase.END else " · sent away"])
-	end_label.text = "\n".join(lines) if m.phase == Match.Phase.END else ""
+		lines.append("%s (%s): %s" % [m.player_name(id), Lang.msg(m.face_name(id)),
+			tr("the GHOST") if m.shown_roles[id] == "ghost" else tr("a traveler")])
+	end_label.text = "\n".join(lines)
 
 
 # --- helpers -----------------------------------------------------------------------------
+
+static var _tex_cache := {}
+static func _tex(path: String) -> Texture2D:
+	if not _tex_cache.has(path):
+		_tex_cache[path] = load(UI + path) if ResourceLoader.exists(UI + path) else null
+	return _tex_cache[path]
+
 
 func _label(size: int, pos: Vector2, preset: int, color := Color(1, 0.95, 0.85)) -> Label:
 	var l := Label.new()

@@ -2,7 +2,11 @@ class_name LobbyMenu
 extends CanvasLayer
 ## Start menu shown over the village: host, join or play solo.
 ## Esc opens it again during a session (to leave).
-## (English only for now: Burmese text needs a Myanmar font, not added yet.)
+## Milestone 7: a language switch (English / မြန်မာ) and a Story button that
+## replays the intro. Static texts are translation keys (Godot translates
+## Controls by themselves); status lines go through tr().
+
+signal story_requested
 
 var panel: PanelContainer
 var name_edit: LineEdit
@@ -11,6 +15,8 @@ var address_edit: LineEdit
 var status: Label
 var leave_button: Button
 var start_box: VBoxContainer
+var lang_pick: OptionButton
+var _status_msg: Variant = ""
 
 
 func _ready() -> void:
@@ -39,7 +45,23 @@ func _ready() -> void:
 	box.custom_minimum_size = Vector2(460, 0)
 	panel.add_child(box)
 	box.add_child(_label("Kyat Ywar", 30))
+	box.add_child(_label("ကျတ်ရွာ", 24, Color(0.95, 0.85, 0.6)))
 	box.add_child(_label("Local multiplayer test (2–6 players)", 15, Color(0.8, 0.75, 0.65)))
+
+	lang_pick = OptionButton.new()
+	lang_pick.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	for code in Lang.LANGUAGES:
+		lang_pick.add_item(Lang.LANGUAGES[code])
+		lang_pick.set_item_metadata(lang_pick.item_count - 1, code)
+		if code == Lang.lang:
+			lang_pick.select(lang_pick.item_count - 1)
+	lang_pick.item_selected.connect(func(i): Lang.set_language(lang_pick.get_item_metadata(i)))
+	var story_btn := Button.new()
+	story_btn.text = "Story"
+	story_btn.pressed.connect(func(): story_requested.emit())
+	var top_row := _row("Language", lang_pick)
+	top_row.add_child(story_btn)
+	box.add_child(top_row)
 
 	start_box = VBoxContainer.new()
 	start_box.add_theme_constant_override("separation", 10)
@@ -54,7 +76,7 @@ func _ready() -> void:
 	char_pick = OptionButton.new()
 	char_pick.add_item("Any free traveler")
 	for c in Net.CHARACTERS:
-		char_pick.add_item(Net.CHARACTER_NAMES[c])
+		char_pick.add_item(Net.CHARACTER_NAMES[c])     # translated by the OptionButton
 	start_box.add_child(_row("Traveler", char_pick))
 
 	var host_btn := Button.new()
@@ -96,18 +118,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func show_status(text: String) -> void:
+func show_status(text: Variant) -> void:
 	visible = true
-	status.text = text
+	_status_msg = text
+	status.text = Lang.msg(text)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and status != null:
+		status.text = Lang.msg(_status_msg)
 
 
 func on_session_started() -> void:
 	start_box.visible = false
 	leave_button.visible = true
 	if Net.online and Net.is_host():
-		status.text = "Hosting on port %d. Friends join with one of these addresses:\n%s\n\nPress Esc to close or open this menu." % [
-			Net.PORT, "\n".join(Net.local_addresses()) if not Net.local_addresses().is_empty() else "(no network address found)"]
-		visible = true    # keep the addresses on screen until the host closes it
+		var addrs := Net.local_addresses()
+		show_status(["{0}\n{1}\n\n{2}", ["Hosting on port {0}. Friends join with one of these addresses:", Net.PORT],
+			"\n".join(addrs) if not addrs.is_empty() else "#(no network address found)", "#Press Esc to close or open this menu."])
 	else:
 		visible = false
 
@@ -127,7 +155,7 @@ func _on_host() -> void:
 	_apply_choices()
 	var err := Net.host()
 	if err != OK:
-		show_status("Could not host (error %d). Is another game already using port %d?" % [err, Net.PORT])
+		show_status(["Could not host (error {0}). Is another game already using port {1}?", err, Net.PORT])
 
 
 func _on_join() -> void:
@@ -136,8 +164,8 @@ func _on_join() -> void:
 		show_status("Type the host's address first.")
 		return
 	var err := Net.join(address_edit.text)
-	show_status("Connecting to %s ..." % address_edit.text.strip_edges() if err == OK
-		else "Could not start connecting (error %d)." % err)
+	show_status(["Connecting to {0} ...", address_edit.text.strip_edges()] if err == OK
+		else ["Could not start connecting (error {0}).", err])
 
 
 func _on_solo() -> void:

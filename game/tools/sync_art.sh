@@ -22,4 +22,21 @@ mkdir -p "$DST/tileset/ground" "$DST/tileset/terrain" "$DST/tileset/props" "$DST
 for d in ground terrain props effects; do
   find "$ART/tileset/$d" -maxdepth 1 -name '*.png' ! -name '*@2x.png' -exec cp {} "$DST/tileset/$d/" \;
 done
+
+# Milestone 7: story images (the 1280x720 copies, renamed to the storyboard id),
+# vote screen portraits, the vote screen kit and the ability icons.
+mkdir -p "$DST/story" "$DST/portraits" "$DST/ui/vote" "$DST/ui/abilities"
+for f in "$ART"/story/*_1280.png; do
+  b="$(basename "$f" _1280.png)"
+  cp "$f" "$DST/story/$b.png"
+done
+for c in htet may_thu zaw su_lae daw_khin_mya kaung; do
+  cp "$ART/portraits/portrait_${c}_256.png" "$DST/portraits/$c.png"
+done
+find "$ART/ui/vote" -maxdepth 1 -name '*.png' ! -name '*@2x.png' ! -name '*_1920.png' \
+  ! -name 'vote_screen_mockup.png' ! -name 'vote_bg_tile.png' -exec cp {} "$DST/ui/vote/" \;
+find "$ART/ui/night_hud" -maxdepth 1 -name 'ability_*.png' ! -name '*@2x.png' -exec cp {} "$DST/ui/abilities/" \;
+# Story subtitles (keys,my,en): the game imports this as a translation.
+mkdir -p "$ROOT/game/locale"
+cp "$ART/story/story_subtitles.csv" "$ROOT/game/locale/story.csv"
 echo "Synced art into $DST"

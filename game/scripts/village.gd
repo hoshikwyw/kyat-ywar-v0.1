@@ -93,6 +93,8 @@ var player_list: Label
 var match_node: Match
 var match_ui: MatchUI
 var chat: Chat
+var vote_screen: VoteScreen
+var story: StoryPlayer
 var abilities: Abilities
 var _spectate_i := 0
 var _transform_t := -1.0       # >= 0 while the ghost is transforming
@@ -170,6 +172,15 @@ func _ready() -> void:
 	chat.name = "Chat"
 	chat.setup(match_node)
 	add_child(chat)
+	chat.said.connect(_show_bubble)
+	vote_screen = VoteScreen.new()
+	vote_screen.setup(match_node)
+	add_child(vote_screen)
+	story = StoryPlayer.new()
+	add_child(story)
+	match_node.story.connect(story.play)
+	menu.story_requested.connect(story.play_intro)
+	Lang.changed.connect(_on_language)
 	match_node.changed.connect(_on_match_changed)
 	Net.players_changed.connect(_on_players_changed)
 	Net.session_started.connect(_on_session_started)
@@ -183,6 +194,18 @@ func _ready() -> void:
 		_check_map()
 		return
 	_start_from_args(args)
+	# The intro plays once, on the first launch (Story in the menu replays it).
+	var session_args := Array(args).any(func(a): return a == "--host" or a == "--solo" or a.begins_with("--join=") or a.begins_with("--at="))
+	if "--intro" in args or (Lang.first_launch and not session_args and DisplayServer.get_name() != "headless"):
+		story.play_intro()
+		story.finished.connect(Lang.mark_intro_seen, CONNECT_ONE_SHOT)
+
+
+func _on_language() -> void:
+	_update_hud()
+	_update_player_list()
+	for l in labels.get_children():
+		l.text = "%d · %s" % [l.get_meta("id"), tr(LOCATIONS[l.get_meta("id")].name)]
 
 
 ## Command-line start, for testing several copies on one computer:
@@ -286,14 +309,14 @@ func _update_player_list() -> void:
 		player_list.get_parent().visible = false
 		return
 	player_list.get_parent().visible = Net.online
-	var lines := ["Players %d / %d   (%s)" % [Net.players.size(), Net.MAX_PLAYERS,
-		"you are the host" if Net.is_host() else "connected"]]
+	var lines := [Lang.msg(["Players {0} / {1}   ({2})", Net.players.size(), Net.MAX_PLAYERS,
+		"#you are the host" if Net.is_host() else "#connected"])]
 	var ids := Net.players.keys()
 	ids.sort()
 	for id in ids:
 		var info: Dictionary = Net.players[id]
 		lines.append("%s%s  ·  %s%s" % ["▶ " if id == multiplayer.get_unique_id() else "   ",
-			info.name, Net.CHARACTER_NAMES.get(info.char, info.char), _condition(id)])
+			info.name, Lang.face(info.char), _condition(id)])
 	player_list.text = "\n".join(lines)
 
 
@@ -306,12 +329,12 @@ func _condition(id: int) -> String:
 			or not m.is_alive(multiplayer.get_unique_id()):
 		return ""
 	if not m.is_alive(id):
-		return "   [lost]"
+		return "   [%s]" % tr("lost")
 	if not m.hold.is_empty() and m.hold.target == id:
-		return "   [BEING TAKEN]"
+		return "   [%s]" % tr("BEING TAKEN")
 	if abilities.is_shaken(id):
-		return "   [shaken]"
-	return "   [ok]"
+		return "   [%s]" % tr("shaken")
+	return "   [%s]" % tr("ok")
 
 
 # --- input / time --------------------------------------------------------------
@@ -347,7 +370,7 @@ func set_night(value: bool) -> void:
 
 
 func _flash(text: String) -> void:
-	hud.text = text
+	hud.text = tr(text)
 	get_tree().create_timer(2.0).timeout.connect(_update_hud)
 
 
@@ -373,10 +396,10 @@ func _apply_time() -> void:
 func _update_hud() -> void:
 	var loc: Dictionary = LOCATIONS.get(current_loc, {"name": "-", "dark": false})
 	var running := match_node != null and match_node.running()
-	hud.text = "%d · %s%s" % [current_loc, loc.name, "  (dark)" if loc.dark else ""] \
-		+ ("" if running else "   ·   %s" % ("night" if night else "day")) \
-		+ "\nWASD move · Shift run · L light · M map · Esc menu" \
-		+ ("" if running or not Net.is_host() else " · N day/night") \
+	hud.text = "%d · %s%s" % [current_loc, tr(loc.name), "  (%s)" % tr("dark") if loc.dark else ""] \
+		+ ("" if running else "   ·   %s" % tr("night" if night else "day")) \
+		+ "\n" + tr("WASD move · Shift run · L light · M map · Esc menu") \
+		+ ("" if running or not Net.is_host() else " · " + tr("N day/night")) \
 		+ _route_sense()
 
 
@@ -392,8 +415,8 @@ func _route_sense() -> String:
 		if current_loc in c:
 			var other: int = c[1] if c[0] == current_loc else c[0]
 			var off: Vector2 = LOCATIONS[other].centre * T - player.position
-			parts.append("%s %s" % [arrows[wrapi(roundi(off.angle() / (PI / 4.0)), 0, 8)], LOCATIONS[other].name])
-	return "" if parts.is_empty() else "\nRoute sense:  " + "   ".join(parts)
+			parts.append("%s %s" % [arrows[wrapi(roundi(off.angle() / (PI / 4.0)), 0, 8)], tr(LOCATIONS[other].name)])
+	return "" if parts.is_empty() else "\n%s:  %s" % [tr("Route sense"), "   ".join(parts)]
 
 
 func location_name(pos: Vector2) -> String:
@@ -790,7 +813,8 @@ func _build_labels() -> void:
 	add_child(labels)
 	for id in LOCATIONS:
 		var l := Label.new()
-		l.text = "%d · %s" % [id, LOCATIONS[id].name]
+		l.set_meta("id", id)
+		l.text = "%d · %s" % [id, tr(LOCATIONS[id].name)]
 		l.add_theme_font_size_override("font_size", 110)
 		l.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 		l.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.05))
@@ -961,8 +985,8 @@ func _match_input(event: InputEvent) -> bool:
 	var me := multiplayer.get_unique_id()
 	if event.is_action_pressed("start_match"):
 		if Net.online and Net.is_host():
-			var err := m.start_match()
-			if not err.is_empty():
+			var err: Variant = m.start_match()
+			if not (err is String and err.is_empty()):
 				match_ui.show_toast(err)
 		return true
 	if not m.running():
@@ -999,8 +1023,8 @@ func _match_input(event: InputEvent) -> bool:
 		return true
 	if event.is_action_pressed("habit") and m.my_role == "ghost":
 		player.tell_on = not player.tell_on
-		match_ui.show_toast(("You copy %s's small habits now." if player.tell_on else
-			"You stop copying %s's small habits.") % m.face_name(me))
+		match_ui.show_toast(["You copy {0}'s small habits now." if player.tell_on else
+			"You stop copying {0}'s small habits.", m.face_name(me)])
 		return true
 	return false
 
@@ -1052,6 +1076,50 @@ func show_fx(kind: String, pos: Vector2, who: int) -> void:
 			tw.tween_property(ls[0], "energy", 1.4, 0.4)
 			tw.parallel().tween_property(ls[1], "energy", 1.4, 0.4)
 			get_tree().create_timer(Abilities.RING_TIME).timeout.connect(fx.queue_free)
+
+
+## A speech bubble over a living player who said something in the day.
+func _show_bubble(from: int, entry: Dictionary) -> void:
+	var p := _node(from)
+	if p == null or not p.visible:
+		return
+	var old := p.get_node_or_null("Bubble")
+	if old:
+		old.free()
+	var mine := from == multiplayer.get_unique_id()
+	var text := Lang.msg(entry.msg) if entry.has("msg") else str(entry.get("text", ""))
+	var bubble := NinePatchRect.new()
+	bubble.name = "Bubble"
+	bubble.texture = load("res://assets/ui/vote/chat_bubble_mine.png" if mine else "res://assets/ui/vote/chat_bubble.png")
+	bubble.patch_margin_left = 12
+	bubble.patch_margin_top = 10
+	bubble.patch_margin_right = 12
+	bubble.patch_margin_bottom = 20
+	bubble.light_mask = Lighting.PROP_LAYER
+	bubble.z_index = 2
+	var label := Label.new()
+	label.text = text
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_color_override("font_color", Color(0.24, 0.17, 0.1))
+	label.position = Vector2(12, 7)
+	label.light_mask = Lighting.PROP_LAYER
+	var width := clampf(label.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 4, 40, 220)
+	label.size = Vector2(width, 0)
+	bubble.add_child(label)
+	p.add_child(bubble)
+	await get_tree().process_frame
+	if not is_instance_valid(bubble):
+		return
+	var h := label.get_combined_minimum_size().y
+	bubble.size = Vector2(width + 24, h + 26)
+	# The tail (bottom-left, or bottom-right for your own) points at the head.
+	bubble.position = Vector2(-18 if not mine else -bubble.size.x + 18, -200 - bubble.size.y)
+	var tw := bubble.create_tween()
+	tw.tween_interval(5.0)
+	tw.tween_property(bubble, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(bubble.queue_free)
 
 
 func _float_text(p: Node2D, text: String, seconds: float) -> void:
@@ -1175,3 +1243,5 @@ func _physics_process(delta: float) -> void:
 		var held_htet: bool = player.char_id == "htet" and not m.hold.is_empty() and m.hold.target == me
 		if randf() < (0.05 if held_htet else 0.003):
 			abilities.request_use.rpc_id(1, player.tell_on)
+
+

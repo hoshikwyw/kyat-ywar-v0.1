@@ -13,10 +13,15 @@ extends Node
 ## - Ghost wins when ghosts >= travelers, or when the third vote fails.
 ##   Travelers win when they vote out the ghost.
 ## Everything is decided on the host. Clients only send requests.
+##
+## Milestone 7: every message is a Lang message (a key plus arguments), so each
+## computer shows it in its own language; the story images play at the moments
+## the storyboard gives (docs/story/cutscene_storyboard_v0.1.md, sequence 2).
 
 signal changed                       # public state changed
-signal toast(text: String)          # a private message for this player
+signal toast(m: Variant)            # a private message for this player (a Lang message)
 signal role_set(role: String)       # this computer got its secret role
+signal story(seq: Array)            # story images to show on this computer
 
 enum Phase { LOBBY, ROLES, NIGHT, DAY, VOTE, RESULT, END }
 const PHASE_NAMES := ["Lobby", "Roles", "Night", "Day", "Vote", "Result", "Match over"]
@@ -30,7 +35,7 @@ const MAX_VOTES := 3
 
 ## Phase lengths in seconds (rules proposal: night 3–4 min, talk 90–120 s, vote 30 s).
 ## Test options: --night=SEC --talk=SEC --vote=SEC
-var durations := {Phase.ROLES: 6.0, Phase.NIGHT: 180.0, Phase.DAY: 90.0, Phase.VOTE: 30.0, Phase.RESULT: 7.0}
+var durations := {Phase.ROLES: 7.0, Phase.NIGHT: 180.0, Phase.DAY: 90.0, Phase.VOTE: 30.0, Phase.RESULT: 8.0}
 
 # --- public state (the same on every computer) ---
 var phase := Phase.LOBBY
@@ -39,11 +44,13 @@ var night_no := 0
 var vote_no := 0
 var alive := {}           # peer id -> bool (false = one of the lost)
 var shown_roles := {}     # peer id -> "ghost"/"traveler": banished players, everyone at the end
+var banished := {}        # peer id -> true: sent away by a vote (the rest of the lost were caught)
 var hold := {}            # {"ghost", "target", "t", "struggle"} while a catch is in progress
-var banner := ""          # big centre text for the current moment
+var banner: Variant = ""  # big centre text for the current moment (a Lang message)
 var winner := ""          # "" / "ghost" / "travelers"
 var voted := {}           # peer id -> true once they've voted (not whom)
 var last_votes := {}      # voter -> target id (0 = skip), shown after the vote
+var last_banished := 0     # who this vote sent away (0 = no one)
 
 # --- private ---
 var my_role := ""         # this computer's role
@@ -100,8 +107,13 @@ func player_name(id: int) -> String:
 	return Net.players.get(id, {}).get("name", "Player %d" % id)
 
 
+func char_of(id: int) -> String:
+	return Net.players.get(id, {}).get("char", "")
+
+
+## A traveler's name, as a message argument (translated on each computer).
 func face_name(id: int) -> String:
-	return Net.CHARACTER_NAMES.get(Net.players.get(id, {}).get("char", ""), "?")
+	return "#" + Net.CHARACTER_NAMES.get(char_of(id), "?")
 
 
 func living() -> Array:
@@ -114,14 +126,15 @@ func living() -> Array:
 
 # --- host: starting and phases ------------------------------------------------------
 
-func start_match() -> String:
+## Returns "" or a Lang message saying why the match can't start.
+func start_match() -> Variant:
 	if not is_host():
 		return "Only the host can start the match."
 	if running():
 		return "A match is already running."
 	var ids: Array = Net.players.keys()
 	if ids.size() < MIN_PLAYERS:
-		return "Need at least %d players to start (now %d)." % [MIN_PLAYERS, ids.size()]
+		return ["Need at least {0} players to start (now {1}).", MIN_PLAYERS, ids.size()]
 	_roles.clear()
 	randomize()      # the map is built from a fixed seed; roles must not be
 	var ghost: int = ids.pick_random()
@@ -132,6 +145,7 @@ func start_match() -> String:
 		alive[id] = true
 		_send_role(id, _roles[id])
 	shown_roles.clear()
+	banished.clear()
 	last_votes.clear()
 	hold = {}
 	winner = ""
@@ -154,18 +168,11 @@ func _send_role(id: int, role: String) -> void:
 func _recv_role(role: String) -> void:
 	my_role = role
 	role_set.emit(role)
-	var info := Abilities.info_for(Net.players.get(me(), {}).get("char", ""))
-	var ability := "" if info.is_empty() else "\nQ: %s. %s" % [info.name, info.desc]
-	if role == "ghost":
-		toast.emit("You are the GHOST, wearing %s's face. At night press T to transform, then E near a traveler to catch them. Lie in the day.%s\n(G: copy %s's small habits, so you look real.)" % [face_name(me()), ability, face_name(me())])
-	else:
-		toast.emit("You are a TRAVELER. Stay together at night, watch who disappears, and vote out the ghost.%s" % ability)
 	changed.emit()
 
 
-func _set_phase(p: Phase, text: String) -> void:
-	print("MATCH %s: %s" % [PHASE_NAMES[p], text.replace("
-", " ")])
+func _set_phase(p: Phase, text: Variant) -> void:
+	print("MATCH %s: %s" % [PHASE_NAMES[p], Lang.english(text).replace("\n", " ")])
 	phase = p
 	time_left = durations.get(p, 0.0)
 	banner = text
@@ -204,7 +211,7 @@ func _next_phase() -> void:
 			_votes.clear()
 			voted.clear()
 			last_votes.clear()
-			_set_phase(Phase.VOTE, "Vote %d of %d. Who is not who they seem?" % [vote_no + 1, MAX_VOTES])
+			_set_phase(Phase.VOTE, ["Vote {0} of {1}. Who is not who they seem?", vote_no + 1, MAX_VOTES])
 		Phase.VOTE:
 			_resolve_vote()
 		Phase.RESULT:
@@ -221,7 +228,9 @@ func _start_night() -> void:
 	hold = {}
 	abilities.on_night()
 	village.set_night.rpc(true)
-	_set_phase(Phase.NIGHT, "Night %d. The lanterns flicker." % night_no)
+	# The dusk photo: in full on the first night, short on later ones.
+	_story_to_all([_shot("MATCH_START", 5.0 if night_no == 1 else 2.5)])
+	_set_phase(Phase.NIGHT, ["Night {0}. The lanterns flicker.", night_no])
 
 
 func _dawn() -> void:
@@ -229,14 +238,24 @@ func _dawn() -> void:
 	abilities.on_day()
 	village.set_night.rpc(false)
 	village.morning.rpc()               # everyone back to the Square, ghosts back in their faces
-	var text := "Morning. Everyone is still here." if _caught_tonight.is_empty() else \
-		"Morning. %s did not come back." % ", ".join(_caught_tonight.map(player_name))
+	var text: Variant = "Morning. Everyone is still here."
+	if _caught_tonight.is_empty():
+		_story_to_all([_shot("MATCH_MORNING_A", 5.0)])
+	else:
+		var names := ", ".join(_caught_tonight.map(player_name))
+		text = ["Morning. {0} did not come back.", names]
+		var seq := []
+		for id in _caught_tonight:
+			seq.append(_shot("MATCH_CAUGHT", 4.0, player_name(id), "", char_of(id)))
+		seq.append(_shot("MATCH_MORNING_B", 4.0, names))
+		_story_to_all(seq)
 	_set_phase(Phase.DAY, text)
 	_check_win()
 
 
 func _resolve_vote() -> void:
 	vote_no += 1
+	last_banished = 0
 	last_votes = _votes.duplicate()
 	print("MATCH votes: %s" % str(_votes))
 	var counts := {}
@@ -252,26 +271,32 @@ func _resolve_vote() -> void:
 			tie = false
 		elif counts[target] == top_n:
 			tie = true
-	var text := ""
+	var text: Variant
 	if top_n == 0 or tie or top == 0:
-		text = "No one is sent away%s. The vote failed." % (" (a tie)" if tie else (" (skip)" if top == 0 else ""))
+		text = "No one is sent away (a tie). The vote failed." if tie else \
+			("No one is sent away (skip). The vote failed." if top == 0 else "No one is sent away. The vote failed.")
 	else:
 		alive[top] = false
+		banished[top] = true
+		last_banished = top
 		shown_roles[top] = _roles[top]
 		if _roles[top] == "ghost":
-			text = "%s is sent away... and the face slips. %s was the ghost!" % [player_name(top), player_name(top)]
+			text = ["{0} is sent away... and the face slips. {0} was the ghost!", player_name(top)]
 			winner = "travelers"
 		else:
-			text = "%s is sent away. %s was not the ghost." % [player_name(top), player_name(top)]
+			text = ["{0} is sent away. {0} was not the ghost.", player_name(top)]
+			# Shown after the votes have been on screen for a moment.
+			_story_to_all([_shot("MATCH_BANISH", 5.0, player_name(top), "a traveler", char_of(top))], 3.5)
+			_story_to([top], [_shot("LOST_VIEW", 4.0)], 3.5)
 	if winner.is_empty() and vote_no >= MAX_VOTES:
-		text += " That was the last vote."
+		text = ["{0} That was the last vote.", _nested(text)]
 	_set_phase(Phase.RESULT, text)
 
 
 ## Host: checks the win rules. Returns true if the match ended.
 func _check_win() -> bool:
 	if winner == "travelers":
-		_end("travelers", banner + "\nTRAVELERS WIN: the road is open.")
+		_end("travelers", ["{0}\n{1}", _nested(banner), "#TRAVELERS WIN: the road is open."])
 		return true
 	var ghosts := 0
 	var travelers := 0
@@ -293,13 +318,21 @@ func _check_win() -> bool:
 	return false
 
 
-func _end(who: String, text: String) -> void:
+func _end(who: String, text: Variant) -> void:
 	winner = who
 	hold = {}
 	shown_roles = _roles.duplicate()
 	village.set_night.rpc(false)
 	village.morning.rpc()
-	_set_phase(Phase.END, text + "\nHost: press F5 to play again.")
+	var ghost_face := ""
+	for id in _roles:
+		if _roles[id] == "ghost":
+			ghost_face = char_of(id)
+	if who == "travelers":
+		_story_to_all([_shot("TRAVELERS_WIN_A", 5.0, "", "", ghost_face), _shot("TRAVELERS_WIN_B", 5.0)])
+	else:
+		_story_to_all([_shot("GHOST_WINS_A", 5.0), _shot("GHOST_WINS_B", 5.0)])
+	_set_phase(Phase.END, ["{0}\n{1}", _nested(text), "#Host: press F5 to play again."])
 
 
 func _on_players_changed() -> void:
@@ -326,15 +359,15 @@ func request_catch(target: int) -> void:
 	if not is_host():
 		return
 	var ghost := _sender()
-	var reason := _catch_problem(ghost, target)
-	if not reason.is_empty():
+	var reason: Variant = _catch_problem(ghost, target)
+	if not (reason is String and reason.is_empty()):
 		_toast_to(ghost, reason)
 		return
 	abilities.on_catch_attempt(ghost, target)
 	if abilities.use_protection(target):       # May Thu's first-aid kit
 		print("MATCH catch blocked by the kit: %s" % player_name(target))
 		_cooldown = CATCH_COOLDOWN
-		_toast_to(ghost, "Your grip slips off %s. Something protected them." % player_name(target))
+		_toast_to(ghost, ["Your grip slips off {0}. Something protected them.", player_name(target)])
 		_toast_to(target, "Something grabbed at you and slipped off. The first-aid kit held!")
 		return
 	hold = {"ghost": ghost, "target": target, "t": 0.0, "struggle": 0.0}
@@ -343,7 +376,7 @@ func request_catch(target: int) -> void:
 	_push()
 
 
-func _catch_problem(ghost: int, target: int) -> String:
+func _catch_problem(ghost: int, target: int) -> Variant:
 	if phase != Phase.NIGHT:
 		return "You can only catch at night."
 	if _roles.get(ghost, "") != "ghost" or not is_alive(ghost):
@@ -353,7 +386,7 @@ func _catch_problem(ghost: int, target: int) -> String:
 	if _catches_tonight >= 1:
 		return "You have already taken someone tonight."
 	if _cooldown > 0.0:
-		return "Wait %d s before grabbing again." % ceili(_cooldown)
+		return ["Wait {0} s before grabbing again.", ceili(_cooldown)]
 	if abilities.is_blinded(ghost):
 		return "You can't see. Wait a moment."
 	if not hold.is_empty():
@@ -375,7 +408,7 @@ func struggle() -> void:
 	# Shaken travelers struggle weaker.
 	hold.struggle += (0.025 + 0.03 * hold.t) * randf_range(0.6, 1.4) * abilities.struggle_factor(hold.target)
 	if hold.struggle >= 1.0:
-		_break_hold("%s broke free!" % player_name(hold.target))
+		_break_hold(["{0} broke free!", player_name(hold.target)])
 
 
 ## Nearby traveler: pull the held traveler free.
@@ -390,11 +423,11 @@ func rescue() -> void:
 		return
 	if not abilities.rescue_allowed(who):     # shaken: press twice
 		return
-	_break_hold("%s pulled %s free!" % [player_name(who), player_name(hold.target)])
+	_break_hold(["{0} pulled {1} free!", player_name(who), player_name(hold.target)])
 
 
-func _break_hold(text: String) -> void:
-	print("MATCH catch broken: " + text)
+func _break_hold(text: Variant) -> void:
+	print("MATCH catch broken: " + Lang.english(text))
 	for id in [hold.ghost, hold.target]:
 		_toast_to(id, text)
 	var target: int = hold.target
@@ -413,7 +446,9 @@ func _complete_catch() -> void:
 	_caught_tonight.append(target)
 	print("MATCH caught: %s" % player_name(target))
 	_toast_to(target, "You were taken by the night. You are one of the lost now: watch, and talk with the other lost.")
-	_toast_to(ghost, "You took %s. No more catches tonight." % player_name(target))
+	_toast_to(ghost, ["You took {0}. No more catches tonight.", player_name(target)])
+	# The caught player sees it at once; everyone else at dawn.
+	_story_to([target], [_shot("MATCH_CAUGHT", 4.0, player_name(target), "", char_of(target)), _shot("LOST_VIEW", 4.0)])
 	abilities.on_caught(target, ghost)
 	_push()
 	_check_win()
@@ -436,6 +471,36 @@ func cast_vote(target: int) -> void:
 	_push()
 
 
+# --- story images -----------------------------------------------------------------------
+
+## One story image: storyboard id, seconds, {NAME}, {ROLE}, and the face whose
+## vote portrait is printed into the image (MATCH_BANISH, MATCH_CAUGHT).
+func _shot(id: String, secs: float, name := "", role := "", portrait := "") -> Dictionary:
+	return {"id": id, "secs": secs, "name": name, "role": role, "portrait": portrait}
+
+
+func _story_to_all(seq: Array, delay := 0.0) -> void:
+	_story_to(Net.players.keys(), seq, delay)
+
+
+func _story_to(ids: Array, seq: Array, delay := 0.0) -> void:
+	if "--no-story" in OS.get_cmdline_user_args():
+		return
+	if delay > 0.0:
+		get_tree().create_timer(delay).timeout.connect(_story_to.bind(ids, seq))
+		return
+	for id in ids:
+		if id == me():
+			story.emit(seq)
+		elif Net.players.has(id):
+			_recv_story.rpc_id(id, seq)
+
+
+@rpc("authority", "reliable")
+func _recv_story(seq: Array) -> void:
+	story.emit(seq)
+
+
 # --- sync ---------------------------------------------------------------------------
 
 func _sender() -> int:
@@ -443,9 +508,10 @@ func _sender() -> int:
 	return id if id != 0 else me()
 
 
-func _toast_to(id: int, text: String) -> void:
+## A private message (a Lang message) for one player.
+func _toast_to(id: int, text: Variant) -> void:
 	if "--log-toasts" in OS.get_cmdline_user_args():     # testing only: shows secrets
-		print("MATCH toast to %s: %s" % [player_name(id), text])
+		print("MATCH toast to %s: %s" % [player_name(id), Lang.english(text)])
 	if id == me():
 		toast.emit(text)
 	elif Net.players.has(id):
@@ -453,20 +519,23 @@ func _toast_to(id: int, text: String) -> void:
 
 
 @rpc("authority", "reliable")
-func _recv_toast(text: String) -> void:
+func _recv_toast(text: Variant) -> void:
 	toast.emit(text)
 
 
-func _push() -> void:
-	var state := {
+func _state() -> Dictionary:
+	return {
 		"phase": phase, "time_left": time_left, "night_no": night_no, "vote_no": vote_no,
-		"alive": alive, "shown_roles": shown_roles, "hold": hold, "banner": banner,
-		"winner": winner, "voted": voted, "last_votes": last_votes,
+		"alive": alive, "shown_roles": shown_roles, "banished": banished, "hold": hold,
+		"banner": banner, "winner": winner, "voted": voted, "last_votes": last_votes, "last_banished": last_banished,
 	}
+
+
+func _push() -> void:
 	if Net.online:
-		_recv_state.rpc(state)
+		_recv_state.rpc(_state())
 	else:
-		_recv_state(state)
+		_recv_state(_state())
 
 
 @rpc("authority", "call_local", "reliable")
@@ -477,19 +546,22 @@ func _recv_state(s: Dictionary) -> void:
 	vote_no = s.vote_no
 	alive = s.alive
 	shown_roles = s.shown_roles
+	banished = s.banished
 	hold = s.hold
 	banner = s.banner
 	winner = s.winner
 	voted = s.voted
 	last_votes = s.last_votes
+	last_banished = s.last_banished
 	changed.emit()
 
 
 ## Late joiners (between matches) get the current state.
 func send_state_to(id: int) -> void:
 	if is_host() and Net.online and id != me():
-		_recv_state.rpc_id(id, {
-			"phase": phase, "time_left": time_left, "night_no": night_no, "vote_no": vote_no,
-			"alive": alive, "shown_roles": shown_roles, "hold": hold, "banner": banner,
-			"winner": winner, "voted": voted, "last_votes": last_votes,
-		})
+		_recv_state.rpc_id(id, _state())
+
+
+## A message used as an argument of another one: plain keys get the "#" mark.
+static func _nested(m: Variant) -> Variant:
+	return "#" + m if m is String else m

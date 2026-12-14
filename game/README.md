@@ -8,6 +8,18 @@ The first-release 2D game. The 3D track is separate and unchanged (see `../VERSI
 - **Open in the Godot editor:** double-click `edit.cmd`.
 - Godot 4.8 was installed with `winget install GodotEngine.GodotEngine`. The scripts look for it in the winget folder, then on `PATH`.
 
+## Milestone 7: story and UI
+
+- **Burmese and English:** the menu has a **Language** switch (English / မြန်မာ), saved in `user://settings.cfg`. First launch picks Burmese if Windows is set to Myanmar. All text goes through `locale/ui.csv` (keys are the English text; the `my` column is the Burmese) and `locale/story.csv` (copied from `art/2d/story/story_subtitles.csv` by `tools/sync_art.sh`). Messages sent over the network are keys plus arguments, so each player reads them in their own language. **The Burmese UI text is a first draft: it needs a native speaker review.**
+- **Fonts:** Noto Sans with Noto Sans Myanmar as fallback (`assets/fonts/`, SIL Open Font License, licence files next to them). Microsoft "Myanmar Text" is not shipped.
+- **Story images:** the 12-image intro plays on first launch (and from the menu: **Story**). In a match: night start, morning (with the caught player's portrait in the puddle), a banished innocent's photo, the lost view, and the two endings. Click or Enter moves on, Esc skips.
+- **Role card** during the roles phase: your role, face, goal, ability and passive.
+- **Vote screen:** painted portraits in a 3×2 grid, a pocket-watch timer, three round pips. Click a portrait, then **Vote**, or **Skip**. Votes stay hidden until the result; then tokens land on the portraits (skips in the tray), the banished get the stamp, and a list shows who voted for whom. Lost players' portraits are faded like old photos (`shaders/photo_fade.gdshader`).
+- **Quick chat:** chips appear when the chat is open and on the vote screen; keys **1–9** pick a phrase, then a place or player for the blank. Every message shows as a speech bubble over the speaker's head for 5 s (the lost only to the lost).
+- **Ability icon** with a cooldown mask, and the end banners.
+
+Options: `--lang=en|my`, `--intro` (play the intro even with session options), `--no-story` (host: no story images, for fast tests).
+
 ## Milestone 6: character abilities
 
 Every face has one active ability (**Q**) and one passive, from `docs/ABILITIES_COMPARISON_v0.1.md` (decided 2026-12-11). The design gives three active options per character (one chosen per match); this milestone builds the option that works with what the game has now. The bottom-right line shows your ability and its cooldown.
@@ -55,7 +67,7 @@ Godot_v4.8-stable_win64_console.exe --headless --path . -- --join=127.0.0.1 --na
 ```
 The host prints every step as `MATCH ...` lines.
 
-Not in yet: objectives and lanterns, the other two ability options per face, the vision mask (others only drawn inside your light and line of sight), quick-chat phrases, Burmese text, story images between phases.
+Not in yet: objectives and lanterns, the other two ability options per face, the vision mask (others only drawn inside your light and line of sight). Quick chat, Burmese text and story images came in milestone 7.
 
 ## Multiplayer (milestone 4)
 
@@ -123,8 +135,13 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 | `scripts/lobby_menu.gd` | Start menu: name, traveler, host, join, solo, leave |
 | `scripts/match.gd` | The core loop on the host: roles, phases, catching, votes, win checks |
 | `scripts/abilities.gd` | Milestone 6: each face's ability and passive, shaken, the ghost's fakes |
-| `scripts/match_ui.gd` | Phase and timer, announcements, catch meter, hints, vote panel, end screen, ability line, field notes |
-| `scripts/chat.gd` | Text chat; the lost have their own channel |
+| `scripts/match_ui.gd` | Phase and timer, announcements, catch meter, hints, role card, end banner, ability icon, field notes |
+| `scripts/chat.gd` | Text chat and quick-chat phrases; the lost have their own channel |
+| `scripts/lang.gd` | Autoload "Lang": language setting, fonts, translating network messages |
+| `scripts/story_player.gd` | Full-screen story images with subtitles and the photo prints |
+| `scripts/vote_screen.gd` | The painted vote screen |
+| `shaders/` | Photo fade for lost portraits |
+| `locale/` | UI and story translations (CSV; Godot builds the .translation files) |
 | `scripts/test_village.gd` | Milestone 2 test map |
 | `assets/` | Copies of the art the game uses. **Don't edit here**: edit in `art/2d`, then run `bash tools/sync_art.sh` |
 
@@ -133,7 +150,7 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 - **Light pairs:** each light is two `PointLight2D` nodes. One casts shadows on layer 1 (ground and characters), the other lights layer 2 (prop sprites) without shadows. Godot filters 2D shadows by occluder, not by receiver, so without this a house would be darkened by the shadow of its own footprint.
 - **Sprite origin:** the player's feet (lowest opaque pixel of the idle frame) sit on the node origin; props use their PNG bottom-centre. Y-sort uses these points.
 - **Renderer:** Compatibility (OpenGL), for low-end PCs and later Android.
-- Burmese text in the game needs a Myanmar font; not added yet (open question in the plan).
+- Burmese text uses Noto Sans Myanmar (OFL), the fallback of Noto Sans in the theme set by `lang.gd`.
 
 ## Not done yet
 
@@ -145,4 +162,4 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 ## Next (plan milestones)
 
 - 6: done (above). Later: the other ability options and four tells, once clues, objectives and the art exist.
-- 7: story and UI: portraits, vote screen art, intro images, Burmese and English text.
+- 7: done (above). Later: a native review of the Burmese UI text.
