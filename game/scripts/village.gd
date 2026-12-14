@@ -95,6 +95,7 @@ var match_ui: MatchUI
 var chat: Chat
 var vote_screen: VoteScreen
 var story: StoryPlayer
+var credits: CreditsScreen
 var abilities: Abilities
 var sound_director: SoundDirector
 ## Milestone 8 vision mask: who the local player can see right now (Player -> bool).
@@ -187,6 +188,12 @@ func _ready() -> void:
 	add_child(story)
 	match_node.story.connect(story.play)
 	menu.story_requested.connect(story.play_intro)
+	credits = CreditsScreen.new()
+	add_child(credits)
+	menu.credits_requested.connect(credits.play)
+	menu.licences_requested.connect(credits.open_licences)
+	if "--credits" in args:          # screenshots and tests
+		credits.play.call_deferred()
 	Player.surface_at = surface_at
 	sound_director = SoundDirector.new()
 	sound_director.name = "SoundDirector"
@@ -352,6 +359,9 @@ func _condition(id: int) -> String:
 # --- input / time --------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("screenshot"):
+		_screenshot()
+		return
 	if chat and chat.is_typing():
 		return
 	if _match_input(event):
@@ -1330,3 +1340,15 @@ func _fade_vision(delta: float) -> void:
 	for p in _see.keys():
 		if not is_instance_valid(p):
 			_see.erase(p)
+
+
+## F12 (milestone 9): saves what is on screen to user://screenshots/
+## (Settings > Open the screenshot folder). For bug reports and the itch.io page.
+func _screenshot() -> void:
+	var img := get_viewport().get_texture().get_image()
+	DirAccess.make_dir_recursive_absolute("user://screenshots")
+	var t := Time.get_datetime_dict_from_system()
+	var path := "user://screenshots/kyat_ywar_%04d%02d%02d_%02d%02d%02d.png" % [t.year, t.month, t.day, t.hour, t.minute, t.second]
+	if img and img.save_png(path) == OK:
+		Sound.ui("ui_button_click", -4.0)
+		match_ui.show_toast("Screenshot saved.")

@@ -39,6 +39,10 @@ find "$ART/ui/night_hud" -maxdepth 1 -name 'ability_*.png' ! -name '*@2x.png' -e
 # Milestone 8: the app icon (window and exe; Godot makes the .ico sizes) and the logo (menu, boot splash).
 mkdir -p "$DST/ui/menu"
 cp "$ART/ui/main_menu/icon_256.png" "$ART/ui/main_menu/logo_kyat_ywar.png" "$DST/ui/menu/"
+# Milestone 9: the credits screen kit (1x and the 1280 full-screen images).
+mkdir -p "$DST/ui/credits"
+find "$ART/ui/credits" -maxdepth 1 -name '*.png' ! -name '*@2x.png' ! -name '*_1920.png' \
+  ! -name 'credits_mockup.png' -exec cp {} "$DST/ui/credits/" \;
 # Milestone 8: sound effects and music (the OGG game files; masters stay in audio/).
 for d in abilities ambience footsteps ghost interact night_ui phase ui vote_ui; do
   mkdir -p "$DST/audio/sfx/$d"

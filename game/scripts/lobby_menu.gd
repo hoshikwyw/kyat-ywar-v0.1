@@ -7,6 +7,8 @@ extends CanvasLayer
 ## Controls by themselves); status lines go through tr().
 
 signal story_requested
+signal credits_requested
+signal licences_requested
 
 var panel: PanelContainer
 var name_edit: LineEdit
@@ -83,6 +85,11 @@ func _ready() -> void:
 	help_btn.pressed.connect(_show_page.bind("help"))
 	more_row.add_child(settings_btn)
 	more_row.add_child(help_btn)
+	var credits_btn := Button.new()
+	credits_btn.text = "Credits"
+	credits_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	credits_btn.pressed.connect(func(): credits_requested.emit())
+	more_row.add_child(credits_btn)
 	box.add_child(more_row)
 
 	start_box = VBoxContainer.new()
@@ -128,6 +135,12 @@ func _ready() -> void:
 	leave_button.pressed.connect(_on_leave)
 	leave_button.visible = false
 	box.add_child(leave_button)
+
+	var quit_btn := Button.new()
+	quit_btn.text = "Quit"
+	quit_btn.set_meta("sound", "ui_back_cancel")
+	quit_btn.pressed.connect(func(): get_tree().quit())
+	box.add_child(quit_btn)
 
 	status = _label("", 14, Color(0.95, 0.8, 0.55))
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -282,6 +295,16 @@ func _build_settings() -> VBoxContainer:
 	logs.text = "Open the log folder (for bug reports)"
 	logs.pressed.connect(func(): OS.shell_open(ProjectSettings.globalize_path("user://logs")))
 	page.add_child(logs)
+	var shots := Button.new()
+	shots.text = "Open the screenshot folder (F12 takes one)"
+	shots.pressed.connect(func():
+		DirAccess.make_dir_recursive_absolute("user://screenshots")
+		OS.shell_open(ProjectSettings.globalize_path("user://screenshots")))
+	page.add_child(shots)
+	var lic := Button.new()
+	lic.text = "Licences"
+	lic.pressed.connect(func(): licences_requested.emit())
+	page.add_child(lic)
 	var version := Label.new()
 	version.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	version.text = "Kyat Ywar %s" % ProjectSettings.get_setting("application/config/version", "")

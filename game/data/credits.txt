@@ -1,0 +1,63 @@
+# Kyat Ywar: the in-game credits (milestone 9). Source: docs/credits/CREDITS_v0.1.md.
+# Read by scripts/credits_screen.gd, shown Burmese first, English below.
+#
+#   == English title | Burmese title     a section (header plate)
+#   any other line                       one line of text, shown as written
+#   my: ... / en: ...                    a line in one language (Burmese larger)
+#   # ...                                a comment (not shown)
+#
+# Anything in [BRACKETS] is a placeholder. tools/publish_itch.sh refuses to
+# upload while any remain. Ask everyone how they want to be credited.
+
+== Created by | ဖန်တီးသူ
+[OWNER NAME]
+
+== Game design | ဂိမ်းဒီဇိုင်း
+[OWNER NAME]
+
+== Story and characters | ဇာတ်လမ်းနှင့် ဇာတ်ကောင်များ
+[OWNER NAME]
+
+== Programming | ပရိုဂရမ်ရေးသားခြင်း
+[NAME]
+
+== Art | ပန်းချီနှင့် ပုံရိပ်
+Character design, sprites, portraits: [NAME]
+Village and interface art: [NAME]
+Story images: [NAME]
+
+== Music and sound | ဂီတနှင့် အသံ
+Music: [NAME]
+Sound effects: [NAME]
+
+# Voices: add this section when real voice lines are in the game.
+# == Voices | အသံသရုပ်ဆောင်များ
+
+== Burmese language and cultural review | မြန်မာဘာသာနှင့် ယဉ်ကျေးမှု စိစစ်သူများ
+[NAME]
+
+== Translation | ဘာသာပြန်
+[NAME]
+
+== Playtesters | စမ်းသပ်ကစားသူများ
+[NAME], [NAME], [NAME]
+en: Everyone who played the paper prototype
+
+== Special thanks | အထူးကျေးဇူးတင်ပါသည်
+[FAMILY / FRIENDS]
+en: Everyone who lent their evenings and their memories.
+
+== Made with free tools | အခမဲ့ ကိရိယာများဖြင့် ဖန်တီးထားပါသည်
+Godot Engine
+Node.js and FFmpeg
+en: (used to make the sound effects and music)
+# Add only tools really used for the final build (Blender, Krita, LibreSprite...).
+
+== Fonts | ဖောင့်များ
+Noto Sans Myanmar, Noto Sans
+en: © 2022 The Noto Project Authors, SIL Open Font License 1.1
+
+== © | ©
+© [YEAR] [OWNER NAME or studio name]
+en: This is a work of fiction. The village, its people and its events are imaginary.
+en: Any resemblance to real places, persons or events is coincidental.

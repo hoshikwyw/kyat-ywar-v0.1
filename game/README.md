@@ -8,6 +8,17 @@ The first-release 2D game. The 3D track is separate and unchanged (see `../VERSI
 - **Open in the Godot editor:** double-click `edit.cmd`.
 - Godot 4.8 was installed with `winget install GodotEngine.GodotEngine`. The scripts look for it in the winget folder, then on `PATH`.
 
+## Milestone 9: itch.io release (prepared)
+
+Decided 2026-12-14: free on itch.io; everything is prepared, and the page stays a private draft until the milestone 8 playtest fixes are in. Steps: `../docs/2d/release/RELEASE_CHECKLIST.md`; the page text (English and Burmese), tags and AI disclosure note: `../docs/2d/release/ITCH_PAGE.md`; cover image next to it.
+
+- **Credits** (`scripts/credits_screen.gd`, text in `data/credits.txt`): scroll over the photo album with the memory photos and the credits music, Burmese first, then the group photo, "ဒီရွာကို မမေ့ကြပါနဲ့။ / Don't forget this village." and "thank you for playing". Hold click or Enter to speed up; Esc or Skip to leave. Placeholders stay visible until filled in.
+- **Licences** (from the credits and from Settings): the font licences, Godot's licence and every third-party part inside Godot, taken from the engine itself so it always matches the exported version. The build also writes them to `licenses/THIRD_PARTY_LICENSES.txt`.
+- **Menu:** Credits and Quit buttons; Settings has Licences and the screenshot folder. **F12** saves a screenshot (for bug reports and the itch.io page).
+- **Release build and upload:** `bash tools/build_windows.sh --release` uses the release readme (`tools/release/READ_ME.txt`). `ITCH_TARGET=yourname/kyat-ywar bash tools/publish_itch.sh` builds and uploads with butler (channel `windows`); it refuses while the credits have placeholders (`--force` for a draft upload, `--dry-run` to build only).
+
+Test option: `--credits` (play the credits at start).
+
 ## Milestone 8: playtest build
 
 Everything needed to hand the game to friends and family. The other half of the milestone (fixes from what they find) comes after the first sessions; see `../docs/2d/PLAYTEST_GUIDE.md`.
@@ -159,7 +170,9 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 | `scripts/sound.gd` | Autoload "Sound": buses, volumes, music, ambience, one-shot and positional sounds |
 | `scripts/sound_director.gd` | Picks music and ambience, plays match event sounds |
 | `export_presets.cfg`, `tools/build_windows.sh` | The Windows playtest build |
-| `tools/playtest/` | The readme that goes into the build zip |
+| `tools/playtest/`, `tools/release/` | The readmes that go into the build zip (playtest, release) |
+| `scripts/credits_screen.gd`, `data/credits.txt` | Credits and the Licences page |
+| `tools/publish_itch.sh`, `tools/print_licences.gd` | Upload to itch.io with butler; licence text for the build |
 | `shaders/` | Photo fade for lost portraits |
 | `locale/` | UI and story translations (CSV; Godot builds the .translation files) |
 | `scripts/test_village.gd` | Milestone 2 test map |
@@ -184,4 +197,4 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 - 6: done (above). Later: the other ability options and four tells, once clues, objectives and the art exist.
 - 7: done (above). Later: a native review of the Burmese UI text.
 - 8: playtest build done (above); next, the playtest sessions and the fixes they turn up.
-- 9: itch.io release.
+- 9: prepared (above). Publish when the release checklist is done.

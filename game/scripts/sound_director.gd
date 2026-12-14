@@ -58,6 +58,9 @@ func _process(delta: float) -> void:
 # --- music ---------------------------------------------------------------------------------
 
 func _music() -> void:
+	if village.credits and village.credits.playing:
+		Sound.music("credits")
+		return
 	var story_id: String = village.story.current_id()
 	if story_id.begins_with("INTRO"):
 		Sound.music("intro_story")
