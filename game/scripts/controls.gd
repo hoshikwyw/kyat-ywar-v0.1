@@ -9,6 +9,8 @@ static func setup() -> void:
 		"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
 		"run": [KEY_SHIFT], "toggle_time": [KEY_N], "toggle_light": [KEY_L],
 		"fullscreen": [KEY_F11], "toggle_map": [KEY_M],
+		"interact": [KEY_E], "struggle": [KEY_SPACE], "transform": [KEY_T],
+		"start_match": [KEY_F5], "spectate_next": [KEY_TAB],
 	}
 	for action in keys:
 		if InputMap.has_action(action):

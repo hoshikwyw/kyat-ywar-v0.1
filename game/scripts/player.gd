@@ -15,6 +15,8 @@ const FRAME := Vector2i(160, 192)
 const FPS := 10.0
 const ANIMS := ["idle", "walk", "run"]
 const DIRS := ["down", "up", "left", "right"]
+const GHOST_ANIMS := ["idle_float", "move", "catch_hold"]
+const GHOST_ANIM_FOR := {"idle": "idle_float", "walk": "move", "run": "move", "hold": "catch_hold"}
 
 @export var char_id := "htet"
 @export var walk_speed := 150.0
@@ -28,6 +30,17 @@ var anim := "idle"
 var display_name := ""
 ## Position shared over the network (the owner writes it, others follow it).
 var sync_pos := Vector2.ZERO
+## The ghost's night form: the traveler body is gone from the map (the
+## alibi mechanic) and the ghost sprite is drawn instead. Synced to everyone.
+var ghost_form := false
+## Set by the match: no movement (vote, a catch hold, transforming...).
+var frozen := false
+## Set by the match: this traveler is being held (shakes).
+var held := false
+var tag: Label
+## Test bots steer with this instead of the keyboard.
+var steer := Vector2.ZERO
+var _shown_ghost := false
 ## Scripted walk for testing and screenshots (start the game with: -- --autowalk).
 var autopilot := false
 
@@ -49,7 +62,7 @@ func _init() -> void:
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "Sync"
 	var cfg := SceneReplicationConfig.new()
-	for prop_name in [":sync_pos", ":facing", ":anim", ":light_on"]:
+	for prop_name in [":sync_pos", ":facing", ":anim", ":light_on", ":ghost_form"]:
 		cfg.add_property(NodePath(prop_name))
 		cfg.property_set_spawn(NodePath(prop_name), true)
 		if prop_name != ":sync_pos":
@@ -79,7 +92,7 @@ func _ready() -> void:
 	lights = Lighting.add_light(self, Vector2(0, -70), LIGHT_SCALE, 1.15, Color(1.0, 0.9, 0.75))
 
 	if not display_name.is_empty():
-		var tag := Label.new()
+		tag = Label.new()
 		tag.text = display_name
 		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tag.size = Vector2(200, 20)
@@ -115,17 +128,25 @@ func toggle_light() -> void:
 
 func _update_light() -> void:
 	for l in lights:
-		l.enabled = night and light_on
+		l.enabled = night and light_on and not ghost_form
 
 
 func _apply_variant() -> void:
 	if body == null:
 		return
-	var variant := "night" if night else "day"
-	var prefix := char_id + ("_night" if night else "")
-	var base := "res://assets/characters/%s/%s/" % [char_id, variant]
-	body.sprite_frames = _frames(base, prefix + "_body")
-	prop.sprite_frames = _frames(base, prefix + "_prop")
+	_shown_ghost = ghost_form
+	if ghost_form:
+		body.sprite_frames = _frames("res://assets/characters/ghost/", "ghost_body", GHOST_ANIMS)
+		prop.visible = false
+	else:
+		var variant := "night" if night else "day"
+		var prefix := char_id + ("_night" if night else "")
+		var base := "res://assets/characters/%s/%s/" % [char_id, variant]
+		body.sprite_frames = _frames(base, prefix + "_body", ANIMS)
+		prop.sprite_frames = _frames(base, prefix + "_prop", ANIMS)
+		prop.visible = true
+	if tag:
+		tag.visible = not ghost_form
 	# Put the feet (lowest opaque pixel of the idle frame) on the node origin,
 	# so Y-sort and collision line up with where the character stands.
 	var feet := _feet_row(body.sprite_frames)
@@ -136,13 +157,13 @@ func _apply_variant() -> void:
 	_play(true)
 
 
-func _frames(base: String, prefix: String) -> SpriteFrames:
+func _frames(base: String, prefix: String, anims: Array) -> SpriteFrames:
 	var key := base + prefix
 	if _frames_cache.has(key):
 		return _frames_cache[key]
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
-	for a in ANIMS:
+	for a in anims:
 		for d in DIRS:
 			var path := "%s%s_%s-%s_%s-strip.png" % [base, prefix, a, a, d]
 			if not ResourceLoader.exists(path):
@@ -163,9 +184,10 @@ func _frames(base: String, prefix: String) -> SpriteFrames:
 
 
 func _feet_row(sf: SpriteFrames) -> float:
-	if not sf.has_animation("idle_down"):
+	var first: String = sf.get_animation_names()[0] if sf.get_animation_names().size() > 0 else ""
+	if first.is_empty():
 		return FRAME.y
-	var at: AtlasTexture = sf.get_frame_texture("idle_down", 0)
+	var at: AtlasTexture = sf.get_frame_texture(first, 0)
 	var img := at.atlas.get_image()
 	if img == null:
 		return FRAME.y
@@ -185,7 +207,10 @@ func _physics_process(delta: float) -> void:
 	if not is_local():
 		_follow_network(delta)
 		return
-	var input := _read_input(delta)
+	if ghost_form != _shown_ghost:
+		_apply_variant()
+		_update_light()
+	var input := Vector2.ZERO if frozen else _read_input(delta)
 	var running := Input.is_action_pressed("run") or (autopilot and fmod(_auto_t, 12.0) > 8.0)
 	velocity = input * (run_speed if running else walk_speed)
 	move_and_slide()
@@ -198,6 +223,8 @@ func _physics_process(delta: float) -> void:
 		anim = "run" if running else "walk"
 	else:
 		anim = "idle"
+	if held and ghost_form:
+		anim = "hold"
 	sync_pos = position
 	_play()
 
@@ -209,6 +236,9 @@ func _follow_network(delta: float) -> void:
 		position = sync_pos          # too far behind (or just spawned): jump
 	else:
 		position = position.lerp(sync_pos, clampf(delta * 14.0, 0.0, 1.0))
+	if ghost_form != _shown_ghost:
+		_apply_variant()
+		_update_light()
 	if light_on != _last_light:
 		_last_light = light_on
 		_update_light()
@@ -216,6 +246,8 @@ func _follow_network(delta: float) -> void:
 
 
 func _read_input(delta: float) -> Vector2:
+	if steer != Vector2.ZERO:
+		return steer
 	if autopilot:
 		_auto_t += delta
 		# Walk a slow loop with short stops, so every direction gets shown.
@@ -228,7 +260,15 @@ func _read_input(delta: float) -> Vector2:
 
 
 func _play(force := false) -> void:
-	var want := anim + "_" + facing
+	var a := anim
+	if ghost_form:
+		a = GHOST_ANIM_FOR.get(anim, "idle_float")
+	elif anim == "hold":
+		a = "idle"
+	var want := a + "_" + facing
+	# Shake while held by the ghost.
+	body.position.x = randf_range(-3.0, 3.0) if (held and not ghost_form) else 0.0
+	prop.position.x = body.position.x
 	if force or body.animation != want:
 		body.play(want)
 		if prop.sprite_frames and prop.sprite_frames.has_animation(want):

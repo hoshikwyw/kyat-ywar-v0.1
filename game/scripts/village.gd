@@ -90,6 +90,12 @@ var current_loc := 0
 var spawner: MultiplayerSpawner
 var menu: LobbyMenu
 var player_list: Label
+var match_node: Match
+var match_ui: MatchUI
+var chat: Chat
+var _spectate_i := 0
+var _transform_t := -1.0       # >= 0 while the ghost is transforming
+const TRANSFORM_TIME := 2.0
 var _fog_t := 0.0
 
 
@@ -145,6 +151,18 @@ func _ready() -> void:
 
 	menu = LobbyMenu.new()
 	add_child(menu)
+	match_node = Match.new()
+	match_node.name = "Match"
+	match_node.village = self
+	add_child(match_node)
+	match_ui = MatchUI.new()
+	match_ui.setup(match_node)
+	add_child(match_ui)
+	chat = Chat.new()
+	chat.name = "Chat"
+	chat.setup(match_node)
+	add_child(chat)
+	match_node.changed.connect(_on_match_changed)
 	Net.players_changed.connect(_on_players_changed)
 	Net.session_started.connect(_on_session_started)
 	Net.session_failed.connect(menu.show_status)
@@ -197,6 +215,7 @@ func _on_players_changed() -> void:
 			spawner.spawn({"id": id, "char": info.char, "name": info.name, "pos": _spawn_pos(info.slot)})
 			if Net.online and id != 1:
 				set_night.rpc_id(id, night)
+				match_node.send_state_to(id)
 	for p in _players():
 		if not Net.players.has(p.get_multiplayer_authority()):
 			p.queue_free()
@@ -272,8 +291,14 @@ func _update_player_list() -> void:
 # --- input / time --------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	if chat and chat.is_typing():
+		return
+	if _match_input(event):
+		return
 	if event.is_action_pressed("toggle_time"):
-		if not Net.is_host():
+		if match_node.running():
+			_flash("Day and night follow the match now.")
+		elif not Net.is_host():
 			_flash("Only the host can change day and night.")
 		elif Net.online:
 			set_night.rpc(not night)
@@ -321,9 +346,11 @@ func _apply_time() -> void:
 
 func _update_hud() -> void:
 	var loc: Dictionary = LOCATIONS.get(current_loc, {"name": "-", "dark": false})
-	hud.text = "%d · %s%s   |   %s\n" % [current_loc, loc.name, "  (dark)" if loc.dark else "",
-		"NIGHT" if night else "DAY"] \
-		+ "Move: WASD / arrows   Run: Shift   Day/night: N (host)   Light: L   Map: M   Menu: Esc"
+	var running := match_node != null and match_node.running()
+	hud.text = "%d · %s%s" % [current_loc, loc.name, "  (dark)" if loc.dark else ""] \
+		+ ("" if running else "   ·   %s" % ("night" if night else "day")) \
+		+ "\nWASD move · Shift run · L light · M map · Esc menu" \
+		+ ("" if running or not Net.is_host() else " · N day/night")
 
 
 func _process(delta: float) -> void:
@@ -333,10 +360,11 @@ func _process(delta: float) -> void:
 		fog.position.x += (sin(_fog_t * 0.2 + i) * 6.0 + 5.0) * delta
 		if fog.position.x > MAP.x * T + 300:
 			fog.position.x = -300
+	_update_match_view(delta)
 	if player == null or not is_instance_valid(player):
 		player = null
 		return
-	cam.position = player.position     # the camera follows the local traveler
+	cam.position = _camera_target()     # the local traveler, or the watched one when lost
 	var p := player.global_position
 	for f in fades:
 		var target := 0.3 if (f.rect as Rect2).has_point(p) else 1.0
@@ -833,3 +861,179 @@ func _check_map() -> void:
 	print("MAPCHECK walkable cells: %d of %d, reached: %d" % [Array(walk).count(1), gw * gh, seen.size()])
 	print("MAPCHECK RESULT: %s" % ("PASS" if ok and reached.size() == 8 else "FAIL"))
 	get_tree().quit()
+
+
+# --- match glue ----------------------------------------------------------------------
+
+func _node(id: int) -> Player:
+	return world.get_node_or_null("P%d" % id) as Player
+
+
+## Host: a player's current position (what everyone sees).
+func player_pos(id: int) -> Vector2:
+	var p := _node(id)
+	return p.sync_pos if p else Vector2(INF, INF)
+
+
+func is_ghost_form(id: int) -> bool:
+	var p := _node(id)
+	return p != null and p.ghost_form
+
+
+## Host: everyone to the Square for the start of a match.
+func gather_everyone() -> void:
+	morning.rpc()
+
+
+## Dawn (and match start/end): every computer moves its own traveler back to
+## the Square and back into its own face.
+@rpc("authority", "call_local", "reliable")
+func morning() -> void:
+	_transform_t = -1.0
+	if player == null or not is_instance_valid(player):
+		return
+	player.ghost_form = false
+	var slot: int = Net.players.get(multiplayer.get_unique_id(), {}).get("slot", 0)
+	player.position = _spawn_pos(slot)
+	player.sync_pos = player.position
+	player.velocity = Vector2.ZERO
+
+
+func _on_match_changed() -> void:
+	Net.accepting = not match_node.running()
+	_update_hud()
+
+
+## Match keys. Returns true if the event was used.
+func _match_input(event: InputEvent) -> bool:
+	var m := match_node
+	var me := multiplayer.get_unique_id()
+	if event.is_action_pressed("start_match"):
+		if Net.online and Net.is_host():
+			var err := m.start_match()
+			if not err.is_empty():
+				match_ui.show_toast(err)
+		return true
+	if not m.running():
+		return false
+	if event.is_action_pressed("spectate_next") and not m.is_alive(me):
+		_spectate_i += 1
+		return true
+	if not m.is_alive(me) or player == null:
+		return false
+	if event.is_action_pressed("transform") and m.my_role == "ghost":
+		if m.phase != Match.Phase.NIGHT:
+			match_ui.show_toast("You can only transform at night.")
+		elif not m.hold.is_empty() and m.hold.ghost == me:
+			pass
+		elif _transform_t < 0.0:
+			_transform_t = 0.0
+			match_ui.show_toast("Transforming..." if not player.ghost_form else "Taking your face back...")
+		return true
+	if event.is_action_pressed("interact"):
+		if m.my_role == "ghost" and player.ghost_form:
+			var target := _nearest_traveler(Match.CATCH_RANGE)
+			if target == 0:
+				match_ui.show_toast("No one close enough to grab.")
+			else:
+				m.request_catch.rpc_id(1, target)
+		elif not m.hold.is_empty() and m.hold.target != me:
+			m.rescue.rpc_id(1)
+		return true
+	if event.is_action_pressed("struggle") and not m.hold.is_empty() and m.hold.target == me:
+		m.struggle.rpc_id(1)
+		return true
+	return false
+
+
+func _nearest_traveler(max_d: float) -> int:
+	var best := 0
+	var best_d := max_d
+	for p in _players():
+		var id: int = p.get_multiplayer_authority()
+		if p == player or not match_node.is_alive(id) or p.ghost_form:
+			continue
+		var d := player.position.distance_to(p.position)
+		if d <= best_d:
+			best_d = d
+			best = id
+	return best
+
+
+## Every frame: who is visible, who may move, holds, transforming, spectating.
+func _update_match_view(delta: float) -> void:
+	var m := match_node
+	var me := multiplayer.get_unique_id()
+	for p in _players():
+		var id: int = p.get_multiplayer_authority()
+		var gone := m.running() and not m.is_alive(id)
+		p.visible = not gone
+		p.held = not m.hold.is_empty() and (m.hold.target == id or m.hold.ghost == id)
+	if player == null or not is_instance_valid(player):
+		return
+	if _transform_t >= 0.0:
+		_transform_t += delta
+		if m.phase != Match.Phase.NIGHT or not m.is_alive(me):
+			_transform_t = -1.0
+		elif _transform_t >= TRANSFORM_TIME:
+			_transform_t = -1.0
+			player.ghost_form = not player.ghost_form
+	player.frozen = (m.running() and not m.can_move(me)) or _transform_t >= 0.0 \
+		or (chat != null and chat.is_typing()) or menu.visible
+
+
+## Where the camera looks: yourself, or (when lost) the living player you watch.
+func _camera_target() -> Vector2:
+	var m := match_node
+	if not m.running() or m.is_alive(multiplayer.get_unique_id()):
+		return player.position
+	var living := m.living()
+	if living.is_empty():
+		return player.position
+	var p := _node(living[_spectate_i % living.size()])
+	return p.position if p else player.position
+
+
+# --- test bots (command line: -- --bot, host: --autostart=N) ---------------------------
+
+var _bot_t := 0.0
+
+func _physics_process(delta: float) -> void:
+	var args := OS.get_cmdline_user_args()
+	if Net.is_host() and Net.online and not match_node.running() and match_node.phase == Match.Phase.LOBBY:
+		for a in args:
+			if a.begins_with("--autostart=") and Net.players.size() >= int(a.substr(12)):
+				match_node.start_match()
+	if not ("--bot" in args) or player == null or not is_instance_valid(player):
+		return
+	var m := match_node
+	var me := multiplayer.get_unique_id()
+	_bot_t += delta
+	player.steer = Vector2.ZERO
+	if not m.running() or not m.is_alive(me):
+		return
+	if m.phase == Match.Phase.VOTE and not m.voted.has(me) and _bot_t > 2.0:
+		_bot_t = 0.0
+		var options: Array = m.living().filter(func(id): return id != me)
+		options.append(0)
+		m.cast_vote.rpc_id(1, options.pick_random())
+	if m.phase != Match.Phase.NIGHT:
+		return
+	if m.my_role == "ghost":
+		if not player.ghost_form:
+			if _transform_t < 0.0:
+				_transform_t = 0.0
+			return
+		var target := _nearest_traveler(INF)
+		if target == 0:
+			return
+		var to := _node(target).position - player.position
+		if to.length() > Match.CATCH_RANGE * 0.6:
+			player.steer = to.normalized()
+		elif m.hold.is_empty() and _bot_t > 1.0:
+			_bot_t = 0.0
+			m.request_catch.rpc_id(1, target)
+	else:
+		player.steer = Vector2.from_angle(_bot_t * 0.5 + me % 7).normalized() * 0.6
+		if not m.hold.is_empty() and m.hold.target == me and randf() < 0.12:
+			m.struggle.rpc_id(1)

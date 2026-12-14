@@ -25,6 +25,8 @@ var my_name := "Player"
 var my_char := ""          # preferred traveler id, or "" for any
 var online := false        # true when hosting or connected
 var solo := false
+## False while a match is running: new players wait for the next match.
+var accepting := true
 
 
 func _ready() -> void:
@@ -121,7 +123,7 @@ func _register(player_name: String, pref: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var id := multiplayer.get_remote_sender_id()
-	if players.size() >= MAX_PLAYERS:
+	if players.size() >= MAX_PLAYERS or not accepting:
 		multiplayer.multiplayer_peer.disconnect_peer(id)
 		return
 	_add_player(id, player_name, pref)

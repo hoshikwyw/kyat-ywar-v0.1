@@ -8,7 +8,33 @@ The first-release 2D game. The 3D track is separate and unchanged (see `../VERSI
 - **Open in the Godot editor:** double-click `edit.cmd`.
 - Godot 4.8 was installed with `winget install GodotEngine.GodotEngine`. The scripts look for it in the winget folder, then on `PATH`.
 
-## Current state: milestone 4 (local multiplayer, 2–6 players)
+## Current state: milestone 5 (the core game loop)
+
+A full match, following `docs/GAMEPLAY_RULES.md`. The host presses **F5** when 3–6 players are in.
+
+1. **Roles (secret):** one ghost, the rest travelers. The ghost wears its own traveler's face. Each player sees only their own role.
+2. **Night** (3 min): lanterns, darkness, fog. The ghost presses **T** to transform (2 s, can't move): its traveler body leaves the map and the ghost appears. In ghost form, **E** next to a traveler starts a **2-second hold**:
+   - the held traveler mashes **SPACE** to struggle (about 9–10 presses a second breaks free; slower needs help, with a little luck);
+   - any other traveler close by presses **E** to pull them free;
+   - a completed hold makes the traveler one of **the lost**; at most **one catch per night**; 8 s cooldown after a failed grab.
+3. **Dawn:** everyone back to the Square in their own faces; who didn't come back is announced.
+4. **Day** (90 s): talk. **Enter** opens the chat (no talking at night).
+5. **Vote** (30 s): buttons for each living player and **Skip**; no self-vote; hidden until everyone has voted, then shown with names. Plurality wins; a tie or skip means no one is sent away (a failed vote). A banished innocent's role is shown.
+6. **Win checks (host only):** travelers win when the ghost is voted out (or leaves); the ghost wins when ghosts ≥ travelers, or when the **third vote** fails. The end screen shows who was who; **F5** plays again.
+
+**The lost** (caught or banished) vanish from the map, watch living players (**Tab** to switch), and chat only with each other: the living never see their messages. New players can't join while a match runs.
+
+**Test options:** `--night=SEC --talk=SEC --vote=SEC` (host) shorten phases. `--bot` makes a copy play by itself (the ghost transforms and hunts, travelers wander and struggle, everyone votes at random). `--autostart=N` makes the host start when N players are in. A full bot match on one PC:
+```
+Godot_v4.8-stable_win64_console.exe --headless --path . -- --host --bind=127.0.0.1 --name=Aye --bot --autostart=4 --night=25 --talk=6 --vote=8
+Godot_v4.8-stable_win64_console.exe --headless --path . -- --join=127.0.0.1 --name=Bo --bot
+(two more joins)
+```
+The host prints every step as `MATCH ...` lines.
+
+Not in yet (milestone 6 and later): character abilities and the ghost's fake versions, objectives and lanterns, witnesses and the "shaken" status, the vision mask (others only drawn inside your light and line of sight), quick-chat phrases, Burmese text, story images between phases.
+
+## Multiplayer (milestone 4)
 
 The game opens with a menu over the village: **Host a game**, **Join** (type the host's address), or **Walk around alone**. Pick a name and a traveler (or "any free traveler").
 
@@ -27,7 +53,6 @@ Godot_v4.8-stable_win64_console.exe --path . -- --join=127.0.0.1 --name=Bo --cha
 ```
 Options: `--host` `--bind=IP` `--join=ADDRESS` `--solo` `--name=NAME` `--char=ID` (htet, may_thu, zaw, su_lae, daw_khin_mya, kaung).
 
-Not in yet: roles, the ghost, the vision mask (other players only drawn inside your light and line of sight), chat. Those come with milestone 5 (core loop).
 
 ## The village map (milestone 3)
 
@@ -73,6 +98,9 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 | `scripts/controls.gd` | Input actions shared by all scenes |
 | `scripts/net.gd` | Autoload "Net": host/join, player list, traveler assignment |
 | `scripts/lobby_menu.gd` | Start menu: name, traveler, host, join, solo, leave |
+| `scripts/match.gd` | The core loop on the host: roles, phases, catching, votes, win checks |
+| `scripts/match_ui.gd` | Phase and timer, announcements, catch meter, hints, vote panel, end screen |
+| `scripts/chat.gd` | Text chat; the lost have their own channel |
 | `scripts/test_village.gd` | Milestone 2 test map |
 | `assets/` | Copies of the art the game uses. **Don't edit here**: edit in `art/2d`, then run `bash tools/sync_art.sh` |
 
@@ -92,4 +120,5 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 
 ## Next (plan milestones)
 
-- 5: core loop (night, day, vote, catching, win checks).
+- 6: all six characters: abilities, ghost-takes-a-face tells and fakes.
+- 7: story and UI: portraits, vote screen art, intro images, Burmese and English text.
