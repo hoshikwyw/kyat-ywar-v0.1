@@ -68,8 +68,8 @@ const SPECS := {
 		"occluder_rects": [[24, 40, 464, 112]],
 		"fade_rect": [24, 140, 464, 230],
 	},
-	# Record office and old building: solid for now (closed doors). Interiors
-	# will be separate rooms reached through the doors (later milestone).
+	# Record office and old building: the outsides are solid; their doors lead to
+	# separate interior rooms (milestone 12, interiors.gd).
 	"record_office": {
 		"body": "record_office_body", "size": [320, 352], "top": "record_office_roof",
 		"collide_rects": [[14, 250, 292, 92]],
@@ -81,6 +81,29 @@ const SPECS := {
 		"occluder_rects": [[28, 150, 456, 410]],
 	},
 	"old_building_stairs": {"body": "old_building_stairs", "size": [128, 192]},
+	# Milestone 12: interiors (rooms just outside the village map, see interiors.gd).
+	# Back-wall tiles: the whole face is solid; you stand below it.
+	"wall_plaster": {"body": "interior_wall_plaster", "size": [64, 128], "collide_rects": [[0, 0, 64, 118]], "occluder_rects": [[0, 0, 64, 118]]},
+	"wall_plaster_window": {"body": "interior_wall_plaster_window", "size": [64, 128], "collide_rects": [[0, 0, 64, 118]], "occluder_rects": [[0, 0, 64, 118]]},
+	"wall_brick": {"body": "interior_wall_brick", "size": [64, 128], "collide_rects": [[0, 0, 64, 118]], "occluder_rects": [[0, 0, 64, 118]]},
+	"wall_brick_window": {"body": "interior_wall_brick_window", "size": [64, 128], "collide_rects": [[0, 0, 64, 118]], "occluder_rects": [[0, 0, 64, 118]]},
+	"file_shelf": {
+		"body": "file_shelf", "size": [128, 160],
+		"collide_rects": [[6, 126, 116, 28]], "occluder_rects": [[6, 20, 116, 134]],
+	},
+	"filing_cabinet": {"body": "filing_cabinet", "size": [64, 112], "collide_rects": [[8, 80, 48, 24]], "occluder_rects": [[8, 20, 48, 84]]},
+	"office_desk": {"body": "office_desk", "size": [160, 112], "collide_rects": [[8, 60, 144, 40]]},
+	"paper_scatter": {"body": "paper_scatter", "size": [128, 64], "flat": true},
+	"rubble_pile": {"body": "rubble_pile", "size": [128, 80], "collide_ellipses": [[64, 56, 52, 16]]},
+	"fallen_beam": {"body": "fallen_beam", "size": [192, 64], "collide_polys": [[12, 44, 180, 24, 182, 42, 14, 60]]},
+	"wardrobe_old": {
+		"body": "wardrobe_old", "size": [96, 176],
+		"collide_rects": [[6, 146, 84, 24]], "occluder_rects": [[8, 20, 80, 150]],
+	},
+	"doorway_arch": {"body": "doorway_arch", "size": [128, 192], "collide_rects": [[0, 0, 128, 186]], "occluder_rects": [[0, 0, 128, 186]]},
+	"floor_hole": {"body": "floor_hole", "size": [128, 96], "flat": true, "collide_ellipses": [[64, 50, 50, 32]]},
+	"exit_mat": {"body": "exit_mat", "size": [96, 32], "flat": true},
+	"stairs_inside": {"body": "old_building_stairs", "size": [128, 192], "flat": true},
 	"toddy_palm": {
 		"body": "toddy_palm_trunk", "size": [96, 400], "top": "toddy_palm_crown",
 		"top_size": [240, 208], "top_centre": [48, 26],
@@ -129,6 +152,8 @@ static func build(kind: String, pos: Vector2, world: Node2D, tops: Node2D) -> Di
 	node.name = kind
 	node.position = pos
 	world.add_child(node)
+	if s.get("flat", false):
+		node.z_index = -1          # floor decals: under the characters
 
 	var spr := _sprite(s.body, Vector2(-w / 2.0, -h))
 	node.add_child(spr)

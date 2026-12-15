@@ -229,6 +229,75 @@ prop("loudspeaker_pole", 128, 500, (g) => {
   L(g, "M38 58 Q50 70 70 72 L71 300", "#1e1a16", 2.4); L(g, "M90 58 Q80 66 71 74", "#1e1a16", 2.4);
   sh(g, R(70, 296, 18, 24, 2), "#6a6a62", { bb: [70, 296, 88, 320] }); L(g, "M79 320 Q84 400 74 486", "#1e1a16", 2.4);
 });
+// ---------- milestone 12: interiors (Record Office, Old Building) ----------
+// Back-wall faces tile horizontally (64 wide); the wall's base row is solid in the game.
+const backWall = (name, kind, win) => prop(name, 64, 128, (g) => {
+  const plaster = kind === "plaster";
+  sh(g, R(0, 0, 64, 14), plaster ? "#5e554a" : "#4a3a30", { lw: 0 }); L(g, "M0 13.5 L64 13.5", LINE, 1.6); // wall top
+  const face = new Path2D("M0 14 L64 14 L64 116 L0 116 Z");
+  if (plaster) { sh(g, face, "#c9bea6", { bb: [0, 14, 64, 116], lw: 0 }); clip(g, face, () => { g.fillStyle = "rgba(120,100,70,0.18)"; for (let j = 0; j < 4; j++) { g.beginPath(); g.ellipse(h2(j, 1, 31) * 64, 30 + h2(j, 2, 31) * 70, 14, 8, 0, 0, TAU); g.fill(); } g.fillStyle = "rgba(90,110,80,0.15)"; g.fillRect(0, 96, 64, 20); }); }
+  else { brickWall(g, face, [0, 14, 64, 116], "#7d4a38"); clip(g, face, () => { g.fillStyle = "rgba(214,200,170,0.6)"; g.beginPath(); g.moveTo(0, 14); g.lineTo(64, 14); g.lineTo(64, 40 + h2(1, 1, 33) * 30); g.lineTo(30, 70 + h2(2, 1, 33) * 20); g.lineTo(0, 50); g.closePath(); g.fill(); g.fillStyle = "rgba(40,30,20,0.18)"; g.fillRect(0, 100, 64, 16); }); L(g, "M40 30 L46 52 L42 70", "rgba(50,35,25,0.7)", 1.2); }
+  if (win) { sh(g, R(14, 30, 36, 44, 2), "#2b3440", { bb: [14, 30, 50, 74] }); g.fillStyle = "rgba(170,190,220,0.35)"; g.fillRect(17, 33, 30, 38); for (let b = 1; b < 4; b++) L(g, `M${14 + b * 9} 30 L${14 + b * 9} 74`, "#3b3530", 2.2); sh(g, R(10, 72, 44, 5, 1), plaster ? "#b8ad96" : "#9a8a72"); }
+  sh(g, R(0, 112, 64, 8), plaster ? "#6b4a30" : "#5a4a3e", { lw: 0 }); L(g, "M0 112 L64 112", LINE, 1.2); // skirting
+  shadow(g, 32, 124, 40, 6, 0.25);
+});
+backWall("interior_wall_plaster", "plaster", false);
+backWall("interior_wall_plaster_window", "plaster", true);
+backWall("interior_wall_brick", "brick", false);
+backWall("interior_wall_brick_window", "brick", true);
+// tall archive shelf full of file boxes and tied bundles
+prop("file_shelf", 128, 160, (g) => {
+  shadow(g, 64, 150, 64, 10, 0.3);
+  sh(g, R(6, 8, 116, 146, 2), "#6b4a30", { bb: [6, 8, 122, 154] });
+  for (let r = 0; r < 4; r++) { const y = 14 + r * 34; sh(g, R(12, y, 104, 30, 1), "#3e2c1f", { lw: 0.8 });
+    let x = 14; for (let b = 0; x < 112; b++) { const w = 7 + Math.floor(h2(b, r, 41) * 8), hh = 18 + h2(b, r, 42) * 10, c = ["#c2a77a", "#8b6a48", "#d9cfb6", "#a0824f", "#7f8f6a"][Math.floor(h2(b, r, 43) * 5)];
+      if (h2(b, r, 44) > 0.9) { x += w; continue; } const ww = Math.min(w, 114 - x); sh(g, R(x, y + 30 - hh, ww, hh, 0.5), c, { lw: 0.7 }); if (h2(b, r, 45) > 0.6) L(g, `M${x} ${y + 30 - hh / 2} L${x + ww} ${y + 30 - hh / 2}`, "#9b3b32", 1); x += ww + 0.5; } }
+  sh(g, R(4, 146, 120, 8, 1), "#5e4129");
+});
+// metal filing cabinet, one drawer pulled out
+prop("filing_cabinet", 64, 112, (g) => {
+  shadow(g, 32, 104, 32, 7, 0.3);
+  sh(g, R(8, 10, 48, 92, 2), "#7d8478", { bb: [8, 10, 56, 102], hi: 0.2 });
+  for (let d = 0; d < 3; d++) { const y = 16 + d * 28, out = d === 1; sh(g, R(out ? 6 : 11, y + (out ? 4 : 0), out ? 52 : 42, 24, 1.5), out ? "#8f978a" : "#737a6e", { lw: 1 }); sh(g, R(27, y + 9 + (out ? 6 : 0), 10, 3, 1), "#c9c3b0", { lw: 0.6 }); if (out) for (let j = 0; j < 6; j++) sh(g, R(10 + j * 7, y - 2, 5, 9, 0.5), j % 2 ? "#d9cfb6" : "#c2a77a", { lw: 0.5 }); }
+  g.fillStyle = "rgba(140,70,40,0.25)"; g.beginPath(); g.ellipse(18, 92, 8, 4, 0, 0, TAU); g.fill();
+});
+// clerk's desk: ledgers, a record page, an unlit oil lamp
+prop("office_desk", 160, 112, (g) => {
+  shadow(g, 80, 102, 78, 10, 0.3);
+  sh(g, R(8, 26, 144, 40, 3), "#7a5a3a", { bb: [8, 26, 152, 66] }); sh(g, R(8, 62, 144, 12, 2), "#5e4129");
+  for (const x of [14, 138]) sh(g, R(x, 72, 8, 30, 1), "#4f3a28");
+  sh(g, R(22, 30, 36, 26, 1), "#5a4a3e", { lw: 1 }); sh(g, R(25, 32, 30, 22, 1), "#8b6a48", { lw: 0.6 }); // ledger
+  sh(g, new Path2D("M66 34 L98 30 L102 56 L70 60 Z"), "#ece6d6", { lw: 0.9 }); for (let j = 0; j < 6; j++) L(g, `M${71 + j * 0.6} ${38 + j * 3.4} L${96 + j * 0.6} ${34.5 + j * 3.4}`, "rgba(60,50,40,0.45)", 0.7);
+  sh(g, E(124, 46, 9, 5), "#6a6a62"); sh(g, R(119, 20, 10, 24, 3), "rgba(230,220,180,0.55)", { lw: 1 }); sh(g, R(121, 16, 6, 5, 1), "#3a3a36");
+  sh(g, R(108, 52, 12, 6, 1), "#2b2b2b", { lw: 0.6 }); L(g, "M114 52 Q116 44 112 40", "#3a3a36", 1.2);
+});
+// loose record pages on the floor (no collision)
+prop("paper_scatter", 128, 64, (g) => { for (let j = 0; j < 9; j++) { const x = 14 + h2(j, 1, 51) * 92, y = 10 + h2(j, 2, 51) * 38, a = (h2(j, 3, 51) - 0.5) * 1.6; g.save(); g.translate(x, y); g.rotate(a); sh(g, R(-9, -6, 18, 12, 0.5), j % 3 ? "#e3dccb" : "#cfc2a3", { lw: 0.7 }); for (let l = 0; l < 3; l++) L(g, `M-6 ${-3 + l * 3} L6 ${-3 + l * 3}`, "rgba(60,50,40,0.4)", 0.6); g.restore(); } });
+// fallen bricks and plaster
+prop("rubble_pile", 128, 80, (g) => { shadow(g, 64, 62, 60, 12, 0.3); for (let j = 0; j < 22; j++) { const x = 18 + h2(j, 1, 61) * 92, y = 34 + h2(j, 2, 61) * 30 - Math.max(0, 20 - Math.abs(x - 64) * 0.4) * 0.6, w = 8 + h2(j, 3, 61) * 10, a = (h2(j, 4, 61) - 0.5);
+  g.save(); g.translate(x, y); g.rotate(a); sh(g, R(-w / 2, -4, w, 8, 1), ["#8e4f3a", "#a76b51", "#c8bca2", "#7d4433"][Math.floor(h2(j, 5, 61) * 4)], { lw: 0.9 }); g.restore(); }
+  g.fillStyle = "rgba(214,200,170,0.35)"; g.beginPath(); g.ellipse(64, 58, 44, 9, 0, 0, TAU); g.fill(); });
+// a roof beam fallen across the floor
+prop("fallen_beam", 192, 64, (g) => { shadow(g, 96, 50, 92, 9, 0.3); g.save(); g.translate(96, 38); g.rotate(-0.12); sh(g, R(-86, -10, 172, 20, 2), "#6b4a30", { bb: [-86, -10, 86, 10] }); for (let j = 0; j < 4; j++) L(g, `M${-80 + j * 44} -6 Q${-60 + j * 44} 0 ${-40 + j * 44} -4`, "rgba(40,28,18,0.5)", 1); sh(g, new Path2D("M86 -10 L94 -4 L88 2 L94 8 L86 10 Z"), "#5e4129", { lw: 1 }); g.restore(); sh(g, R(18, 46, 12, 8, 1), "#a76b51", { lw: 0.8 }); });
+// old teak wardrobe, one door ajar (something could stand behind it)
+prop("wardrobe_old", 96, 176, (g) => { shadow(g, 48, 166, 48, 9, 0.3); sh(g, R(8, 10, 80, 152, 3), "#5e4129", { bb: [8, 10, 88, 162] }); sh(g, R(4, 6, 88, 10, 2), "#4f3a28");
+  sh(g, R(13, 20, 34, 132, 2), "#6b4a30", { bb: [13, 20, 47, 152] }); sh(g, new Path2D("M49 20 L84 14 L84 158 L49 152 Z"), "#7a5a3a", { bb: [49, 14, 84, 158] }); sh(g, R(49, 20, 6, 132), "#1e1712", { lw: 0 });
+  sh(g, E(43, 86, 2.4, 2.4), "#c9a24b", { lw: 0.6 }); for (const y of [40, 120]) L(g, `M18 ${y} L42 ${y}`, "rgba(255,240,220,0.15)", 2); sh(g, R(10, 158, 8, 8, 1), "#3e2c1f"); sh(g, R(78, 158, 8, 8, 1), "#3e2c1f"); });
+// the doorway: a tall colonial arch on the upper floor's back wall, faded festival paper still pinned around it
+prop("doorway_arch", 128, 192, (g) => {
+  sh(g, R(4, 14, 120, 166, 2), "#c8bca2", { bb: [4, 14, 124, 180], lw: 0 });
+  const arch = new Path2D("M28 176 L28 70 Q64 18 100 70 L100 176 Z"); sh(g, arch, "#14100e", { lw: 0 });
+  clip(g, arch, () => { const gr = g.createLinearGradient(64, 40, 64, 176); gr.addColorStop(0, "rgba(60,70,90,0.15)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(28, 30, 72, 150); });
+  sh(g, new Path2D("M20 178 L20 68 Q64 4 108 68 L108 178 L100 178 L100 70 Q64 18 28 70 L28 178 Z"), "#a99c82", { bb: [20, 10, 108, 178] });
+  for (let j = 0; j < 9; j++) { const t = j / 8, x = 22 + t * 84, y = 66 - Math.sin(t * PI) * 50 + 6, c = ["#b8705f", "#c9a24b", "#d9cfb6", "#7f8f6a", "#a07a8a"][j % 5]; if (j === 6) continue; g.save(); g.translate(x, y); g.rotate((t - 0.5) * 1.4); sh(g, new Path2D("M-5 0 L5 0 L0 9 Z"), c, { lw: 0.6 }); g.globalAlpha = 0.5; g.restore(); }
+  L(g, "M110 120 L118 128 L114 140", "rgba(50,35,25,0.7)", 1.2); sh(g, R(0, 176, 128, 8, 1), "#5a4a3e", { lw: 0 });
+});
+// a hole in the upper floor: broken planks, darkness below
+prop("floor_hole", 128, 96, (g) => { sh(g, new Path2D("M14 44 Q20 14 60 12 Q108 10 116 40 Q122 74 80 84 Q30 92 14 64 Z"), "#0d0b0a", { lw: 1.8 });
+  for (const [x1, y1, x2, y2] of [[10, 30, 40, 36], [96, 20, 126, 30], [8, 70, 46, 64], [86, 86, 124, 70]]) L(g, `M${x1} ${y1} L${x2} ${y2}`, "#7d5e3f", 7); for (const [x, y] of [[40, 36], [96, 20], [46, 64], [86, 86]]) sh(g, new Path2D(`M${x - 3} ${y - 4} L${x + 4} ${y} L${x - 2} ${y + 4} Z`), "#7d5e3f", { lw: 0.8 });
+  g.fillStyle = "rgba(255,220,160,0.06)"; g.beginPath(); g.ellipse(66, 52, 24, 14, 0, 0, TAU); g.fill(); });
+// worn threshold inside a door: where you leave
+prop("exit_mat", 96, 32, (g) => { sh(g, R(6, 6, 84, 20, 3), "#6b4a30", { bb: [6, 6, 90, 26] }); clip(g, R(6, 6, 84, 20, 3), () => { for (let x = 6; x < 90; x += 5) L(g, `M${x} 6 L${x + 3} 26`, "rgba(30,20,12,0.35)", 1); }); g.fillStyle = "rgba(255,236,190,0.18)"; g.beginPath(); g.ellipse(48, 22, 40, 8, 0, 0, TAU); g.fill(); });
 P.push({ name: "tileset_preview", w: 960, h: 640, scales: [["", 1]], dir: "", draw: (g, i, n, k) => {
   const cols = 15, rows = 10, map = [];
   for (let r = 0; r < rows; r++) { map.push([]); for (let c = 0; c < cols; c++) map[r].push(r >= 8 ? "water" : r === 7 ? "bankw" : c >= 6 && c <= 7 ? "path" : "grass"); }

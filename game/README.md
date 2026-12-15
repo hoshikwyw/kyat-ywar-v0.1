@@ -8,6 +8,22 @@ The first-release 2D game. The 3D track is separate and unchanged (see `../VERSI
 - **Open in the Godot editor:** double-click `edit.cmd`.
 - Godot 4.8 was installed with `winget install GodotEngine.GodotEngine`. The scripts look for it in the winget folder, then on `PATH`.
 
+## Milestone 12: interiors
+
+The Record Office and the Old Building now have real insides. Walk into a door to go through it (you have to be moving towards it); the camera snaps to the room, and players nearby hear the door creak.
+
+- **Record Office:** one long room with file shelves, cabinets, a desk and loose papers, lit by moonlight through the back windows. "Find the record page" is now done at the back shelves.
+- **Old Building, ground floor:** entered by any of the three street doors. Rubble, a fallen beam and an old wardrobe. Stairs at the east end go up.
+- **Old Building, upper floor:** wooden boards, a hole in the floor, and the arch where "Photograph the doorway" is now done. The east door leads out to the outside staircase down to the street. The staircase has a rail and a landing so you don't walk straight back up.
+- The rooms are built by `scripts/interiors.gd` east of the map, outside the playable area, so they are lit, shadowed and y-sorted like the village. Zones still count: the Record Office is zone 4, both Old Building floors are zone 5.
+- Bots go through doors and up the stairs (`Interiors.route`). The map check also walks through the doors and fails if a room can't be reached.
+- New props: interior walls (plaster and brick, with windows), file shelf, filing cabinet, office desk, paper scatter, rubble pile, fallen beam, old wardrobe, doorway arch, floor hole, exit mat. Flat props (papers, mats, the hole, the inside stairs) are drawn under the characters.
+- Test options: `--room=record_office|old_ground|old_upper` starts solo inside a room; `--tasks=doorway,record,lamps` forces tonight's objectives.
+- The sprite kit folder is gone, so the new pieces were rendered with `art/2d/tileset/src/render_pieces.mjs` (see the tileset notes).
+- Version 0.12.0.
+
+Known limits: bots still walk in straight lines outdoors. A bot on the wrong side of the low wall between the Old Building yard and the Record Office can get stuck there; this was already true before. Upstairs, the camera can crop the arch when you stand at the bottom of the room.
+
 ## Milestone 11: ability options and tells
 
 **Picking an ability:** every face now has all three active options from its character file (`../docs/characters/`). Before the match (and after one ends), press **Q** in the village to cycle through them; the box at the bottom right shows the one you have. The pick is stored with the player (`Net.players[id].opt`) and locked while a match runs. The host log lists everyone's pick (`MATCH ability pick`). Test option: `--ability=1|2|3` (bots pick at random without it).
@@ -214,6 +230,7 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 | `scripts/lobby_menu.gd` | Start menu: name, traveler, host, join, solo, leave |
 | `scripts/match.gd` | The core loop on the host: roles, phases, catching, votes, win checks |
 | `scripts/abilities.gd` | Milestones 6 and 11: each face's three ability options and passive, shaken, the ghost's fakes |
+| `scripts/interiors.gd` | Milestone 12: the Record Office and Old Building rooms, their doors and stairs, routing bots through them |
 | `scripts/objectives.gd` | Milestone 10: night objectives, lanterns, traces and searching, with their HUD |
 | `scripts/match_ui.gd` | Phase and timer, announcements, catch meter, hints, role card, end banner, ability icon, field notes |
 | `scripts/chat.gd` | Text chat and quick-chat phrases; the lost have their own channel |
@@ -240,7 +257,6 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 
 ## Not done yet
 
-- **Interiors:** the Record Office (rooms, shelves) and the Old Building (two floors linked by stairs) are solid buildings for now. Their interiors will be separate rooms reached through the doors.
 - **Vision mask** (other players only drawn inside your light and line of sight): comes with multiplayer.
 - **Diagonal paths** have stepped edges (tile-based transitions). Fine for now; smooth them with extra transition tiles or decals later.
 - The van's headlights aren't lit (light points are in the tileset notes if wanted).
@@ -252,4 +268,5 @@ Screenshot run: `Godot_v4.8-stable_win64_console.exe --path . --write-movie out/
 - 8: playtest build done (above); next, the playtest sessions and the fixes they turn up.
 - 9: prepared (above). Publish when the release checklist is done.
 - 11: ability options and tells done (above). Later: tune the numbers after playtests; real animation frames for the tells with the art pass.
-- 10: objectives and clues done (above). Later: real interiors for the Record Office and Old Building objectives, and tuning the times after the playtests.
+- 10: objectives and clues done (above). Later: tuning the times after the playtests.
+- 12: interiors done (above). Later: outdoor pathfinding for bots, more varied wall tiles, the upstairs camera framing.

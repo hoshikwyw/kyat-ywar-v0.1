@@ -74,6 +74,9 @@ const BARRIERS := [
 var night := true
 var player: Player
 var world: Node2D
+var interiors: Interiors          # milestone 12
+var _area := "?"                 # the room the camera is in ("" = outside)
+var _door_t := 0.0
 var tops: Node2D
 var ambient: CanvasModulate
 var ground: TileMapLayer
@@ -129,6 +132,11 @@ func _ready() -> void:
 
 	_build_edges()
 	_place_buildings()
+	var inside_root := Node2D.new()      # milestone 12: the rooms east of the map
+	inside_root.name = "Interiors"
+	add_child(inside_root)
+	interiors = Interiors.new()
+	interiors.build(self, inside_root, world)
 	_build_barriers()
 	_place_dressing()
 	_place_fog()
@@ -222,7 +230,7 @@ func _ready() -> void:
 		return
 	_start_from_args(args)
 	# The intro plays once, on the first launch (Story in the menu replays it).
-	var session_args := Array(args).any(func(a): return a == "--host" or a == "--solo" or a.begins_with("--join=") or a.begins_with("--at="))
+	var session_args := Array(args).any(func(a): return a == "--host" or a == "--solo" or a.begins_with("--join=") or a.begins_with("--at=") or a.begins_with("--room="))
 	if "--intro" in args or (Lang.first_launch and not session_args and DisplayServer.get_name() != "headless"):
 		story.play_intro()
 		story.finished.connect(Lang.mark_intro_seen, CONNECT_ONE_SHOT)
@@ -259,7 +267,7 @@ func _start_from_args(args: PackedStringArray) -> void:
 		Net.host(Net.PORT, bind)
 	elif not join.is_empty():
 		Net.join(join)
-	elif "--solo" in args or "--autowalk" in args or "--day" in args or Array(args).any(func(a): return a.begins_with("--at=")):
+	elif "--solo" in args or "--autowalk" in args or "--day" in args or Array(args).any(func(a): return a.begins_with("--at=") or a.begins_with("--room=")):
 		Net.start_solo()
 
 
@@ -290,6 +298,9 @@ func _spawn_pos(slot: int) -> Vector2:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--at=") and START_SPOTS.has(int(a.substr(5))):
 				return START_SPOTS[int(a.substr(5))] * T
+			if a.begins_with("--room=") and Interiors.AREAS.has(a.substr(7)):     # milestone 12 (tests)
+				var r: Rect2 = Interiors.AREAS[a.substr(7)].rect
+				return (r.position + Vector2(r.size.x * 0.5, r.size.y - 1.2)) * T
 	return (SPAWN + Vector2.from_angle(slot * TAU / 6.0 - PI / 2.0) * 2.6) * T
 
 
@@ -436,7 +447,8 @@ func nearest_lamp(pos: Vector2, max_d: float) -> int:
 
 ## Milestone 11 (Kaung's Vault): open ground a traveler can stand on, inside the map.
 func open_ground(pos: Vector2) -> bool:
-	if pos.x < 2 * T or pos.y < 2 * T or pos.x > (MAP.x - 2) * T or pos.y > (MAP.y - 2) * T:
+	var outside := pos.x < 2 * T or pos.y < 2 * T or pos.x > (MAP.x - 2) * T or pos.y > (MAP.y - 2) * T
+	if outside and Interiors.area_at(pos).is_empty():
 		return false
 	var q := PhysicsShapeQueryParameters2D.new()
 	var circle := CircleShape2D.new()
@@ -536,6 +548,49 @@ func _route_sense() -> String:
 	return "" if parts.is_empty() else "\n%s:  %s" % [tr("Route sense"), "   ".join(parts)]
 
 
+## Milestone 12: walking through a doorway (your own traveler) takes you to the
+## other side. Everyone hears the door at both ends.
+func _check_door(delta: float) -> void:
+	_door_t = maxf(0.0, _door_t - delta)
+	if _door_t > 0.0 or player.frozen:
+		return
+	var d := interiors.portal_at(player.position, player.wish)
+	if d.is_empty():
+		return
+	_door_t = 0.8
+	var from := player.position
+	player.position = d.to
+	player.sync_pos = d.to
+	cam.position = d.to
+	_fit_camera(d.to)
+	cam.reset_smoothing()
+	door_sound.rpc(from, d.to, d.sound)
+
+
+@rpc("any_peer", "call_local", "unreliable")
+func door_sound(a: Vector2, b: Vector2, sound: String) -> void:
+	for p in [a, b]:
+		Sound.at(sound, p, -4.0, 600.0)
+
+
+## The camera stays inside the map outside, and frames the room inside one.
+func _fit_camera(pos: Vector2) -> void:
+	var area := Interiors.area_at(pos)
+	if area == _area:
+		return
+	_area = area
+	var r := Rect2(Vector2.ZERO, Vector2(MAP) * T)
+	if not area.is_empty():
+		r = Interiors.area_rect_px(area)
+		var view := get_viewport_rect().size / cam.zoom
+		r = r.grow_individual(maxf(0.0, (view.x - r.size.x) / 2.0), maxf(0.0, (view.y - r.size.y) / 2.0),
+			maxf(0.0, (view.x - r.size.x) / 2.0), maxf(0.0, (view.y - r.size.y) / 2.0))
+	cam.limit_left = int(r.position.x)
+	cam.limit_top = int(r.position.y)
+	cam.limit_right = int(r.end.x)
+	cam.limit_bottom = int(r.end.y)
+
+
 func location_name(pos: Vector2) -> String:
 	return LOCATIONS.get(zone_at(pos), {"name": "?"}).name
 
@@ -552,7 +607,9 @@ func _process(delta: float) -> void:
 	if player == null or not is_instance_valid(player):
 		player = null
 		return
+	_check_door(delta)
 	cam.position = _camera_target()     # the local traveler, or the watched one when lost
+	_fit_camera(cam.position)
 	var p := player.global_position
 	for f in fades:
 		var target := 0.3 if (f.rect as Rect2).has_point(p) else 1.0
@@ -579,6 +636,9 @@ func _process(delta: float) -> void:
 ## The zone edges run along the barriers (see BARRIERS), so two zones only
 ## share an open edge where the paper map connects them.
 func zone_at(pos: Vector2) -> int:
+	var area := Interiors.area_at(pos)      # milestone 12: inside a building
+	if not area.is_empty():
+		return Interiors.zone_of(area)
 	var t := pos / T
 	if t.y >= 50.0:
 		return 7                                  # River Path: the whole bank
@@ -991,15 +1051,18 @@ func _check_map() -> void:
 	q.shape = circle
 	q.collision_mask = 1          # the world only, not players
 	var step := 32
-	var gw := MAP.x * T / step
-	var gh := MAP.y * T / step
+	# Milestone 12: the grid also covers the interiors east of the map; doors link cells.
+	var gw := int(Interiors.BLOCK.end.x * T / step)
+	var gh := int(maxf(MAP.y, Interiors.BLOCK.end.y) * T / step)
 	var walk := PackedByteArray()
 	walk.resize(gw * gh)
 	for gy in gh:
 		for gx in gw:
+			var cp := Vector2(gx * step + 16, gy * step + 16)
+			var inside := (cp.x < MAP.x * T and cp.y < MAP.y * T) or not Interiors.area_at(cp).is_empty()
 			q.transform = Transform2D(0, Vector2(gx * step + 16, gy * step + 16))
 			q.motion = Vector2.ZERO
-			walk[gy * gw + gx] = 1 if space.intersect_shape(q, 1).is_empty() else 0
+			walk[gy * gw + gx] = 1 if inside and space.intersect_shape(q, 1).is_empty() else 0
 
 	var expected := {}
 	for c in CONNECTIONS:
@@ -1041,6 +1104,11 @@ func _check_map() -> void:
 		if not found.has(k):
 			ok = false
 			print("  %s MISSING (no walkable route)" % k)
+	for p in interiors.portals:      # walking through a door
+		var c: Vector2 = (p.rect as Rect2).get_center()
+		var i := int(c.y / step) * gw + int(c.x / step)
+		var j := int(p.to.y / step) * gw + int(p.to.x / step)
+		adj.get_or_add(i, []).append(j)
 	# Reachability from the spawn point.
 	var start := int(SPAWN.y * T / step) * gw + int(SPAWN.x * T / step)
 	var seen := {start: true}
@@ -1072,6 +1140,15 @@ func _check_map() -> void:
 		ok = ok and good
 		print("MAPCHECK objective %s at tile %s: %s" % [k, info.spot, "ok" if good else
 			"PROBLEM (open %s, reachable %s, zone %d)" % [free, near, zone_at(sp)]])
+	for area in Interiors.AREAS:      # milestone 12: every room can be reached through its doors
+		var r: Rect2 = Interiors.AREAS[area].rect
+		var got := false
+		for i in seen:
+			if r.has_point(Vector2((i % gw) * step + 16, (i / gw) * step + 16) / T):
+				got = true
+				break
+		ok = ok and got
+		print("MAPCHECK interior %s: %s" % [area, "reached" if got else "NOT REACHED"])
 	print("MAPCHECK RESULT: %s" % ("PASS" if ok and reached.size() == 8 else "FAIL"))
 	get_tree().quit()
 
@@ -1464,8 +1541,10 @@ func _physics_process(delta: float) -> void:
 		var target := _nearest_traveler(INF)
 		if target == 0:
 			return
-		var to := _node(target).position - player.position
-		if to.length() > Match.CATCH_RANGE * 0.6:
+		var tpos := _node(target).position
+		var aim := interiors.route(player.position, tpos)
+		var to := aim - player.position
+		if aim != tpos or to.length() > Match.CATCH_RANGE * 0.6:
 			player.steer = to.normalized()
 		elif m.hold.is_empty() and _bot_t > 1.0:
 			_bot_t = 0.0
@@ -1488,6 +1567,9 @@ func _physics_process(delta: float) -> void:
 
 ## The ground under a point, for footsteps: [surface, dark zone].
 func surface_at(pos: Vector2) -> Array:
+	var area := Interiors.area_at(pos)
+	if not area.is_empty():
+		return [Interiors.AREAS[area].steps, false]
 	var zone := zone_at(pos)
 	var dark: bool = LOCATIONS[zone].dark
 	if zone == 7:
@@ -1589,8 +1671,9 @@ func _bot_traveler(me: int, delta: float) -> void:
 		if randf() < 0.004:
 			objectives.set_work.rpc_id(1, true)
 		return
-	var to := goal - player.position
-	if to.length() < 60.0:
+	var aim := interiors.route(player.position, goal)     # milestone 12: through the doors
+	var to := aim - player.position
+	if aim == goal and to.length() < 60.0:
 		player.steer = Vector2.ZERO
 		objectives.set_work.rpc_id(1, true)
 		return

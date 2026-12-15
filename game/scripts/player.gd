@@ -62,6 +62,7 @@ var _watch: Label
 var _meter: Node2D
 var _meter_t := 0.0
 var _vaulting := false
+var wish := Vector2.ZERO
 ## Scripted walk for testing and screenshots (start the game with: -- --autowalk).
 var autopilot := false
 
@@ -271,6 +272,7 @@ func _physics_process(delta: float) -> void:
 	if boost_t > 0.0:
 		running = true
 	velocity = input * (run_speed * (BOOST if boost_t > 0.0 else 1.0) if running else walk_speed) * speed_k
+	wish = velocity          # milestone 12: doors use where you are trying to go
 	move_and_slide()
 
 	if input.length() > 0.1:

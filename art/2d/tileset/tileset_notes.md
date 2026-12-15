@@ -87,6 +87,18 @@ Collision is given as a rectangle or ellipse in **PNG pixel coordinates at 1x** 
 | paper_lanterns_faded | 256x128 | none | none | endpoints (0,14), (256,14) |
 | van | 448x256 | footprint rect (44,170,380,56); exact footprint polygon (60,222)(435,222)(395,156)(20,156) | footprint polygon (60,222)(435,222)(395,156)(20,156) | the old white minivan from the lobby/INTRO art, parked facing left, seen from the front-left so the cracked windscreen shows on the front face. Body 375 px long (~4.7 m). Unlit headlights: add PointLight2Ds at about (53,158) and (27,116) for night. This is the only prop with a slightly oblique depth (drawn up-left) instead of straight up. |
 | loudspeaker_pole | 128x500 | ellipse centre (64,488) rx 10 ry 5 | thin rect (57,30,15,460) | wooden pole ~480 px (~6 m), crossbar with two horn loudspeakers, cable down to a junction box at (70,296) and on to the ground. No text. |
+| interior_wall_plaster, interior_wall_plaster_window | 64x128 | rect (0,0,64,118) | same rect | Record Office back-wall tile. The window version lets moonlight in. |
+| interior_wall_brick, interior_wall_brick_window | 64x128 | rect (0,0,64,118) | same rect | Old Building back-wall tile |
+| file_shelf | 128x160 | rect (6,126,116,28) | rect (6,20,116,134) | tall shelf of files and boxes |
+| filing_cabinet | 64x112 | rect (8,80,48,24) | rect (8,20,48,84) | metal cabinet |
+| office_desk | 160x112 | rect (8,60,144,40) | none | desk with papers |
+| paper_scatter | 128x64 | none | none | loose papers, drawn flat under characters |
+| rubble_pile | 128x80 | ellipse centre (64,56) rx 52 ry 16 | none | broken brick |
+| fallen_beam | 192x64 | polygon (12,44)(180,24)(182,42)(14,60) | none | |
+| wardrobe_old | 96x176 | rect (6,146,84,24) | rect (8,20,80,150) | |
+| doorway_arch | 128x192 | rect (0,0,128,186) | same rect | upstairs inner doorway, used as a wall piece |
+| floor_hole | 128x96 | ellipse centre (64,50) rx 50 ry 32 | none | hole in the boards; flat but solid |
+| exit_mat | 96x32 | none | none | marks a door you can leave through; flat |
 
 ### effects/
 
@@ -105,6 +117,15 @@ A corner of the village built from these files, with Htet and May Thu standing o
 - The well rim sits at about waist height, and the lantern post is ~210 px (~2.6 m).
 
 ## Rebuild
+
+The interior pieces (milestone 12) were made without the sprite kit, which is no longer on this PC. `src/render_pieces.mjs` renders pieces from `tiles.js` with the video kit's Playwright and the local headless Chromium. It writes 1x and @2x PNGs into `props/`:
+
+```
+cd C:\Users\khain\Projects\kyat-ywar\art\2d\tileset\src
+ONLY="^(interior_wall|file_shelf|exit_mat)" node render_pieces.mjs C:/Users/khain/Projects/kyat-ywar/art/2d/tileset tiles.js
+```
+
+Then run `bash game/tools/sync_art.sh`. The older command below needs the sprite kit back:
 
 ```
 cd C:\Users\khain\Projects\kyat-ywar\art\2d\test_htet\src

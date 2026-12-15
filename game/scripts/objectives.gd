@@ -25,7 +25,7 @@ signal changed
 const KINDS := {
 	"lamps": {"name": "Light the lamps", "loc": 2, "spot": Vector2(13.5, 23.2), "time": 6.0,
 		"icon": "item_matches", "sound": "int_lantern_light_on"},
-	"record": {"name": "Copy the record page", "loc": 4, "spot": Vector2(45.6, 31.4), "time": 8.0,
+	"record": {"name": "Copy the record page", "loc": 4, "spot": Interiors.RECORD_SPOT, "time": 8.0,
 		"icon": "item_record_page", "sound": "int_paper_rustle", "records": true},
 	"water": {"name": "Draw water for the elder", "loc": 6, "spot": Vector2(12.0, 43.0), "time": 7.0,
 		"icon": "item_water_bucket", "sound": "int_well_rope_bucket"},
@@ -33,7 +33,7 @@ const KINDS := {
 		"icon": "item_lantern", "sound": "int_loudspeaker_wake", "repair": true},
 	"van": {"name": "Check the van", "loc": 1, "spot": Vector2(29.5, 8.2), "time": 7.0,
 		"icon": "item_van_key", "sound": "int_door_close", "repair": true},
-	"doorway": {"name": "Photograph the doorway", "loc": 5, "spot": Vector2(37.0, 47.2), "time": 5.0,
+	"doorway": {"name": "Photograph the doorway", "loc": 5, "spot": Interiors.DOORWAY_SPOT, "time": 5.0,
 		"icon": "item_film_roll", "sound": "ab_htet_camera_shutter"},
 }
 const PER_NIGHT := 3
@@ -104,6 +104,9 @@ func on_night() -> void:
 	working.clear()
 	var kinds := KINDS.keys()
 	kinds.shuffle()
+	for a in OS.get_cmdline_user_args():     # tests: --tasks=doorway,record,lamps
+		if a.begins_with("--tasks="):
+			kinds = Array(a.substr(8).split(",")).filter(func(k): return KINDS.has(k))
 	active.clear()
 	for k in kinds.slice(0, PER_NIGHT):
 		active.append({"kind": k, "progress": 0.0, "done": false})
